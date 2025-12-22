@@ -1,8 +1,10 @@
-package runtime;
+package vgh.lava.runtime;
 
-import intermediate_representation.Quad;
 import java.util.*;
-import runtime.value.Value;
+import vgh.lava.ir.Quad;
+import vgh.lava.runtime.value.IntValue;
+import vgh.lava.runtime.value.RefValue;
+import vgh.lava.runtime.value.Value;
 
 public final class ExecutionContext {
 
@@ -11,7 +13,7 @@ public final class ExecutionContext {
   final List<Quad> program;
   final Map<String, Integer> labels;
 
-  final Map<String, Value> memory = new HashMap<>();
+  final Map<RefValue, Value> memory = new HashMap<>();
   final Deque<Object> paramStack = new ArrayDeque<>();
   final Deque<Integer> callStack = new ArrayDeque<>();
 
@@ -20,23 +22,12 @@ public final class ExecutionContext {
     this.labels = labels;
   }
 
-  public Value resolve(String operand) {
-    if (operand.equals("_")) {
-      throw new IllegalStateException("Attempt to resolve unused operand");
-    }
-
-    if (isLiteral(operand)) {
-      return parseLiteral(operand);
-    }
-
-    Value value = memory.get(operand);
-    if (value == null) {
-      throw new RuntimeException("Undefined variable: " + operand);
-    }
-    return value;
+  public Value read(Value v) {
+    // TODO
+    return new IntValue(1);
   }
 
-  public void write(String ref, Value value) {
+  public void write(RefValue ref, Value value) {
     memory.put(ref, value);
   }
 

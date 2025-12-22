@@ -1,4 +1,4 @@
-package utils;
+package vgh.lava.utils;
 
 import java.io.*;
 import java.nio.charset.Charset;

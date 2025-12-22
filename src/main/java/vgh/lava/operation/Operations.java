@@ -1,10 +1,10 @@
-package operation;
+package vgh.lava.operation;
 
 import java.util.function.BiPredicate;
 import java.util.function.DoubleBinaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import runtime.value.*;
+import vgh.lava.runtime.value.*;
 
 public final class Operations {
 
@@ -12,23 +12,23 @@ public final class Operations {
 
   private Operations() {}
 
-  static Value add(Value a, Value b) {
+  public static Value add(Value a, Value b) {
     return numeric(a, b, Double::sum);
   }
 
-  static Value sub(Value a, Value b) {
+  public static Value sub(Value a, Value b) {
     return numeric(a, b, (x, y) -> x - y);
   }
 
-  static Value mul(Value a, Value b) {
+  public static Value mul(Value a, Value b) {
     return numeric(a, b, (x, y) -> x * y);
   }
 
-  static Value div(Value a, Value b) {
+  public static Value div(Value a, Value b) {
     return numeric(a, b, (x, y) -> x / y);
   }
 
-  static Value uplus(Value a) {
+  public static Value uplus(Value a) {
     if (a instanceof CharValue(char x)) {
       return new IntValue(x);
     }
@@ -40,7 +40,7 @@ public final class Operations {
     throw new RuntimeException("Numeric U_PLUS on non-numeric value");
   }
 
-  static Value uminus(Value a) {
+  public static Value uminus(Value a) {
     if (a instanceof CharValue(char x)) {
       return new IntValue(-x);
     }
@@ -59,35 +59,35 @@ public final class Operations {
     return compare(a, b, (x, y) -> x > y);
   }
 
-  static Value gte(Value a, Value b) {
+  public static Value gte(Value a, Value b) {
     return compare(a, b, (x, y) -> x >= y);
   }
 
-  static Value lt(Value a, Value b) {
+  public static Value lt(Value a, Value b) {
     return compare(a, b, (x, y) -> x < y);
   }
 
-  static Value lte(Value a, Value b) {
+  public static Value lte(Value a, Value b) {
     return compare(a, b, (x, y) -> x <= y);
   }
 
-  static Value eq(Value a, Value b) {
+  public static Value eq(Value a, Value b) {
     return compare(a, b, Double::equals);
   }
 
-  static Value neq(Value a, Value b) {
+  public static Value neq(Value a, Value b) {
     return compare(a, b, (x, y) -> !x.equals(y));
   }
 
-  static Value and(Value a, Value b) {
+  public static Value and(Value a, Value b) {
     return logical(a, b, (x, y) -> x && y);
   }
 
-  static Value or(Value a, Value b) {
+  public static Value or(Value a, Value b) {
     return logical(a, b, (x, y) -> x || y);
   }
 
-  static Value not(Value a) {
+  public static Value not(Value a) {
     logger.fine("test");
     if (a instanceof BoolValue(boolean x)) {
       return new BoolValue(!x);
@@ -109,7 +109,7 @@ public final class Operations {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} and {1} as numeric", new Object[] {a, b});
-    throw new RuntimeException("Numeric operation on non-numeric values");
+    throw new RuntimeException("Numeric vgh.lava.operation on non-numeric values");
   }
 
   private static Value compare(Value a, Value b, BiPredicate<Double, Double> op) {
@@ -134,6 +134,6 @@ public final class Operations {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} and {1} as boolean", new Object[] {a, b});
-    throw new RuntimeException("Logical operation on non-boolean values");
+    throw new RuntimeException("Logical vgh.lava.operation on non-boolean values");
   }
 }

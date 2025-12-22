@@ -1,4 +1,4 @@
-package utils;
+package vgh.lava.utils;
 
 import static java.util.logging.Level.SEVERE;
 
@@ -28,11 +28,11 @@ public final class LoggerFormatter extends Formatter {
     if (r.getLevel() == Level.CONFIG) color = CYAN;
 
     return String.format(
-        "%s[%s] [%s] %s - %s%s%n",
+        "%s[%s] [%s] [%s] %s%s%n",
         color,
         TS.format(Instant.ofEpochMilli(r.getMillis())),
         r.getLevel().getName(),
-        r.getLoggerName(),
+        r.getLoggerName().replace("vgh.lava.", "") + "::" + r.getSourceMethodName(),
         formatMessage(r),
         RESET);
   }
