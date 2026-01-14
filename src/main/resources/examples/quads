@@ -5,6 +5,6 @@ SUB,t1,t2,t3
 INT_TO_REAL,t3,_,t4
 ASSIGN,t4,_,re1
 DIV,10,5,t5
-INT_TO_REAL,t5,_,t7
+INT_TO_FLOAT,t5,_,t7
 MUL,t7,7.0,t6
 ASSIGN,t6,_,re2

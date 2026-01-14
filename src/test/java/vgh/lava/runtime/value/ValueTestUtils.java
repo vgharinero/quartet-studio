@@ -11,7 +11,7 @@ public final class ValueTestUtils {
       case BoolValue(boolean b) -> b;
       case CharValue(char c) -> c;
       case RefValue(String r) -> r;
-      case EmptyValue ignored -> null;
+      case EmptyValue _ -> null;
     };
   }
 

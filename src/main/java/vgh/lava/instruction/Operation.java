@@ -1,16 +1,22 @@
-package vgh.lava.operation;
+package vgh.lava.instruction;
 
 import java.util.function.BiPredicate;
 import java.util.function.DoubleBinaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import vgh.lava.runtime.value.*;
 
-public final class Operations {
+import vgh.lava.runtime.value.BoolValue;
+import vgh.lava.runtime.value.CharValue;
+import vgh.lava.runtime.value.FloatValue;
+import vgh.lava.runtime.value.IntValue;
+import vgh.lava.runtime.value.Value;
 
-  private static final Logger logger = Logger.getLogger(Operations.class.getName());
+public final class Operation {
 
-  private Operations() {}
+  private static final Logger logger = Logger.getLogger(Operation.class.getName());
+
+  private Operation() {
+  }
 
   public static Value add(Value a, Value b) {
     return numeric(a, b, Double::sum);
@@ -108,7 +114,7 @@ public final class Operations {
       return new FloatValue(op.applyAsDouble(left, right));
     }
 
-    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as numeric", new Object[] {a, b});
+    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as numeric", new Object[] { a, b });
     throw new RuntimeException("Numeric vgh.lava.operation on non-numeric values");
   }
 
@@ -124,7 +130,7 @@ public final class Operations {
       return new BoolValue(op.test(left, right));
     }
 
-    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as relational", new Object[] {a, b});
+    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as relational", new Object[] { a, b });
     throw new RuntimeException("Comparison on non-numeric values");
   }
 
@@ -133,7 +139,7 @@ public final class Operations {
       return new BoolValue(op.test(left, right));
     }
 
-    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as boolean", new Object[] {a, b});
+    logger.log(Level.SEVERE, "Cannot operate {0} and {1} as boolean", new Object[] { a, b });
     throw new RuntimeException("Logical vgh.lava.operation on non-boolean values");
   }
 }

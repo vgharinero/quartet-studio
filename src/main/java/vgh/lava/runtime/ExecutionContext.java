@@ -17,25 +17,30 @@ public final class ExecutionContext {
   final Deque<Object> paramStack = new ArrayDeque<>();
   final Deque<Integer> callStack = new ArrayDeque<>();
 
-  public ExecutionContext(List<Quad> program, Map<String, Integer> labels) {
+  public ExecutionContext(List<Quad> program) {
     this.program = program;
-    this.labels = labels;
+    for (var quad : program) {
+      if (quad.instruction().)
+    }
   }
 
   public Value read(Value v) {
-    // TODO
-    return new IntValue(1);
+    if (v instanceof RefValue r) {
+      return memory.
+    }
+    
+    throw new RuntimeException("");
   }
 
   public void write(RefValue ref, Value value) {
     memory.put(ref, value);
   }
 
-  public void jump(String label) {
+  public void jump(RefValue label) {
     pc = labels.get(label);
   }
 
-  public void call(String label) {
+  public void call(RefValue label) {
     callStack.push(pc + 1);
     jump(label);
   }

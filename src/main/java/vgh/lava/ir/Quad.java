@@ -1,10 +1,16 @@
 package vgh.lava.ir;
 
-import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import vgh.lava.instruction.Instruction;
-import vgh.lava.runtime.value.*;
+import vgh.lava.runtime.value.BoolValue;
+import vgh.lava.runtime.value.CharValue;
+import vgh.lava.runtime.value.EmptyValue;
+import vgh.lava.runtime.value.FloatValue;
+import vgh.lava.runtime.value.IntValue;
+import vgh.lava.runtime.value.RefValue;
+import vgh.lava.runtime.value.Value;
 import vgh.lava.utils.Parser;
 
 public record Quad(Instruction instruction, Value arg1, Value arg2, RefValue output) {
@@ -26,12 +32,15 @@ public record Quad(Instruction instruction, Value arg1, Value arg2, RefValue out
       throw new IllegalArgumentException();
     }
 
-    var values = Arrays.stream(parts, 1, parts.length).map(Quad::parseValue).toList();
-    instruction.validate(values);
+    var arg1 = parseValue(parts[0]);
+    var arg2 = parseValue(parts[1]);
+    var maybeOutput = parseValue(parts[2]);
+    instruction.validate(arg1, arg2, maybeOutput);
 
-    if (values.getLast() instanceof RefValue output) {
-      logger.log(Level.FINE, "Quad for {0} processed, with {1} and {2} to out in {3}", values);
-      return new Quad(instruction, values.get(0), values.get(1), output);
+    if (maybeOutput instanceof RefValue output) {
+      logger.log(Level.FINE, "Quad for {0} processed, with {1} and {2} to out in {3}",
+          new Object[] { instruction, arg1, arg2, output });
+      return new Quad(instruction, arg1, arg2, output);
     }
 
     logger.severe("4th field is not ref value");
@@ -45,7 +54,7 @@ public record Quad(Instruction instruction, Value arg1, Value arg2, RefValue out
       case null -> throw new IllegalArgumentException();
       default -> {
         if (s.startsWith("'") && s.endsWith("'")) {
-          yield new CharValue(Parser.parseChar(s));
+          yield new CharValue(Parser.character(s));
         }
         try {
           double number = Double.parseDouble(s);

@@ -1,36 +1,43 @@
-package vgh.lava.operation;
+package vgh.lava.instruction;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import vgh.lava.runtime.value.*;
+
+import vgh.lava.runtime.value.BoolValue;
+import vgh.lava.runtime.value.CharValue;
+import vgh.lava.runtime.value.FloatValue;
+import vgh.lava.runtime.value.IntValue;
+import vgh.lava.runtime.value.Value;
 import vgh.lava.runtime.value.ValueTestUtils;
 
-class OperationsTest {
+class OperationTest {
 
-  static final BiFunction<Value, Value, Value> add = Operations::add;
-  static final BiFunction<Value, Value, Value> sub = Operations::sub;
-  static final BiFunction<Value, Value, Value> mul = Operations::mul;
-  static final BiFunction<Value, Value, Value> div = Operations::div;
-  static final BiFunction<Value, Value, Value> gt = Operations::gt;
-  static final BiFunction<Value, Value, Value> gte = Operations::gte;
-  static final BiFunction<Value, Value, Value> lt = Operations::lt;
-  static final BiFunction<Value, Value, Value> lte = Operations::lte;
-  static final BiFunction<Value, Value, Value> eq = Operations::eq;
-  static final BiFunction<Value, Value, Value> neq = Operations::neq;
-  static final BiFunction<Value, Value, Value> and = Operations::and;
-  static final BiFunction<Value, Value, Value> or = Operations::or;
+  static final BiFunction<Value, Value, Value> add = Operation::add;
+  static final BiFunction<Value, Value, Value> sub = Operation::sub;
+  static final BiFunction<Value, Value, Value> mul = Operation::mul;
+  static final BiFunction<Value, Value, Value> div = Operation::div;
+  static final BiFunction<Value, Value, Value> gt = Operation::gt;
+  static final BiFunction<Value, Value, Value> gte = Operation::gte;
+  static final BiFunction<Value, Value, Value> lt = Operation::lt;
+  static final BiFunction<Value, Value, Value> lte = Operation::lte;
+  static final BiFunction<Value, Value, Value> eq = Operation::eq;
+  static final BiFunction<Value, Value, Value> neq = Operation::neq;
+  static final BiFunction<Value, Value, Value> and = Operation::and;
+  static final BiFunction<Value, Value, Value> or = Operation::or;
 
-  static final Function<Value, Value> uplus = Operations::uplus;
-  static final Function<Value, Value> uminus = Operations::uminus;
-  static final Function<Value, Value> not = Operations::not;
+  static final Function<Value, Value> uplus = Operation::uplus;
+  static final Function<Value, Value> uminus = Operation::uminus;
+  static final Function<Value, Value> not = Operation::not;
 
   static Stream<Arguments> binary_numeric_inputs_provider() {
     return Stream.of(
@@ -55,21 +62,18 @@ class OperationsTest {
       Object floatResult) {
     assertAll(
         "binary numeric input vgh.lava.operation checks",
-        () ->
-            ValueTestUtils.assertValueEquals(
-                charResult,
-                operation.apply(new CharValue('a'), new CharValue('a')),
-                "char check has failed"),
-        () ->
-            ValueTestUtils.assertValueEquals(
-                intResult,
-                operation.apply(new IntValue(5), new IntValue(3)),
-                "int check has failed"),
-        () ->
-            ValueTestUtils.assertValueEquals(
-                floatResult,
-                operation.apply(new FloatValue(2.3), new FloatValue(3.1)),
-                "float check has failed"));
+        () -> ValueTestUtils.assertValueEquals(
+            charResult,
+            operation.apply(new CharValue('a'), new CharValue('a')),
+            "char check has failed"),
+        () -> ValueTestUtils.assertValueEquals(
+            intResult,
+            operation.apply(new IntValue(5), new IntValue(3)),
+            "int check has failed"),
+        () -> ValueTestUtils.assertValueEquals(
+            floatResult,
+            operation.apply(new FloatValue(2.3), new FloatValue(3.1)),
+            "float check has failed"));
   }
 
   static Stream<Arguments> binary_boolean_inputs_provider() {
@@ -115,15 +119,12 @@ class OperationsTest {
       Function<Value, Value> operation, Object charResult, Object intResult, Object floatResult) {
     assertAll(
         "binary numeric input vgh.lava.operation checks",
-        () ->
-            ValueTestUtils.assertValueEquals(
-                charResult, operation.apply(new CharValue('a')), "char check has failed"),
-        () ->
-            ValueTestUtils.assertValueEquals(
-                intResult, operation.apply(new IntValue(1)), "int check has failed"),
-        () ->
-            ValueTestUtils.assertValueEquals(
-                floatResult, operation.apply(new FloatValue(-0.3)), "float check has failed"));
+        () -> ValueTestUtils.assertValueEquals(
+            charResult, operation.apply(new CharValue('a')), "char check has failed"),
+        () -> ValueTestUtils.assertValueEquals(
+            intResult, operation.apply(new IntValue(1)), "int check has failed"),
+        () -> ValueTestUtils.assertValueEquals(
+            floatResult, operation.apply(new FloatValue(-0.3)), "float check has failed"));
   }
 
   @Test

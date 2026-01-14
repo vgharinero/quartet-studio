@@ -1,64 +1,163 @@
 package vgh.lava.instruction;
 
-import java.util.List;
+import static vgh.lava.instruction.ArgumentKind.EMPTY;
+import static vgh.lava.instruction.ArgumentKind.NOT_LABEL_REF;
+import static vgh.lava.instruction.ArgumentKind.REF;
+import static vgh.lava.instruction.ArgumentKind.TEMP_REF;
+import static vgh.lava.instruction.ArgumentKind.USER_REF;
+import static vgh.lava.instruction.ArgumentKind.VALUE;
+
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import vgh.lava.ir.Quad;
-import vgh.lava.operation.Operations;
 import vgh.lava.runtime.ExecutionContext;
-import vgh.lava.runtime.value.EmptyValue;
 import vgh.lava.runtime.value.Value;
 
 public enum Instruction {
-  ADD(true, true, true) {
+  ADD(VALUE, VALUE, REF) {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
-      Instruction.binary(ctx, quad, Operations::add);
+      binary(ctx, quad, Operation::add);
     }
   },
-  UPLUS(true, false, true) {
+  SUB(VALUE, VALUE, REF) {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
-      Instruction.unary(ctx, quad, Operations::uplus);
+      binary(ctx, quad, Operation::sub);
+    }
+  },
+  MUL(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::mul);
+    }
+  },
+  DIV(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::div);
+    }
+  },
+  UPLUS(VALUE, EMPTY, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      unary(ctx, quad, Operation::uplus);
+    }
+  },
+  UMINUS(VALUE, EMPTY, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      unary(ctx, quad, Operation::uminus);
+    }
+  },
+  GTE(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::gte);
+    }
+  },
+  GT(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::gt);
+    }
+  },
+  LTE(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::lte);
+    }
+  },
+  LT(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::lt);
+    }
+  },
+  EQ(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::eq);
+    }
+  },
+  NEQ(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::neq);
+    }
+  },
+  AND(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::and);
+    }
+  },
+  OR(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      binary(ctx, quad, Operation::or);
+    }
+  },
+  NOT(VALUE, VALUE, REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      unary(ctx, quad, Operation::not);
+    }
+  },
+  INT_TO_FLOAT(TEMP_REF, EMPTY, TEMP_REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      var original = ctx.read(quad.arg1());
+      
+      ctx.write(quad.output(), quad.arg1());
+    }
+  },
+  ASSIGN(NOT_LABEL_REF, EMPTY, USER_REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      ctx.write(quad.output(), quad.arg1());
     }
   };
 
   private static final Logger logger = Logger.getLogger(Instruction.class.getName());
-  private final boolean[] required;
 
-  Instruction(boolean... required) {
-    if (required.length != 3) {
-      throw new IllegalArgumentException("Exactly 3 operands expected");
-    }
-    this.required = required;
+  private final ArgumentKind arg1Kind;
+  private final ArgumentKind arg2Kind;
+  private final ArgumentKind outputKind;
+
+  Instruction(ArgumentKind arg1Kind, ArgumentKind arg2Kind, ArgumentKind outputKind) {
+    this.arg1Kind = arg1Kind;
+    this.arg2Kind = arg2Kind;
+    this.outputKind = outputKind;
   }
 
   public abstract void execute(ExecutionContext ctx, Quad quad);
 
-  private static void unary(ExecutionContext ctx, Quad q, Function<Value, Value> op) {
-    var v = ctx.read(q.arg1());
-    ctx.write(q.output(), op.apply(v));
+  public void validate(Value arg1, Value arg2, Value output) {
+    validate(arg1Kind, arg1);
+    validate(arg2Kind, arg2);
+    validate(outputKind, output);
   }
 
-  private static void binary(ExecutionContext ctx, Quad q, BiFunction<Value, Value, Value> op) {
-    var a = ctx.read(q.arg1());
-    var b = ctx.read(q.arg2());
-    ctx.write(q.output(), op.apply(a, b));
+  private static void unary(ExecutionContext ctx, Quad quad, Function<Value, Value> op) {
+    var v = ctx.read(quad.arg1());
+    ctx.write(quad.output(), op.apply(v));
   }
 
-  public void validate(List<Value> values) {
-    for (int i = 0; i < 3; i++) {
-      var isEmpty = values.get(i) instanceof EmptyValue;
-      if (required[i] && isEmpty) {
-        logger.log(Level.SEVERE, "{0} requires argument {1}", new Object[] {name(), i + 1});
-        throw new IllegalArgumentException();
-      }
-      if (!required[i] && !isEmpty) {
-        logger.log(Level.SEVERE, "{0} forbids argument {1}", new Object[] {name(), i + 1});
-        throw new IllegalArgumentException();
-      }
+  private static void binary(ExecutionContext ctx, Quad quad, BiFunction<Value, Value, Value> op) {
+    var a = ctx.read(quad.arg1());
+    var b = ctx.read(quad.arg2());
+    ctx.write(quad.output(), op.apply(a, b));
+  }
+
+  private void validate(ArgumentKind kind, Value value) {
+    if (!kind.accepts(value)) {
+      logger.log(Level.SEVERE, "{0} requires argument to be {1}, but it's {2} instead",
+          new Object[] { name(), kind, value.getClass() });
+      throw new IllegalArgumentException();
     }
   }
 }
