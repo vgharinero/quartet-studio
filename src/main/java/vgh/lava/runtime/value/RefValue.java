@@ -1,38 +1,30 @@
 package vgh.lava.runtime.value;
 
-public final class RefValue implements Value {
+public record RefValue(String value, Kind kind) implements Value {
 
-    public enum Kind {
-        USER,
-        LABEL,
-        TEMP
+  public enum Kind {
+    USER,
+    LABEL,
+    TEMP
+  }
+
+  public static RefValue fromRaw(String raw) {
+    if (raw == null || raw.isBlank()) {
+      throw new IllegalArgumentException("Reference value cannot be null or blank");
     }
 
-    private String value;
-    private Kind kind;
-
-    public RefValue(String value) {
-        this.value = value;
-        this.kind = inferKind(value);
+    if (raw.startsWith("@")) {
+      return new RefValue(raw.substring(1), parseKind(raw.charAt(1)));
     }
 
-    private Kind inferKind(String value) {
-        if (value.startsWith("-L")) {
-            return Kind.LABEL;
-        }
-        if (value.startsWith("-T")) {
-            return Kind.TEMP;
-        }
+    return new RefValue(raw, Kind.USER);
+  }
 
-        return Kind.USER;
-    }
-
-    public String value() {
-        return value;
-    }
-
-    public Kind kind() {
-        return kind;
-    }
-
+  private static Kind parseKind(char prefix) {
+    return switch (prefix) {
+      case 'T' -> Kind.TEMP;
+      case 'L' -> Kind.LABEL;
+      default -> throw new IllegalArgumentException("Unknown reference prefix: " + prefix);
+    };
+  }
 }

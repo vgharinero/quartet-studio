@@ -10,7 +10,7 @@ public final class ValueTestUtils {
       case FloatValue(double d) -> d;
       case BoolValue(boolean b) -> b;
       case CharValue(char c) -> c;
-      case RefValue(String r) -> r;
+      case RefValue r -> r.value();
       case EmptyValue _ -> null;
     };
   }

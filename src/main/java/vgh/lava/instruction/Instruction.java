@@ -1,17 +1,11 @@
 package vgh.lava.instruction;
 
-import static vgh.lava.instruction.ArgumentKind.EMPTY;
-import static vgh.lava.instruction.ArgumentKind.NOT_LABEL_REF;
-import static vgh.lava.instruction.ArgumentKind.REF;
-import static vgh.lava.instruction.ArgumentKind.TEMP_REF;
-import static vgh.lava.instruction.ArgumentKind.USER_REF;
-import static vgh.lava.instruction.ArgumentKind.VALUE;
+import static vgh.lava.instruction.ArgumentKind.*;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import vgh.lava.ir.Quad;
 import vgh.lava.runtime.ExecutionContext;
 import vgh.lava.runtime.value.Value;
@@ -107,19 +101,27 @@ public enum Instruction {
       unary(ctx, quad, Operation::not);
     }
   },
+  CHAR_TO_INT(TEMP_REF, EMPTY, TEMP_REF) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {
+      unary(ctx, quad, Cast::charint);
+    }
+  },
   INT_TO_FLOAT(TEMP_REF, EMPTY, TEMP_REF) {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
-      var original = ctx.read(quad.arg1());
-      
-      ctx.write(quad.output(), quad.arg1());
+      unary(ctx, quad, Cast::intfloat);
     }
   },
-  ASSIGN(NOT_LABEL_REF, EMPTY, USER_REF) {
+  ASSIGN(VALUE, EMPTY, USER_REF) {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
-      ctx.write(quad.output(), quad.arg1());
+      ctx.write(quad.output(), ctx.read(quad.arg1()));
     }
+  },
+  LABEL(LABEL_REF, EMPTY, EMPTY) {
+    @Override
+    public void execute(ExecutionContext ctx, Quad quad) {}
   };
 
   private static final Logger logger = Logger.getLogger(Instruction.class.getName());
@@ -142,6 +144,10 @@ public enum Instruction {
     validate(outputKind, output);
   }
 
+  public boolean isLabel() {
+    return name().equals("LABEL");
+  }
+
   private static void unary(ExecutionContext ctx, Quad quad, Function<Value, Value> op) {
     var v = ctx.read(quad.arg1());
     ctx.write(quad.output(), op.apply(v));
@@ -155,8 +161,10 @@ public enum Instruction {
 
   private void validate(ArgumentKind kind, Value value) {
     if (!kind.accepts(value)) {
-      logger.log(Level.SEVERE, "{0} requires argument to be {1}, but it's {2} instead",
-          new Object[] { name(), kind, value.getClass() });
+      logger.log(
+          Level.SEVERE,
+          "{0} requires argument to be {1}, but it is {2} instead",
+          new Object[] {name(), kind, value.getClass().getSimpleName()});
       throw new IllegalArgumentException();
     }
   }
