@@ -1,19 +1,16 @@
 package vgh.quartet.studio.ui;
 
+import static vgh.quartet.studio.ui.Theme.*;
+
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 import vgh.quartet.studio.model.CompilerMetadata;
 import vgh.quartet.studio.model.RunResult;
 import vgh.quartet.studio.utils.RunEngine;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.ArrayList;
-
-import static vgh.quartet.studio.ui.Theme.*;
 
 /**
  * The main workspace: a code editor on the left and output panels on the right.
@@ -56,7 +53,7 @@ public class CodeEditorPanel extends JPanel {
         // Editor
         editor = new RSyntaxTextArea();
         editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_PYTHON); // Default to Python for compiler editing
-        editor.setTheme(new org.fife.ui.rsyntaxtextarea.Theme(editor)); // Default dark-ish
+        // editor.set(new org.fife.ui.rsyntaxtextarea.Theme(editor)); // Default dark-ish
         editor.setBackground(BG);
         editor.setForeground(TEXT);
         editor.setCaretColor(TEXT);

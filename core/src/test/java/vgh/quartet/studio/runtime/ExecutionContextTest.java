@@ -1,19 +1,13 @@
 package vgh.quartet.studio.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
-
 import vgh.quartet.studio.instruction.Instruction;
 import vgh.quartet.studio.ir.Quad;
-import vgh.quartet.studio.runtime.value.BoolValue;
 import vgh.quartet.studio.runtime.value.EmptyValue;
 import vgh.quartet.studio.runtime.value.RefValue;
-import vgh.quartet.studio.runtime.value.Value;
 
 class ExecutionContextTest {
 
@@ -40,7 +34,7 @@ class ExecutionContextTest {
     var ctx = new ExecutionContext(program);
     
     // Call simulates calling from an execution (during Quad.execute)
-    ctx.call(RefValue.fromRaw("@L1")); 
+    ctx.call(RefValue.fromRaw("@L1"), 0, null); // TODO: fix
     
     assertEquals(2, ctx.getPc(), "PC should jump to L1 which is at index 2");
     

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      spacing="30" styleClass="content-area" style="-fx-padding: 60;">
+
+    <VBox spacing="10">
+        <Label text="QUARTET STUDIO" style="-fx-font-size: 42; -fx-font-weight: bold; -fx-text-fill: -fx-accent-blue;"/>
+        <Label text="The language-agnostic compiler workbench." style="-fx-font-size: 18; -fx-text-fill: -fx-text-sub;"/>
+    </VBox>
+
+    <HBox spacing="20">
+        <VBox spacing="15" style="-fx-background-color: #181825; -fx-padding: 25; -fx-background-radius: 15; -fx-pref-width: 300;">
+            <FontIcon iconLiteral="fas-tools" iconSize="32" iconColor="-fx-accent-cyan"/>
+            <Label text="Compilers" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="Load your Python-based compilers and see them in action." wrapText="true" style="-fx-text-fill: -fx-text-sub;"/>
+        </VBox>
+
+        <VBox spacing="15" style="-fx-background-color: #181825; -fx-padding: 25; -fx-background-radius: 15; -fx-pref-width: 300;">
+            <FontIcon iconLiteral="fas-code" iconSize="32" iconColor="-fx-accent-green"/>
+            <Label text="Code Editor" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="Full-featured editor with live token and symbol analysis." wrapText="true" style="-fx-text-fill: -fx-text-sub;"/>
+        </VBox>
+
+        <VBox spacing="15" style="-fx-background-color: #181825; -fx-padding: 25; -fx-background-radius: 15; -fx-pref-width: 300;">
+            <FontIcon iconLiteral="fas-play" iconSize="32" iconColor="-fx-accent-blue"/>
+            <Label text="Interpreter" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Label text="Step through your compiled IR quads and watch memory change." wrapText="true" style="-fx-text-fill: -fx-text-sub;"/>
+        </VBox>
+    </HBox>
+
+    <Region VBox.vgrow="ALWAYS"/>
+    
+    <Label text="Version 1.0.0-FX | 2026" style="-fx-text-fill: #313244; -fx-font-size: 12;"/>
+
+</VBox>

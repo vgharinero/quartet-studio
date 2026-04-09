@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="vgh.quartet.studio.ui.SettingsController"
+      spacing="20" styleClass="content-area" style="-fx-padding: 40;">
+
+    <Label text="STUDIO SETTINGS" styleClass="section-title" style="-fx-font-size: 24;"/>
+
+    <GridPane hgap="15" vgap="15">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Python Executable:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: -fx-text-sub;"/>
+        <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
+            <TextField fx:id="pythonPathField" HBox.hgrow="ALWAYS" styleClass="code-area"/>
+            <Button text="Browse" onAction="#handleBrowse">
+                <graphic><FontIcon iconLiteral="fas-folder-open"/></graphic>
+            </Button>
+        </HBox>
+
+        <Label text="Theme Mode:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: -fx-text-sub;"/>
+        <ComboBox fx:id="themeCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="200"/>
+    </GridPane>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <HBox spacing="15">
+        <Button text="Save Settings" onAction="#handleSave" style="-fx-background-color: -fx-accent-blue; -fx-text-fill: #11111b; -fx-font-weight: bold;"/>
+        <Button text="Restore Defaults" onAction="#handleReset"/>
+    </HBox>
+
+</VBox>

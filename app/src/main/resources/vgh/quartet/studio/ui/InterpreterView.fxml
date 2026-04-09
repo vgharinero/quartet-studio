@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="vgh.quartet.studio.ui.InterpreterController"
+            styleClass="content-area">
+
+    <!-- Controls -->
+    <top>
+        <VBox>
+            <HBox spacing="10" styleClass="section-header">
+                <Button text="Run" fx:id="runBtn" onAction="#handleRun" style="-fx-background-color: -fx-accent-green; -fx-text-fill: #11111b;">
+                    <graphic><FontIcon iconLiteral="fas-play" iconColor="#11111b"/></graphic>
+                </Button>
+                <Button text="Pause" fx:id="pauseBtn" onAction="#handlePause">
+                    <graphic><FontIcon iconLiteral="fas-pause"/></graphic>
+                </Button>
+                <Button text="Step" fx:id="stepBtn" onAction="#handleStep">
+                    <graphic><FontIcon iconLiteral="fas-step-forward"/></graphic>
+                </Button>
+                <Button text="Restart" fx:id="resetBtn" onAction="#handleReset">
+                    <graphic><FontIcon iconLiteral="fas-undo"/></graphic>
+                </Button>
+                
+                <Separator orientation="VERTICAL"/>
+                
+                <Label text="Speed:" styleClass="section-title"/>
+                <Slider fx:id="speedSlider" min="50" max="2000" value="500" prefWidth="150"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane orientation="VERTICAL" dividerPositions="0.7">
+            <!-- Code View -->
+            <VBox>
+                <Label text="QUARTET PROGRAM" styleClass="section-header"/>
+                <ListView fx:id="codeList" VBox.vgrow="ALWAYS" styleClass="code-area"/>
+            </VBox>
+            
+            <!-- Terminal Output -->
+            <VBox>
+                <Label text="TERMINAL OUTPUT" styleClass="section-header"/>
+                <TextArea fx:id="terminalArea" editable="false" VBox.vgrow="ALWAYS" styleClass="code-area"/>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <right>
+        <VBox prefWidth="300" spacing="0" style="-fx-border-color: transparent transparent transparent -fx-border-clr;">
+            <Label text="USER VARIABLES" styleClass="section-header" style="-fx-text-fill: -fx-accent-green;"/>
+            <TableView fx:id="userVarTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="userVarNameCol" text="Name" prefWidth="100"/>
+                    <TableColumn fx:id="userVarValCol" text="Value" prefWidth="100"/>
+                    <TableColumn fx:id="userVarTypeCol" text="Type" prefWidth="80"/>
+                </columns>
+            </TableView>
+            
+            <Label text="TEMPORALS" styleClass="section-header" style="-fx-text-fill: -fx-accent-blue;"/>
+            <TableView fx:id="tempVarTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="tempVarNameCol" text="Name" prefWidth="100"/>
+                    <TableColumn fx:id="tempVarValCol" text="Value" prefWidth="100"/>
+                    <TableColumn fx:id="tempVarTypeCol" text="Type" prefWidth="80"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </right>
+
+    <bottom>
+        <Label fx:id="statusLbl" text="Ready" styleClass="section-header"/>
+    </bottom>
+
+</BorderPane>

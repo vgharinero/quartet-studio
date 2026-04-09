@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="vgh.quartet.studio.ui.MainController"
+            styleClass="main-container"
+            prefHeight="800.0" prefWidth="1280.0">
+
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar">
+            <ToggleButton fx:id="dashboardBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-home"/></graphic>
+                <tooltip><Tooltip text="Dashboard"/></tooltip>
+            </ToggleButton>
+            
+            <ToggleButton fx:id="compilerBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-tools"/></graphic>
+                <tooltip><Tooltip text="Compiler Manager"/></tooltip>
+            </ToggleButton>
+            
+            <ToggleButton fx:id="editorBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-code"/></graphic>
+                <tooltip><Tooltip text="Code Editor"/></tooltip>
+            </ToggleButton>
+            
+            <ToggleButton fx:id="interpreterBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-play"/></graphic>
+                <tooltip><Tooltip text="Interpreter"/></tooltip>
+            </ToggleButton>
+            
+            <ToggleButton fx:id="historyBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-history"/></graphic>
+                <tooltip><Tooltip text="History"/></tooltip>
+            </ToggleButton>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <ToggleButton fx:id="settingsBtn" styleClass="nav-button">
+                <graphic><FontIcon iconLiteral="fas-cog"/></graphic>
+                <tooltip><Tooltip text="Settings"/></tooltip>
+            </ToggleButton>
+            
+            <ToggleButton fx:id="testingBtn" styleClass="nav-button" visible="false">
+                <graphic><FontIcon iconLiteral="fas-flask"/></graphic>
+                <tooltip><Tooltip text="Testing (Teacher)"/></tooltip>
+            </ToggleButton>
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area">
+            <!-- Panels will be loaded here -->
+            <Label text="Welcome to Quartet Studio" style="-fx-text-fill: -fx-text-sub; -fx-font-size: 24;"/>
+        </StackPane>
+    </center>
+
+</BorderPane>

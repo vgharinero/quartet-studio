@@ -21,11 +21,36 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- Syntax-highlighted code editor (Python, custom languages) -->
+        <!-- JavaFX Core -->
         <dependency>
-            <groupId>com.fifesoft</groupId>
-            <artifactId>rsyntaxtextarea</artifactId>
-            <version>3.5.1</version>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>21.0.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>21.0.2</version>
+        </dependency>
+
+        <!-- Syntax-highlighted code editor (JavaFX equivalent) -->
+        <dependency>
+            <groupId>org.fxmisc.richtext</groupId>
+            <artifactId>richtextfx</artifactId>
+            <version>0.11.7</version>
+        </dependency>
+
+        <!-- Modern Icons -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>12.4.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-fontawesome5-pack</artifactId>
+            <version>12.4.0</version>
         </dependency>
 
         <!-- JSON parsing (output files from compiler subprocesses) -->
@@ -42,6 +67,7 @@
         </dependency>
     </dependencies>
 
+
     <build>
         <plugins>
             <!-- Runnable fat JAR -->
@@ -52,8 +78,9 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>vgh.quartet.studio.Main</mainClass>
+                            <mainClass>vgh.quartet.studio.MainLauncher</mainClass>
                         </manifest>
+
                     </archive>
                     <descriptorRefs>
                         <descriptorRef>jar-with-dependencies</descriptorRef>
@@ -73,9 +100,19 @@
             </plugin>
 
             <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>vgh.quartet.studio.MainLauncher</mainClass>
+                </configuration>
+            </plugin>
+
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
+
         </plugins>
     </build>
 
@@ -94,8 +131,9 @@
                         <configuration>
                             <archive>
                                 <manifest>
-                                    <mainClass>vgh.quartet.studio.Main</mainClass>
+                                    <mainClass>vgh.quartet.studio.MainLauncher</mainClass>
                                 </manifest>
+
                                 <manifestEntries>
                                     <Quartet-Teacher-Build>true</Quartet-Teacher-Build>
                                 </manifestEntries>

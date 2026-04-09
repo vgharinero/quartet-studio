@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="vgh.quartet.studio.ui.CompilerManagerController"
+      spacing="0" styleClass="content-area">
+
+    <HBox spacing="15" styleClass="section-header">
+        <Label text="LOADED COMPILERS" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Load Folder" onAction="#handleLoad">
+            <graphic><FontIcon iconLiteral="fas-folder-open"/></graphic>
+        </Button>
+        <Button text="Create New" onAction="#handleCreate">
+            <graphic><FontIcon iconLiteral="fas-plus"/></graphic>
+        </Button>
+    </HBox>
+
+    <ListView fx:id="compilerList" VBox.vgrow="ALWAYS" styleClass="code-area"/>
+
+</VBox>
