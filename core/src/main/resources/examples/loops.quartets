@@ -1,0 +1,14 @@
+ASSIGN,0,_,counter
+ASSIGN,0.0,_,result
+LABEL,@L1,_,_
+LT,counter,5,@T1
+JUMPF,@T1,@L2,_
+ADD,counter,1,@T2
+ASSIGN,@T2,_,counter
+INT_TO_FLOAT,counter,_,@T3
+ASSIGN,@T3,_,result
+UMINUS,result,_,@T4
+ASSIGN,@T4,_,result
+JUMP,@L1,_,_
+LABEL,@L2,_,_
+PRINT,counter,_,_
