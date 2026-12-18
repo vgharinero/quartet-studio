@@ -77,6 +77,15 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
+            <resource>
+                <directory>..</directory>
+                <targetPath>META-INF/quartet-studio</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>THIRD_PARTY.md</include>
+                    <include>licenses/*</include>
+                </includes>
+            </resource>
             <!-- Package only the files needed by the starter projects. -->
             <resource>
                 <directory>../compilers</directory>
@@ -105,18 +114,10 @@
             </resource>
         </resources>
         <plugins>
-            <!-- These legacy Swing classes require the removed Main and RSyntaxTextArea. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
-                <configuration>
-                    <excludes>
-                        <exclude>vgh/quartet/studio/ui/MainFrame.java</exclude>
-                        <exclude>vgh/quartet/studio/ui/CodeEditorPanel.java</exclude>
-                        <exclude>vgh/quartet/studio/ui/InterpreterVisualizer.java</exclude>
-                    </excludes>
-                </configuration>
             </plugin>
 
             <!-- Runnable fat JAR -->
@@ -166,35 +167,4 @@
 
         </plugins>
     </build>
-
-    <profiles>
-        <!-- Teacher build: includes grading/testing panels -->
-        <profile>
-            <id>teacher</id>
-            <properties>
-                <teacher.mode>true</teacher.mode>
-            </properties>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <configuration>
-                            <archive>
-                                <manifest>
-                                    <mainClass>vgh.quartet.studio.MainLauncher</mainClass>
-                                </manifest>
-
-                                <manifestEntries>
-                                    <Quartet-Teacher-Build>true</Quartet-Teacher-Build>
-                                </manifestEntries>
-                            </archive>
-                            <finalName>quartet-studio-teacher</finalName>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
-
 </project>

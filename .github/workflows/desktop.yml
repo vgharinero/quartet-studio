@@ -61,3 +61,29 @@ jobs:
           name: quartet-studio-${{ runner.os }}-${{ runner.arch }}
           path: app/target/installers/*
           if-no-files-found: error
+
+  verify:
+    name: Verify release files
+    needs: [desktop, sdk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: quartet-studio-*
+          merge-multiple: true
+          path: installers
+      - name: Validate native formats, release notes and checksums
+        run: |
+          tag=$(python3 -c 'import xml.etree.ElementTree as ET; print("v" + ET.parse("pom.xml").findtext("{*}version"))')
+          python3 scripts/check_release.py installers "$tag"
+          cd installers
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: checksums
+          path: installers/SHA256SUMS
+          if-no-files-found: error

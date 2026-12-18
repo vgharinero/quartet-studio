@@ -11,6 +11,13 @@
     <name>Quartet Studio</name>
     <description>Language-agnostic compiler workbench and IR interpreter for Language Processors courses</description>
 
+    <licenses>
+        <license>
+            <name>MIT</name>
+            <url>https://opensource.org/license/mit</url>
+        </license>
+    </licenses>
+
     <modules>
         <module>core</module>
         <module>app</module>

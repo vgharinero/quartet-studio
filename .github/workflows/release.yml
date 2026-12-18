@@ -1,0 +1,32 @@
+name: Draft desktop release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'vgharinero/quartet-studio' && !github.event.repository.private
+    uses: ./.github/workflows/desktop.yml
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: quartet-studio-*
+          merge-multiple: true
+          path: installers
+      - name: Check the version and all three installers
+        run: python3 scripts/check_release.py installers "$GITHUB_REF_NAME"
+      - name: Create a draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installers/* --draft --verify-tag \
+            --title "Quartet Studio $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md"

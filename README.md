@@ -6,7 +6,11 @@ Write a small language, inspect what your compiler produces, and step through th
 
 ![The debugger pauses on x = x + 1. The corresponding ASSIGN instruction changes x from 1 to 2, and the previous iteration printed 1.](docs/images/workspace-en.png)
 
-## Try it
+## Install for class
+
+See [GitHub Releases](https://github.com/vgharinero/quartet-studio/releases) and the [0.1.0 notes](docs/releases/v0.1.0.md). When available, choose the Linux x86-64 DEB, Windows x64 MSI or Apple Silicon DMG. These include Java. The examples need Python 3.10+ and PLY. Install `ply==3.11` in a virtual environment and select its interpreter in **Settings → Compiler**. If an installer is unavailable for your platform, build from source.
+
+## Build from source
 
 Build from the repository root with JDK 25 and Maven 3.9. The three examples also need Python 3.10+ and PLY. On Linux, JavaFX needs a graphical session and GTK 3.20+. On Ubuntu, install `python3-venv` if creating a virtual environment fails because `ensurepip` is missing.
 
@@ -74,3 +78,7 @@ Version 0.1.0 is a teaching preview. The Lava example generates executable code 
 Run `mvn test` for Java tests or `mvn -Dply=true test` to include all three example projects with the Python environment active. Add `-Dui=true` in a graphical session to test the JavaFX workspace. The SDK has [separate tests](sdk/python/README.md).
 
 The idea grew out of teaching language processors and compilers at Universidad Carlos III de Madrid. Each course can define its own language, semantics and assessment criteria.
+
+## Community
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md)

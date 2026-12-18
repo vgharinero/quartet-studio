@@ -4,6 +4,8 @@
 
 ## English
 
+After publication, install with `python -m pip install quartet-studio`. For PLY exercises also install `ply==3.11`.
+
 Install the development package from the repository root with `python -m pip install ./sdk/python`. It has no runtime dependencies. Run `python -m unittest discover -s sdk/python/tests` after installation.
 
 Use these helpers inside PLY actions or after building a syntax tree. You choose the grammar, scope rules and conversions. The library checks its own operands, destination types and labels. A source line of zero means no mapping.
@@ -25,6 +27,8 @@ p.export("output")
 Choose **Import results**, select `output/quartets.quartets` and press **Run**. Expect `5`. Export to a fresh folder for each run. You can keep writing your course's own files alongside the Studio files.
 
 ## Español
+
+Tras la publicación, instala la biblioteca con `python -m pip install quartet-studio`. Para las prácticas con PLY, instala también `ply==3.11`.
 
 Instala la versión de desarrollo desde la raíz con `python -m pip install ./sdk/python`. No requiere otras bibliotecas en tiempo de ejecución. Después de instalarla, ejecuta `python -m unittest discover -s sdk/python/tests`.
 

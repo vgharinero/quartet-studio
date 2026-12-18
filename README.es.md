@@ -6,7 +6,11 @@ Diseña un lenguaje, inspecciona lo que genera tu compilador y ejecuta el result
 
 ![El depurador se detiene en x = x + 1. El cuarteto ASSIGN cambia el valor de x de 1 a 2. La iteración anterior ha mostrado un 1 en la salida.](docs/images/workspace-es.png)
 
-## Primeros pasos
+## Instalación para estudiantes
+
+Consulta las [versiones de GitHub](https://github.com/vgharinero/quartet-studio/releases) y las [notas de la versión 0.1.0](docs/releases/v0.1.0.md). Cuando se publiquen los instaladores, elige el DEB para Linux x86-64, el MSI para Windows x64 o el DMG para Mac con Apple Silicon. Incluyen Java. Para los ejemplos necesitas Python 3.10 o posterior y PLY. Instala `ply==3.11` en un entorno virtual y selecciona su intérprete en **Preferencias → Compilador**. Si aún no hay instalador para tu equipo, compila desde el código fuente.
+
+## Compilar desde el código fuente
 
 Desde la raíz del repositorio, compila el proyecto con JDK 25 y Maven 3.9. Los tres ejemplos también requieren Python 3.10 o superior y PLY. En Linux, JavaFX necesita una sesión gráfica y GTK 3.20+. En Ubuntu, instala `python3-venv` si al crear el entorno virtual falta `ensurepip`.
 
@@ -74,3 +78,7 @@ La versión 0.1.0 es una primera versión para uso docente. El compilador de Lav
 Ejecuta `mvn test` para probar el código Java o `mvn -Dply=true test` con el entorno de Python activo para incluir los compiladores de ejemplo. Añade `-Dui=true` en una sesión gráfica para probar la interfaz de JavaFX. La biblioteca tiene [pruebas independientes](sdk/python/README.md#español).
 
 El proyecto nació de la experiencia docente en Procesadores del Lenguaje y Compiladores en la Universidad Carlos III de Madrid. Cada curso puede definir su propio lenguaje, sus reglas semánticas y sus criterios de evaluación.
+
+## Comunidad
+
+[Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Licencias de terceros](THIRD_PARTY.md)
