@@ -9,6 +9,8 @@ permissions:
   contents: read
 
 jobs:
+  sdk:
+    uses: ./.github/workflows/sdk.yml
   desktop:
     name: Desktop (${{ matrix.os }})
     timeout-minutes: 25

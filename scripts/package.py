@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,11 @@ kind, options, launcher = {
 icon = root / "branding" / ("quartet.icns" if sys.platform == "darwin" else "quartet.ico")
 if sys.platform == "linux":
     icon = root / "app/src/main/resources/vgh/quartet/studio/quartet.png"
-common = ["jpackage", "--name", "Quartet Studio", "--app-version", version, "--vendor", "Quartet Studio"]
+# jpackage requires a positive first component for CFBundleVersion.
+# Keep the public version in CFBundleShortVersionString, including 0.x releases.
+major, minor, patch = version.split(".")
+build = f"{int(major) + 1}.{minor}.{patch}" if sys.platform == "darwin" else version
+common = ["jpackage", "--name", "Quartet Studio", "--app-version", build, "--vendor", "Quartet Studio"]
 with tempfile.TemporaryDirectory() as folder:
     tmp = Path(folder)
     (tmp / "input").mkdir()
@@ -36,6 +41,14 @@ with tempfile.TemporaryDirectory() as folder:
                     "--java-options", "--enable-native-access=ALL-UNNAMED", "--icon", icon,
                     *(options if sys.platform == "darwin" else [])], check=True)
     image = tmp / "image" / ("Quartet Studio.app" if sys.platform == "darwin" else "Quartet Studio")
+    if sys.platform == "darwin":
+        plist = image / "Contents" / "Info.plist"
+        info = plistlib.loads(plist.read_bytes())
+        info["CFBundleShortVersionString"] = version
+        plist.write_bytes(plistlib.dumps(info))
+        # Refresh the local ad-hoc signature after updating the bundle metadata.
+        subprocess.run(["codesign", "--force", "--sign", "-", image], check=True)
+        subprocess.run(["codesign", "--verify", image], check=True)
     if args.test:
         subprocess.run([image / launcher, "--smoke-test"], cwd=tmp, check=True, timeout=60)
         print("Packaged application started successfully", flush=True)
@@ -44,6 +57,7 @@ with tempfile.TemporaryDirectory() as folder:
     dest = target / "installers"
     dest.mkdir(exist_ok=True)
     arch = platform.machine().lower().replace("amd64", "x86_64").replace("aarch64", "arm64")
-    name = installer.name if kind == "deb" else f"quartet-studio-{version}-{platform.system().lower()}-{arch}.{kind}"
+    os_name = "macos" if kind == "dmg" else "windows"
+    name = installer.name if kind == "deb" else f"quartet-studio-{version}-{os_name}-{arch}.{kind}"
     shutil.copy2(installer, dest / name)
     print(f"Built {name}")
