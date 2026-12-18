@@ -1,39 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import org.kordamp.ikonli.javafx.*?>
-
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="vgh.quartet.studio.ui.SettingsController"
-      spacing="20" styleClass="content-area" style="-fx-padding: 40;">
-
-    <Label text="STUDIO SETTINGS" styleClass="section-title" style="-fx-font-size: 24;"/>
-
-    <GridPane hgap="15" vgap="15">
-        <columnConstraints>
-            <ColumnConstraints minWidth="150"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-
-        <Label text="Python Executable:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: -fx-text-sub;"/>
-        <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
-            <TextField fx:id="pythonPathField" HBox.hgrow="ALWAYS" styleClass="code-area"/>
-            <Button text="Browse" onAction="#handleBrowse">
-                <graphic><FontIcon iconLiteral="fas-folder-open"/></graphic>
-            </Button>
-        </HBox>
-
-        <Label text="Theme Mode:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: -fx-text-sub;"/>
-        <ComboBox fx:id="themeCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="200"/>
-    </GridPane>
-
-    <Region VBox.vgrow="ALWAYS"/>
-
-    <HBox spacing="15">
-        <Button text="Save Settings" onAction="#handleSave" style="-fx-background-color: -fx-accent-blue; -fx-text-fill: #11111b; -fx-font-weight: bold;"/>
-        <Button text="Restore Defaults" onAction="#handleReset"/>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="vgh.quartet.studio.ui.SettingsController"
+      styleClass="workspace" prefWidth="620" prefHeight="405">
+    <TabPane fx:id="preferencesTabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab text="%appearance">
+            <VBox styleClass="options">
+                <HBox alignment="CENTER_LEFT"><Label text="%theme"/><Region HBox.hgrow="ALWAYS"/><ChoiceBox fx:id="theme" prefWidth="185"/></HBox>
+                <HBox alignment="CENTER_LEFT"><Label text="%language"/><Region HBox.hgrow="ALWAYS"/><ChoiceBox fx:id="locale" prefWidth="185"/></HBox>
+                <Separator/>
+                <CheckBox fx:id="reduced" text="%reduceMotion"/>
+                <CheckBox fx:id="nativeFrame" text="%nativeFrame"/>
+                <CheckBox fx:id="reopen" text="%reopen"/>
+            </VBox>
+        </Tab>
+        <Tab text="%editorOptions">
+            <VBox styleClass="options">
+                <HBox alignment="CENTER_LEFT"><Label text="%font"/><Region HBox.hgrow="ALWAYS"/><Spinner fx:id="font" prefWidth="145"/></HBox>
+                <HBox alignment="CENTER_LEFT"><Label text="%tabSize"/><Region HBox.hgrow="ALWAYS"/><Spinner fx:id="tab" prefWidth="145"/></HBox>
+                <CheckBox fx:id="numbers" text="%numbers"/>
+                <CheckBox fx:id="wrap" text="%wrap"/>
+                <Label fx:id="preview" styleClass="snippet" text="int score = 42;" maxWidth="Infinity"/>
+            </VBox>
+        </Tab>
+        <Tab text="%compilerOptions">
+            <VBox styleClass="options">
+                <Label text="%python"/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <TextField fx:id="python" promptText="%automatic" HBox.hgrow="ALWAYS"/>
+                    <Button text="%choosePython" onAction="#browse"><graphic><FontIcon iconLiteral="fas-folder-open"/></graphic></Button>
+                </HBox>
+                <Label fx:id="validation" styleClass="validation" wrapText="true"/>
+                <HBox alignment="CENTER_LEFT"><Label text="%timeoutSetting"/><Region HBox.hgrow="ALWAYS"/><Spinner fx:id="timeout" prefWidth="145"/></HBox>
+            </VBox>
+        </Tab>
+        <Tab text="%debuggerOptions">
+            <VBox styleClass="options">
+                <HBox alignment="CENTER_LEFT"><Label text="%delay"/><Region HBox.hgrow="ALWAYS"/><Spinner fx:id="delay" prefWidth="145"/></HBox>
+                <HBox alignment="CENTER_LEFT"><Label text="%stepLimit"/><Region HBox.hgrow="ALWAYS"/><Spinner fx:id="limit" prefWidth="145"/></HBox>
+                <CheckBox fx:id="follow" text="%follow"/>
+            </VBox>
+        </Tab>
+    </TabPane>
+    <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="settings-actions">
+        <Button text="%defaults" onAction="#reset"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="%cancel" cancelButton="true" onAction="#cancel"/>
+        <Button text="%saveNow" fx:id="saveOptions" defaultButton="true" styleClass="primary" onAction="#save"/>
     </HBox>
-
 </VBox>

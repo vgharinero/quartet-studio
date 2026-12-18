@@ -1,7 +1,17 @@
 import ply.lex as lex
 
+errors = []
+
+
+def error(phase, line, col, message):
+    diagnostic = dict(phase=phase, line=line, col=col, message=message)
+    if diagnostic not in errors:
+        errors.append(diagnostic)
+        print(f"{phase} [{line}, {col}] {message}")
+
+
 # Palabras reservadas
-reserved = (
+reserved = {keyword.lower(): keyword for keyword in (
     'TRUE', 
     'FALSE', 
     'INT', 
@@ -18,7 +28,7 @@ reserved = (
     'PRINT', 
     'NEW', 
     'RECORD'
-)
+)}
 
 # Lista de tokens
 tokens = [
@@ -46,7 +56,7 @@ tokens = [
     'RBRACE',
     'COMMA',
     'SEMICOLON',
-] + reserved
+] + list(reserved.values())
 
 # Reglas de expresiones regulares para tokens simples
 t_PLUS = r'\+'
@@ -123,7 +133,7 @@ def t_newline(t):
 # Manejo de errores léxicos
 def t_error(t):
     col = find_column(t.lexer.lexdata, t)
-    print(f"Error léxico en la línea {t.lexer.lineno}, columna {col}: Carácter ilegal '{t.value[0]}'")
+    error('lexical', t.lexer.lineno, col, f"Carácter ilegal '{t.value[0]}'")
     t.lexer.skip(1)
 
 # Función para calcular la columna

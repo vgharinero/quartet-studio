@@ -1,5 +1,7 @@
 package vgh.quartet.studio.instruction;
 
+import vgh.quartet.studio.runtime.ExecutionFault;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -21,7 +23,7 @@ public class Cast {
         }
 
         logger.log(Level.SEVERE, "Cannot cast {0} to int", a);
-        throw new RuntimeException("Cast to int from non-char value");
+        throw new ExecutionFault("char");
     }
 
     public static FloatValue intfloat(Value a) {
@@ -30,7 +32,7 @@ public class Cast {
         }
 
         logger.log(Level.SEVERE, "Cannot cast {0} to float", a);
-        throw new RuntimeException("Cast to float from non-int value");
+        throw new ExecutionFault("float");
     }
 
 }

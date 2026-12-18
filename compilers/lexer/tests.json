@@ -1,0 +1,5 @@
+[
+  {"name":"Two tokens", "source":"WORD = [a-z]+\nNUMBER = [0-9]+\n---\nscore2", "tokenTypes":["WORD","NUMBER"]},
+  {"name":"One token", "source":"WORD = [a-z][a-z0-9]*\n---\nscore2", "tokenTypes":["WORD"]},
+  {"name":"Unclosed bracket", "source":"WORD = [\n---\nscore2", "errors":["lexical"]}
+]

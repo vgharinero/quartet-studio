@@ -1,0 +1,5 @@
+[
+  {"name":"Loop", "source":"int x = 1; while (x < 4) { print(x); x = x + 1; }", "output":"1\n2\n3\n"},
+  {"name":"Type mismatch", "source":"int x = true;", "errors":["semantic"]},
+  {"name":"Illegal character", "source":"x @", "lexerOnly":true, "errors":["lexical"], "tokenTypes":["ID"]}
+]

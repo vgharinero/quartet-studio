@@ -7,12 +7,16 @@
     <parent>
         <groupId>vgh.quartet.studio</groupId>
         <artifactId>quartet-studio-parent</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>quartet-studio-app</artifactId>
     <name>Quartet Studio — App</name>
-    <description>Swing UI: compiler workbench, code editor, interpreter visualizer, history</description>
+    <description>JavaFX compiler workbench, code editor and interpreter visualizer</description>
+
+    <properties>
+        <javafx.version>25.0.5.1</javafx.version>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -25,13 +29,13 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>21.0.2</version>
+            <version>${javafx.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>21.0.2</version>
+            <version>${javafx.version}</version>
         </dependency>
 
         <!-- Syntax-highlighted code editor (JavaFX equivalent) -->
@@ -69,7 +73,52 @@
 
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Package only the files needed by the starter projects. -->
+            <resource>
+                <directory>../compilers</directory>
+                <targetPath>starters</targetPath>
+                <includes>
+                    <include>lexer/compiler.json</include>
+                    <include>lexer/tests.json</include>
+                    <include>lexer/main.py</include>
+                    <include>lexer/example.mini</include>
+                    <include>lava/compiler.json</include>
+                    <include>lava/tests.json</include>
+                    <include>lava/main.py</include>
+                    <include>lava/lexer.py</include>
+                    <include>lava/parser.py</include>
+                    <include>lava/example.lava</include>
+                    <include>prefix/compiler.json</include>
+                    <include>prefix/tests.json</include>
+                    <include>prefix/main.py</include>
+                    <include>prefix/example.prefix</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>../sdk/python/src</directory>
+                <targetPath>starters/lexer</targetPath>
+                <includes><include>quartet_studio/*.py</include></includes>
+            </resource>
+        </resources>
         <plugins>
+            <!-- These legacy Swing classes require the removed Main and RSyntaxTextArea. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <excludes>
+                        <exclude>vgh/quartet/studio/ui/MainFrame.java</exclude>
+                        <exclude>vgh/quartet/studio/ui/CodeEditorPanel.java</exclude>
+                        <exclude>vgh/quartet/studio/ui/InterpreterVisualizer.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
             <!-- Runnable fat JAR -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -80,11 +129,12 @@
                         <manifest>
                             <mainClass>vgh.quartet.studio.MainLauncher</mainClass>
                         </manifest>
+                        <manifestEntries><Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access></manifestEntries>
 
                     </archive>
-                    <descriptorRefs>
-                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                    </descriptorRefs>
+                    <descriptors>
+                        <descriptor>src/assembly/studio.xml</descriptor>
+                    </descriptors>
                     <finalName>quartet-studio</finalName>
                     <appendAssemblyId>false</appendAssemblyId>
                 </configuration>
@@ -111,6 +161,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration><systemPropertyVariables><javafx.enablePreview>true</javafx.enablePreview></systemPropertyVariables></configuration>
             </plugin>
 
         </plugins>

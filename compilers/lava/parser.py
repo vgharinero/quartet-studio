@@ -1,5 +1,5 @@
 import ply.yacc as yacc
-from lexer import tokens, lexer
+from lexer import tokens, lexer, error, errors
 
 # --- Estructuras de Datos para Análisis Semántico ---
 symbol_table = {}  # { name: { 'type': type, 'value': value, 'scope': scope } }
@@ -7,10 +7,23 @@ record_table = {}  # { name: { field_name: field_type } }
 function_table = {} # { name: [ { 'params': [(name, type)], 'return': type, 'body': ast } ] }
 current_scope = 'global'
 current_function = None
-loop_depth = 0
+loop_ends = []
 temp_count = 0
 label_count = 0
 quartets = []
+source_lines = []
+statement_ids = []
+statement_id = 1
+
+
+def emit(line, operation, arg1='_', arg2='_', result='_', *, structural=False):
+    global statement_id
+    statement_ids.append(0 if structural else statement_id)
+    if not structural and operation in {'ASSIGN', 'PRINT', 'JUMPF', 'JUMPT', 'JUMP', 'RET'}:
+        statement_id += 1
+    quartets.append((operation, arg1, arg2, result))
+    source_lines.append(line)
+
 
 # --- Clases Auxiliares ---
 class Type:
@@ -51,6 +64,8 @@ def get_col(p, index):
 
 # --- Reglas de Precedencia ---
 precedence = (
+    ('nonassoc', 'IFX'),
+    ('nonassoc', 'ELSE'),
     ('left', 'OR'),
     ('left', 'AND'),
     ('right', 'NOT'),
@@ -108,7 +123,7 @@ def p_function_declaration(p):
     param_types = [pt for pn, pt in params]
     for f in function_table[name]:
         if [p_info[1] for p_info in f['params']] == param_types:
-            print(f"Error semántico en la línea {p.lineno(2)}, columna {get_col(p, 2)}: Función '{name}' con los mismos parámetros ya declarada.")
+            error('semantic', p.lineno(2), get_col(p, 2), f"Función '{name}' con los mismos parámetros ya declarada.")
             return
 
     function_table[name].append({
@@ -191,7 +206,7 @@ def p_variable_declaration(p):
         # type_specifier id_list SEMICOLON
         for name in p[2]:
             if name in symbol_table:
-                print(f"Error semántico en la línea {p.lineno(3)}, columna {get_col(p, 3)}: Variable '{name}' ya declarada.")
+                error('semantic', p.lineno(3), get_col(p, 3), f"Variable '{name}' ya declarada.")
             else:
                 default_val = 0
                 if v_type == Type.FLOAT: default_val = 0.0
@@ -206,12 +221,12 @@ def p_variable_declaration(p):
         name = p[2]
         expr = p[4]
         if name in symbol_table:
-            print(f"Error semántico en la línea {p.lineno(2)}, columna {get_col(p, 2)}: Variable '{name}' ya declarada.")
+            error('semantic', p.lineno(2), get_col(p, 2), f"Variable '{name}' ya declarada.")
         else:
             if not is_compatible(expr['type'], v_type):
-                print(f"Error semántico en la línea {p.lineno(2)}, columna {get_col(p, 2)}: No se puede asignar {expr['type']} a {v_type}")
+                error('semantic', p.lineno(2), get_col(p, 2), f"No se puede asignar {expr['type']} a {v_type}")
             symbol_table[name] = {'type': v_type, 'value': None, 'scope': current_scope}
-            quartets.append(('ASSIGN', expr['place'], '_', name))
+            emit(p.lineno(2), 'ASSIGN', expr['place'], '_', name)
         p[0] = ('var_decl_assign', v_type, name, expr)
 
 def p_id_list(p):
@@ -232,11 +247,11 @@ def p_assignment(p):
     expr_type = expr['type']
     
     if not is_compatible(expr_type, target_type):
-        print(f"Error semántico en la línea {p.lineno(2)}, columna {get_col(p, 2)}: No se puede asignar {expr_type} a {target_type}")
+        error('semantic', p.lineno(2), get_col(p, 2), f"No se puede asignar {expr_type} a {target_type}")
     
     # Generación de código
     if target.get('kind') == 'id':
-        quartets.append(('ASSIGN', expr['place'], '_', target.get('name', 'tmp')))
+        emit(p.lineno(2), 'ASSIGN', expr['place'], '_', target['name'])
     
     p[0] = ('assign', target, expr)
 
@@ -246,7 +261,7 @@ def p_lvalue(p):
     if len(p) == 2:
         name = p[1]
         if name not in symbol_table:
-            print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: Variable '{name}' no declarada.")
+            error('semantic', p.lineno(1), get_col(p, 1), f"Variable '{name}' no declarada.")
             p[0] = {'type': 'error', 'kind': 'id', 'name': name}
         else:
             p[0] = {'type': symbol_table[name]['type'], 'kind': 'id', 'name': name}
@@ -259,94 +274,114 @@ def p_lvalue(p):
             if field in fields:
                 p[0] = {'type': fields[field], 'kind': 'field', 'base': base, 'field': field}
             else:
-                print(f"Error semántico en la línea {p.lineno(3)}, columna {get_col(p, 3)}: El registro '{base['type']}' no tiene el campo '{field}'")
+                error('semantic', p.lineno(3), get_col(p, 3), f"El registro '{base['type']}' no tiene el campo '{field}'")
                 p[0] = {'type': 'error', 'kind': 'field'}
         else:
             base_name = base.get('name', '<unknown>')
-            print(f"Error semántico en la línea {p.lineno(3)}, columna {get_col(p, 3)}: '{base_name}' no es un registro.")
+            error('semantic', p.lineno(3), get_col(p, 3), f"'{base_name}' no es un registro.")
             p[0] = {'type': 'error', 'kind': 'field'}
 
 # --- Control de Flujo ---
-def p_if_statement(p):
-    '''if_statement : IF LPAREN expression RPAREN statement
-                    | IF LPAREN expression RPAREN statement ELSE statement'''
-    expr = p[3]
+# Emit branch instructions before PLY reduces the body of the statement.
+def check_condition(p, index):
+    expr = p[index]
     if expr['type'] != Type.BOOLEAN:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: La condición del IF debe ser booleana.")
-    
-    label_else = new_label()
-    label_end = new_label()
-    
-    quartets.append(('JUMPF', expr['place'], label_else, '_'))
-    # Bloque IF
-    if len(p) == 6:
-        quartets.append(('LABEL', label_else, '_', '_'))
-        p[0] = ('if', expr, p[5])
+        error('semantic', p.lineno(1), get_col(p, 1), 'La condición debe ser booleana.')
+    return expr['place']
+
+
+def p_if_prefix(p):
+    'if_prefix : IF LPAREN expression RPAREN'
+    otherwise = new_label()
+    emit(p.lineno(1), 'JUMPF', check_condition(p, 3), otherwise)
+    p[0] = (p[3], otherwise, p.lineno(1))
+
+
+def p_else_prefix(p):
+    'else_prefix : if_prefix statement ELSE'
+    expr, otherwise, line = p[1]
+    end = new_label()
+    emit(p.lineno(3), 'JUMP', end, structural=True)
+    emit(p.lineno(3), 'LABEL', otherwise, structural=True)
+    p[0] = (expr, p[2], end, line)
+
+
+def p_if_statement(p):
+    '''if_statement : if_prefix statement %prec IFX
+                    | else_prefix statement'''
+    if p.slice[1].type == 'if_prefix':
+        expr, end, line = p[1]
+        p[0] = ('if', expr, p[2])
     else:
-        quartets.append(('JUMP', label_end, '_', '_'))
-        quartets.append(('LABEL', label_else, '_', '_'))
-        # Bloque ELSE
-        quartets.append(('LABEL', label_end, '_', '_'))
-        p[0] = ('if_else', expr, p[5], p[7])
+        expr, body, end, line = p[1]
+        p[0] = ('if_else', expr, body, p[2])
+    emit(line, 'LABEL', end, structural=True)
+
+
+def begin_loop(line):
+    start, end = new_label(), new_label()
+    loop_ends.append(end)
+    emit(line, 'LABEL', start)
+    return start, end, line
+
+
+def p_while_start(p):
+    'while_start : WHILE'
+    p[0] = begin_loop(p.lineno(1))
+
+
+def p_do_start(p):
+    'do_start : DO'
+    p[0] = begin_loop(p.lineno(1))
+
+
+def p_while_test(p):
+    'while_test : while_start LPAREN expression RPAREN'
+    start, end, line = p[1]
+    emit(line, 'JUMPF', check_condition(p, 3), end)
+    p[0] = (start, end, line, p[3])
+
 
 def p_while_statement(p):
-    '''while_statement : WHILE LPAREN expression RPAREN enter_loop statement exit_loop'''
-    expr = p[3]
-    if expr['type'] != Type.BOOLEAN:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: La condición del WHILE debe ser booleana.")
-    
-    label_start = new_label()
-    label_end = new_label()
-    
-    quartets.append(('LABEL', label_start, '_', '_'))
-    quartets.append(('JUMPF', expr['place'], label_end, '_'))
-    # Cuerpo
-    quartets.append(('JUMP', label_start, '_', '_'))
-    quartets.append(('LABEL', label_end, '_', '_'))
-    p[0] = ('while', expr, p[6])
+    'while_statement : while_test statement'
+    start, end, line, expr = p[1]
+    loop_ends.pop()
+    emit(line, 'JUMP', start, structural=True)
+    emit(line, 'LABEL', end, structural=True)
+    p[0] = ('while', expr, p[2])
+
 
 def p_do_while_statement(p):
-    '''do_while_statement : DO enter_loop statement exit_loop WHILE LPAREN expression RPAREN SEMICOLON'''
-    expr = p[7]
-    if expr['type'] != Type.BOOLEAN:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: La condición del DO-WHILE debe ser booleana.")
-    
-    label_start = new_label()
-    quartets.append(('LABEL', label_start, '_', '_'))
-    # Cuerpo
-    quartets.append(('JUMPT', expr['place'], label_start, '_'))
-    p[0] = ('do_while', p[3], expr)
+    'do_while_statement : do_start statement WHILE LPAREN expression RPAREN SEMICOLON'
+    start, end, line = p[1]
+    loop_ends.pop()
+    emit(p.lineno(3), 'JUMPT', check_condition(p, 5), start)
+    emit(line, 'LABEL', end, structural=True)
+    p[0] = ('do_while', p[2], p[5])
 
-def p_enter_loop(p):
-    '''enter_loop :'''
-    global loop_depth
-    loop_depth += 1
-
-def p_exit_loop(p):
-    '''exit_loop :'''
-    global loop_depth
-    loop_depth -= 1
 
 def p_break_statement(p):
-    '''break_statement : BREAK SEMICOLON'''
-    if loop_depth == 0:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: 'break' fuera de un bucle.")
-    quartets.append(('BREAK', '_', '_', '_'))
+    'break_statement : BREAK SEMICOLON'
+    if loop_ends:
+        emit(p.lineno(1), 'JUMP', loop_ends[-1])
+    else:
+        error('semantic', p.lineno(1), get_col(p, 1), "'break' fuera de un bucle.")
     p[0] = ('break',)
+
 
 def p_return_statement(p):
     '''return_statement : RETURN expression SEMICOLON
                         | RETURN SEMICOLON'''
     if len(p) == 4:
-        quartets.append(('RETURN', p[2]['place'], '_', '_'))
+        emit(p.lineno(1), 'RET', p[2]['place'])
         p[0] = ('return', p[2])
     else:
-        quartets.append(('RETURN', '_', '_', '_'))
+        emit(p.lineno(1), 'RET')
         p[0] = ('return', None)
 
 def p_print_statement(p):
     '''print_statement : PRINT LPAREN expression RPAREN SEMICOLON'''
-    quartets.append(('PRINT', p[3]['place'], '_', '_'))
+    emit(p.lineno(1), 'PRINT', p[3]['place'])
     p[0] = ('print', p[3])
 
 def p_expression_stmt(p):
@@ -380,7 +415,7 @@ def p_expression_binop(p):
     if op in ['>', '>=', '<', '<=', '==']: res_type = Type.BOOLEAN
     
     place = new_temp()
-    quartets.append((op_map[op], left['place'], right['place'], place))
+    emit(p.lineno(2), op_map[op], left['place'], right['place'], place)
     p[0] = {'type': res_type, 'place': place}
 
 def p_expression_unop(p):
@@ -391,7 +426,7 @@ def p_expression_unop(p):
     expr = p[2]
     op_map = {'-': 'UMINUS', '+': 'UPLUS', '!': 'NOT'}
     place = new_temp()
-    quartets.append((op_map[op], expr['place'], '_', place))
+    emit(p.lineno(1), op_map[op], expr['place'], '_', place)
     p[0] = {'type': expr['type'], 'place': place}
 
 def p_expression_group(p):
@@ -409,7 +444,7 @@ def p_expression_literal(p):
     elif isinstance(val, float): t = Type.FLOAT
     elif val in ['true', 'false', True, False]: t = Type.BOOLEAN
     else: t = Type.CHAR
-    p[0] = {'type': t, 'place': str(val)}
+    p[0] = {'type': t, 'place': repr(val) if t == Type.CHAR else str(val)}
 
 def p_expression_id(p):
     '''expression : lvalue'''
@@ -420,13 +455,13 @@ def p_expression_new(p):
     name = p[2]
     args = p[4]
     if name not in record_table:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: El registro '{name}' no existe.")
+        error('semantic', p.lineno(1), get_col(p, 1), f"El registro '{name}' no existe.")
         p[0] = {'type': 'error', 'place': 'error'}
     else:
         # Comprobar argumentos
         fields = record_table[name]
         if len(args) != len(fields):
-            print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: Número de argumentos incorrecto para el registro '{name}'")
+            error('semantic', p.lineno(1), get_col(p, 1), f"Número de argumentos incorrecto para el registro '{name}'")
         p[0] = {'type': name, 'place': f"new {name}"}
 
 def p_expression_call(p):
@@ -436,10 +471,10 @@ def p_expression_call(p):
     
     # Comprobar recursión directa
     if name == current_function:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: Recursión directa prohibida en la función '{name}'.")
+        error('semantic', p.lineno(1), get_col(p, 1), f"Recursión directa prohibida en la función '{name}'.")
     
     if name not in function_table:
-        print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: La función '{name}' no existe.")
+        error('semantic', p.lineno(1), get_col(p, 1), f"La función '{name}' no existe.")
         p[0] = {'type': 'error', 'place': 'error'}
     else:
         # Buscar función compatible (sobrecarga)
@@ -456,11 +491,11 @@ def p_expression_call(p):
                 if match:
                     found = True
                     place = new_temp()
-                    quartets.append(('CALL', name, '_', place))
+                    emit(p.lineno(1), 'CALL', name, '_', place)
                     p[0] = {'type': f['return'], 'place': place}
                     break
         if not found:
-            print(f"Error semántico en la línea {p.lineno(1)}, columna {get_col(p, 1)}: No se encontró una versión compatible de la función '{name}'")
+            error('semantic', p.lineno(1), get_col(p, 1), f"No se encontró una versión compatible de la función '{name}'")
             p[0] = {'type': 'error', 'place': 'error'}
 
 def p_arg_list(p):
@@ -493,15 +528,22 @@ def p_error(p):
     if p:
         line_start = p.lexer.lexdata.rfind('\n', 0, p.lexpos) + 1
         col = p.lexpos - line_start
-        print(f"Error sintáctico: Token '{p.value}' inesperado en la línea {p.lineno}, columna {col}")
+        error('syntax', p.lineno, col, f"Token '{p.value}' inesperado")
     else:
-        print("Error sintáctico: Fin de archivo inesperado")
+        error('syntax', lexer.lineno, len(lexer.lexdata.rsplit('\n', 1)[-1]), 'Fin de archivo inesperado')
 
 # Construir el parser
-parser = yacc.yacc()
+parser = yacc.yacc(write_tables=False, debug=False)
 
 def parse_code(data):
-    global temp_count, label_count
+    global temp_count, label_count, current_function
+    current_function = None
+    errors.clear()
+    loop_ends.clear()
+    global statement_id
+    statement_id = 1
+    statement_ids.clear()
+    source_lines.clear()
     symbol_table.clear()
     record_table.clear()
     function_table.clear()
@@ -509,4 +551,4 @@ def parse_code(data):
     temp_count = 0
     label_count = 0
     lexer.lineno = 1
-    return parser.parse(data, lexer=lexer)
+    return parser.parse(data, lexer=lexer, tracking=True)

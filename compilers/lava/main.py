@@ -1,21 +1,37 @@
-import sys
+import argparse
+import json
 import os
-from lexer import lexer, find_column
-from parser import parse_code, symbol_table, record_table, function_table, quartets
+from pathlib import Path
+from lexer import lexer, find_column, errors
+import lexer as definitions
+from lexer import reserved
 
-def generate_tokens(input_file, output_file):
-    with open(input_file, 'r') as f:
-        data = f.read()
-    
+def scan_tokens(data):
     lexer.input(data)
-    with open(output_file, 'w') as f:
-        while True:
-            tok = lexer.token()
-            if not tok:
-                break
-            col_start = find_column(data, tok)
-            col_end = col_start + len(str(tok.value))
-            f.write(f"{{ {tok.type}, {tok.value}, {tok.lineno}, {col_start}, {col_end} }}\n")
+    for tok in lexer:
+        start = find_column(data, tok)
+        name = 'ID' if tok.type in reserved.values() else tok.type
+        rule = getattr(definitions, 't_' + name)
+        yield dict(type=tok.type, value=str(tok.value), line=tok.lineno,
+                   rule=rule if isinstance(rule, str) else rule.__doc__,
+                   col_start=start, col_end=start + lexer.lexpos - tok.lexpos)
+
+def write_studio_tables(out):
+    tables = {
+        'symbols': [dict(name=name, type=info['type'], scope=info['scope'])
+                    for name, info in symbol_table.items()],
+        'records': [dict(name=name, fields=[dict(name=n, type=t) for n, t in fields.items()])
+                    for name, fields in record_table.items()],
+        'functions': [dict(name=name, returnType=v['return'],
+                           params=[f'{n}:{t}' for n, t in v['params']])
+                      for name, versions in function_table.items() for v in versions],
+    }
+    (out / 'tables.json').write_text(json.dumps(tables), encoding='utf-8')
+    # This teaching compiler only lowers scalar programs to executable IR.
+    if not function_table and not record_table and quartets:
+        generate_quartets(out / 'quartets.quartets')
+        (out / 'statements.json').write_text(json.dumps(statement_ids), encoding='utf-8')
+        (out / 'lines.json').write_text(json.dumps(source_lines), encoding='utf-8')
 
 def generate_symbols(output_file, has_control_or_func):
     with open(output_file, 'w') as f:
@@ -44,18 +60,12 @@ def generate_quartets(output_file):
             f.write(f"{q[0]},{q[1]},{q[2]},{q[3]}\n")
 
 def main():
-    if len(sys.argv) < 2:
-        print("Uso: python main.py [--token] <archivo>")
-        return
-
-    only_tokens = False
-    filename = ""
-
-    if sys.argv[1] == "--token":
-        only_tokens = True
-        filename = sys.argv[2]
-    else:
-        filename = sys.argv[1]
+    cli = argparse.ArgumentParser()
+    cli.add_argument('filename')
+    cli.add_argument('--token', action='store_true')
+    cli.add_argument('--out', type=Path)
+    args = cli.parse_args()
+    filename = args.filename
 
     if not os.path.exists(filename):
         print(f"Error: El archivo '{filename}' no existe.")
@@ -63,19 +73,35 @@ def main():
 
     base_name = os.path.splitext(filename)[0]
 
-    # Siempre generar tokens
-    generate_tokens(filename, f"{base_name}.token")
+    data = Path(filename).read_text(encoding='utf-8')
+    tokens = scan_tokens(data)
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / 'tokens.json').write_text(json.dumps(list(tokens)), encoding='utf-8')
+    else:
+        with open(f"{base_name}.token", 'w') as f:
+            for tok in tokens:
+                f.write("{{ {type}, {value}, {line}, {col_start}, {col_end} }}\n".format(**tok))
 
-    if only_tokens:
+    if args.token:
+        if args.out and errors:
+            (args.out / 'errors.json').write_text(json.dumps(errors), encoding='utf-8')
+            raise SystemExit(1)
         return
 
-    with open(filename, 'r') as f:
-        data = f.read()
+    # A broken grammar must not prevent students from running their lexer.
+    global symbol_table, record_table, function_table, quartets, source_lines, statement_ids
+    from parser import parse_code, symbol_table, record_table, function_table, quartets, source_lines, statement_ids
 
     # Realizar el análisis
     ast = parse_code(data)
 
-    if ast is not None:
+    if args.out:
+        if errors or ast is None:
+            (args.out / 'errors.json').write_text(json.dumps(errors), encoding='utf-8')
+            raise SystemExit(1)
+        write_studio_tables(args.out)
+    elif ast is not None:
         # Determinar si hay estructuras de control o funciones
         has_control_or_func = False
         if function_table:

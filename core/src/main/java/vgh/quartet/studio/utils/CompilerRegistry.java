@@ -1,6 +1,7 @@
 package vgh.quartet.studio.utils;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
 import vgh.quartet.studio.model.CompilerMetadata;
 
 import java.io.File;
@@ -8,7 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -17,6 +18,11 @@ import java.util.stream.Stream;
 public class CompilerRegistry {
 
     private static final Gson gson = new Gson();
+    private record Manifest(String name, String language, String version, String author,
+                            @SerializedName(value = "entry", alternate = "entryPoint") String entry,
+                            List<String> keywords, List<String> extensions, Integer protocolVersion,
+                            Map<String, String> tokenStyles, boolean supportsLexer, List<String> requiredOutputs,
+                            Map<String, String> guide) {}
     private final Path rootPath;
 
     public CompilerRegistry() {
@@ -40,22 +46,36 @@ public class CompilerRegistry {
     }
 
     public CompilerMetadata loadFromFolder(Path folder) {
+        try {
+            return readProject(folder);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    public CompilerMetadata readProject(Path folder) throws IOException {
         Path jsonPath = folder.resolve("compiler.json");
-        if (!Files.exists(jsonPath)) return null;
 
         try (Reader r = Files.newBufferedReader(jsonPath)) {
-            CompilerMetadata meta = gson.fromJson(r, CompilerMetadata.class);
-            // Reconstruct with the actual rootDir
+            Manifest meta = gson.fromJson(r, Manifest.class);
+            if (meta == null || meta.name() == null || meta.name().isBlank()
+                    || meta.language() == null || meta.language().isBlank()) throw new IOException("compiler.json · name / language");
+            if (meta.protocolVersion() != null && meta.protocolVersion() != 1)
+                throw new IOException("compiler.json · protocolVersion " + meta.protocolVersion() + " (supported: 1)");
+            String entry = meta.entry() == null ? "main.py" : meta.entry();
+            Path script = folder.resolve(entry).toRealPath();
+            if (!script.startsWith(folder.toRealPath()) || !Files.isRegularFile(script)) throw new IOException("compiler.json · entry: " + entry);
             return new CompilerMetadata(
                 meta.name(),
                 meta.language(),
                 meta.version(),
                 meta.author(),
-                meta.entryPoint(),
-                folder.toFile()
+                entry,
+                folder.toFile(), meta.keywords(), meta.extensions(),
+                meta.tokenStyles(), meta.supportsLexer(), meta.requiredOutputs(), meta.guide()
             );
-        } catch (Exception e) {
-            return null;
+        } catch (RuntimeException e) {
+            throw new IOException("compiler.json · " + e.getMessage(), e);
         }
     }
 

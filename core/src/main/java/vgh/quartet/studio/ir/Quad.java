@@ -73,7 +73,7 @@ public record Quad(Instruction instruction, Value arg1, Value arg2, Value output
         }
         try {
           double number = Double.parseDouble(s);
-          if (s.contains(".")) yield new FloatValue(number);
+          if (s.contains(".") || s.contains("e") || s.contains("E")) yield new FloatValue(number);
           yield new IntValue((int) number);
         } catch (NumberFormatException e) {
           yield RefValue.fromRaw(s);

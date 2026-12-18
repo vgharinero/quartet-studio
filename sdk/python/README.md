@@ -1,0 +1,78 @@
+# Quartet Studio · Python
+
+[English](#english) · [Español](#español)
+
+## English
+
+Install the development package from the repository root with `python -m pip install ./sdk/python`. It has no runtime dependencies. Run `python -m unittest discover -s sdk/python/tests` after installation.
+
+Use these helpers inside PLY actions or after building a syntax tree. You choose the grammar, scope rules and conversions. The library checks its own operands, destination types and labels. A source line of zero means no mapping.
+
+```python
+from quartet_studio import Program, Type
+
+p = Program()
+x = p.variable("x", Type.INT)
+total = p.temp(Type.INT)
+p.statement()
+p.add(2, 3, total, line=1)
+p.assign(total, x, line=1)
+p.statement()
+p.print(x, line=2)
+p.export("output")
+```
+
+Choose **Import results**, select `output/quartets.quartets` and press **Run**. Expect `5`. Export to a fresh folder for each run. You can keep writing your course's own files alongside the Studio files.
+
+## Español
+
+Instala la versión de desarrollo desde la raíz con `python -m pip install ./sdk/python`. No requiere otras bibliotecas en tiempo de ejecución. Después de instalarla, ejecuta `python -m unittest discover -s sdk/python/tests`.
+
+Puedes usar el ejemplo anterior en las acciones de PLY o tras construir el árbol sintáctico. Tú defines la gramática, los ámbitos y las conversiones. La biblioteca comprueba los operandos, los tipos de destino y las etiquetas de los cuartetos. La línea cero indica que no hay correspondencia con el código fuente.
+
+Pulsa **Importar resultados**, selecciona `output/quartets.quartets` y pulsa **Ejecutar**. Deberías obtener `5`. Usa una carpeta nueva para cada ejecución. Puedes seguir generando los ficheros que pida tu asignatura junto con los de Studio.
+
+## API
+
+| Method / Método | English | Español |
+| --- | --- | --- |
+| `statement()` | Optional. Call before each source statement to group its quartets for F8. | Opcional. Llama a este método antes de cada sentencia para agrupar sus cuartetos al pulsar F8. |
+| `variable(name, kind)`, `temp(kind)` | Create a named variable or temporary | Crea una variable o un temporal |
+| `binary(op, a, b, dest)` | Arithmetic, numeric comparisons or boolean logic | Aritmética, comparaciones numéricas o lógica booleana |
+| `assign(value, dest)`, `print(value)` | Store or display a value | Asigna o muestra un valor |
+| `label()`, `mark(label)` | Reserve or place a label | Reserva o coloca una etiqueta |
+| `jump(label, if_false=condition)` | Omit the condition for an unconditional jump | Omite la condición para un salto incondicional |
+| `export(folder)` | Write tables, source lines and instructions | Genera las tablas, la correspondencia de líneas y los cuartetos |
+
+`Type.INT` · `Type.FLOAT` · `Type.BOOL`
+
+## Analysis · Análisis
+
+Use one `Analysis` per source. With PLY, let the parser request tokens through the reader. It records the actual matches and preserves the width of converted values. For a lexer-only lab, call `lexer.input(source)` and consume `read()` until it returns `None`. See the [working regex lab](../../compilers/lexer/main.py).
+
+Crea un objeto `Analysis` por texto fuente. Con PLY, deja que el analizador sintáctico pida los tokens a través de `read`. Se registran las coincidencias reales y se conserva la longitud original de los valores convertidos. Para probar solo el léxico, llama a `lexer.input(source)` y consume `read()` hasta recibir `None`. Consulta el [ejemplo de expresiones regulares](../../compilers/lexer/main.py).
+
+```python
+from quartet_studio import Analysis
+
+report = Analysis(source)
+read = report.token_reader(lexer, styles={"NUMBER": "number"}, rules={"NUMBER": t_NUMBER})
+root = parser.parse(source, lexer=lexer, tokenfunc=read)
+if root is not None and not report.failed:
+    report.tree(root)
+report.export(output_directory)
+```
+
+Here `t_NUMBER` is a regex string. For a function rule use its regex docstring. The parser supplies a tree of `{"label": "...", "children": [...]}` nodes if it builds one. Call the following methods from your own compiler actions. To export executable code with these reports, use `report.export(output_directory, program=p)` once. When there are errors only the analysis is exported. Use a fresh directory for each run.
+
+Aquí `t_NUMBER` es una cadena de texto con la expresión regular. Si es una función, utiliza su cadena de documentación con la regla. Si construyes un árbol, usa nodos de la forma `{"label": "...", "children": [...]}`. Llama a los métodos siguientes desde las acciones de tu compilador. Para incluir los cuartetos, llama una sola vez a `report.export(output_directory, program=p)`. Si hay errores, solo se exporta el análisis. Usa una carpeta nueva en cada ejecución.
+
+| Example / Ejemplo | English | Español |
+| --- | --- | --- |
+| `report.position(t.lexpos)` | One-based line, zero-based column | Línea desde 1, columna desde 0 |
+| `report.error("syntax", "Expected ID", line=1, column=0, length=1)` | Report a diagnostic with an optional width | Registra un diagnóstico con longitud opcional |
+| `report.reduction("expr → NUMBER", 5)` | Record a rule and optional result | Guarda la regla y el resultado opcional |
+| `report.symbol("x", "int", value=5)` | Declaration, scope and optional value | Declaración, ámbito y valor opcional |
+| `report.record("Point", {"x": "float"})` | Declare a record layout | Describe un registro |
+| `report.function("square", {"x": "int"}, "int")` | Function signature | Firma de una función |
+| `report.table("AJSON", ["Path", "Value"], [["a.b", 5]])` | Course-specific table | Tabla propia de la asignatura |

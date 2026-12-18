@@ -1,5 +1,7 @@
 package vgh.quartet.studio.instruction;
 
+import vgh.quartet.studio.runtime.ExecutionFault;
+
 import java.util.function.BiPredicate;
 import java.util.function.DoubleBinaryOperator;
 import java.util.logging.Level;
@@ -43,7 +45,7 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} as numeric", a);
-    throw new RuntimeException("Numeric U_PLUS on non-numeric value");
+    throw new ExecutionFault("plus");
   }
 
   public static Value uminus(Value a) {
@@ -58,7 +60,7 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} as numeric", a);
-    throw new RuntimeException("Numeric U_MINUS on non-numeric value");
+    throw new ExecutionFault("minus");
   }
 
   public static Value gt(Value a, Value b) {
@@ -99,7 +101,7 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} as boolean", a);
-    throw new RuntimeException("Logical NOT on non-boolean value");
+    throw new ExecutionFault("not");
   }
 
   private static Value numeric(Value a, Value b, DoubleBinaryOperator op) {
@@ -116,7 +118,7 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} and {1} as numeric", new Object[] { a, b });
-    throw new RuntimeException("Numeric vgh.quartet.studio.operation on non-numeric values");
+    throw new ExecutionFault("numeric");
   }
 
   private static Value compare(Value a, Value b, BiPredicate<Double, Double> op) {
@@ -127,7 +129,7 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} and {1} as relational", new Object[] { a, b });
-    throw new RuntimeException("Comparison on non-numeric values");
+    throw new ExecutionFault("compare");
   }
 
   private static boolean isNumeric(Value v) {
@@ -147,6 +149,6 @@ public final class Operation {
     }
 
     logger.log(Level.SEVERE, "Cannot operate {0} and {1} as boolean", new Object[] { a, b });
-    throw new RuntimeException("Logical vgh.quartet.studio.operation on non-boolean values");
+    throw new ExecutionFault("logic");
   }
 }

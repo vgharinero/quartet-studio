@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 1,
+  "name": "Regex lab · PLY",
+  "language": "Mini",
+  "extensions": [
+    "mini"
+  ],
+  "requiredOutputs": [
+    "tokens.json"
+  ],
+  "tokenStyles": {
+    "WORD": "identifier",
+    "NUMBER": "number",
+    "ASSIGN": "operator"
+  },
+  "guide": {
+    "en": "Above --- are PLY rules. Below it is the input. Compile, then change WORD to [a-zA-Z][a-zA-Z0-9]* and compile again. Does score2 still split into two tokens?",
+    "es": "Encima de --- están las reglas de PLY y debajo, el texto de prueba. Compila, cambia WORD a [a-zA-Z][a-zA-Z0-9]* y vuelve a compilar. ¿Sigue generando dos tokens score2?"
+  }
+}

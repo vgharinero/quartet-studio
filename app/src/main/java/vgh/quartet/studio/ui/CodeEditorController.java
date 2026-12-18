@@ -1,10 +1,8 @@
 package vgh.quartet.studio.ui;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
 import vgh.quartet.studio.model.RunResult;
@@ -40,13 +38,13 @@ public class CodeEditorController {
         codeArea.setParagraphGraphicFactory(LineNumberFactory.get(codeArea));
         
         // Setup table columns
-        tokenLineCol.setCellValueFactory(new PropertyValueFactory<>("line"));
-        tokenTypeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
-        tokenValueCol.setCellValueFactory(new PropertyValueFactory<>("value"));
+        tokenLineCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().line()));
+        tokenTypeCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().type()));
+        tokenValueCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().value()));
 
-        symNameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        symTypeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
-        symScopeCol.setCellValueFactory(new PropertyValueFactory<>("scope"));
+        symNameCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().name()));
+        symTypeCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().type()));
+        symScopeCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().scope()));
 
         // Placeholder text
         codeArea.replaceText("# Write your code here\nx = 1\nprint(x)");
@@ -73,12 +71,13 @@ public class CodeEditorController {
 
     private void updateUI(RunResult res) {
         // Tokens
-        ObservableList<RunResult.TokenRecord> tokens = FXCollections.observableArrayList(res.tokens());
-        tokenTable.setItems(tokens);
+        tokenTable.getItems().clear();
+        if (res.tokens() != null) tokenTable.getItems().setAll(res.tokens());
 
         // Symbols
+        symbolTable.getItems().clear();
         if (res.tables() != null && res.tables().symbols() != null) {
-            symbolTable.setItems(FXCollections.observableArrayList(res.tables().symbols()));
+            symbolTable.getItems().setAll(res.tables().symbols());
         }
 
         // Quartets

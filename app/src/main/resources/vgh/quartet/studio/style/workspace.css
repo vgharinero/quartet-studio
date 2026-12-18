@@ -1,0 +1,298 @@
+.root, .context-menu {
+    -qs-paper: #ffffff;
+    -qs-shell: #f5f7fb;
+    -qs-base: #f4f6fa;
+    -qs-canvas: #f8fafd;
+    -qs-alternate: #fafbfd;
+    -qs-ink: #21314c;
+    -qs-code: #172944;
+    -qs-muted: #526883;
+    -qs-line: #dde4ee;
+    -qs-accent: #2756af;
+    -qs-focus: #4273cb;
+    -qs-hover: #edf3ff;
+    -qs-selected: #dbeafe;
+    -qs-caret: #f4f5f7;
+    -qs-pass: #126346;
+    -qs-pass-bg: #e6f6ef;
+    -qs-warn: #663b02;
+    -qs-warn-bg: #fff1ca;
+    -qs-warn-line: #ae6610;
+    -qs-error: #a33526;
+    -qs-error-bg: #ffe3df;
+    -qs-underline: #d22c32;
+    -qs-error-edge: #e7a299;
+    -qs-hint-bg: #f5f9ff;
+    -qs-hint-ink: #173a76;
+    -qs-hint-edge: #9bb5da;
+    -qs-keyword: #803c9c;
+    -qs-number: #2254b1;
+    -qs-comment: #507367;
+    -qs-identifier: #006c76;
+    -qs-operator: #b34704;
+    -qs-type: #753bac;
+    -qs-literal: #aa2c6a;
+    -qs-string: #267044;
+}
+.workspace {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-base: -qs-base;
+    -fx-background: -qs-paper;
+    -fx-accent: -qs-accent;
+    -fx-focus-color: -qs-focus;
+    -fx-faint-focus-color: transparent;
+    -fx-text-background-color: -qs-ink;
+    -fx-control-inner-background: -qs-paper;
+    -fx-control-inner-background-alt: -qs-alternate;
+    -fx-selection-bar: -qs-selected;
+    -fx-selection-bar-non-focused: -qs-hover;
+    -fx-cell-focus-inner-border: transparent;
+}
+.workspace .label, .workspace .button { -fx-text-fill: -qs-ink; }
+.masthead, .actions, .section, .footer {
+    -fx-padding: 7 14;
+    -fx-border-color: -qs-line;
+    -fx-border-width: 0 0 1 0;
+    -fx-background-color: -qs-shell;
+}
+.masthead .brand { -fx-font-size: 15; -fx-font-weight: bold; }
+.masthead .project { -fx-text-fill: -qs-muted; }
+.workspace .ikonli-font-icon { -fx-icon-color: -qs-muted; -fx-icon-size: 13; }
+
+.actions { -fx-background-color: -qs-paper; }
+.workspace .button, .workspace .choice-box {
+    -fx-background-color: -qs-paper;
+    -fx-background-radius: 6;
+    -fx-padding: 7 12;
+    -fx-border-color: -qs-line;
+    -fx-border-radius: 6;
+    -fx-graphic-text-gap: 7;
+    -fx-cursor: hand;
+}
+.workspace .choice-box { -fx-padding: 2 6; }
+.workspace .button:hover, .workspace .choice-box:hover { -fx-background-color: -qs-hover; }
+.workspace .button:focused, .workspace .choice-box:focused { -fx-border-color: -qs-focus; }
+.workspace .primary { -fx-background-color: #254faa; -fx-text-fill: white; -fx-border-color: #254faa; }
+.workspace .primary:hover { -fx-background-color: #173e93; }
+.workspace .primary .ikonli-font-icon { -fx-icon-color: white; }
+.workspace .split-pane { -fx-padding: 0; -fx-background-color: -qs-paper; }
+.workspace .split-pane-divider { -fx-background-color: -qs-line; -fx-padding: 0 2 0 1; }
+.workspace .section { -fx-pref-height: 39; -fx-padding: 4 13; -fx-font-size: 13px; }
+.workspace .title { -fx-font-weight: bold; }
+.workspace .sub { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.workspace .tab-header-background { -fx-background-color: -qs-shell; }
+.workspace .tab-header-area { -fx-padding: 0; }
+.workspace .tab { -fx-background-color: transparent; -fx-padding: 7 12; -fx-pref-height: 39; -fx-font-size: 13px; -fx-border-color: transparent; -fx-border-width: 0 0 2 0; }
+.workspace .tab:selected { -fx-background-color: transparent; -fx-border-color: -qs-accent; }
+.workspace .tab:selected .tab-label { -fx-text-fill: -qs-accent; -fx-font-weight: bold; }
+.workspace .tab .focus-indicator { -fx-border-color: transparent; }
+.workspace .code-area, .workspace .mono { -fx-font-family: "Monospaced"; -fx-font-size: 15; }
+.workspace .code-area { -fx-background-color: -qs-paper; -fx-padding: 12 0; }
+.workspace .code-area .text { -fx-fill: -qs-code; }
+.workspace .code-area .keyword { -fx-fill: -qs-keyword; -fx-font-weight: bold; }
+.workspace .code-area .number { -fx-fill: -qs-number; }
+.workspace .code-area .comment { -fx-fill: -qs-comment; }
+.workspace .code-area .lineno { -fx-background-color: -qs-shell; -fx-text-fill: -qs-muted;
+    -fx-font-family: "Monospaced"; -fx-font-size: 13px; -fx-font-style: normal;
+    -fx-font-weight: normal; -fx-padding: 0 12; -fx-alignment: center-right; }
+.workspace .code-area .paragraph-box:has-caret { -fx-background-color: -qs-caret; }
+.workspace .list-view, .workspace .table-view, .workspace .text-area, .workspace .tree-view {
+    -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-padding: 0;
+}
+.workspace .list-cell { -fx-padding: 7 12; -fx-text-fill: -qs-ink; -fx-background-color: -qs-paper; }
+.workspace .list-cell:selected, .workspace .list-cell:filled:hover { -fx-background-color: -qs-hover; }
+#program .list-cell:current {
+    -fx-background-color: -qs-warn-line, -qs-warn-bg; -fx-background-insets: 0, 0 0 0 3;
+    -fx-text-fill: -qs-warn; -fx-font-weight: bold;
+}
+#memory .list-cell:current {
+    -fx-background-color: -qs-pass-bg; -fx-text-fill: -qs-pass; -fx-font-weight: bold;
+}
+.workspace .code-area .executing { -fx-background-color: -qs-warn-bg; }
+.workspace .code-area .lineno.executing-line {
+    -fx-background-color: -qs-warn-line, -qs-warn-bg;
+    -fx-background-insets: 0, 0 0 0 3;
+    -fx-text-fill: -qs-warn;
+}
+.workspace .code-area .selection { -fx-fill: -qs-selected; }
+.workspace .table-cell { -fx-padding: 7 9; -fx-text-fill: -qs-ink; -fx-border-color: transparent; }
+.workspace .column-header, .workspace .filler { -fx-background-color: -qs-shell; -fx-padding: 6; }
+.workspace .column-header .label { -fx-alignment: center-left; -fx-text-fill: -qs-muted; }
+.workspace .text-area .content { -fx-background-color: -qs-paper; -fx-padding: 12; }
+.workspace .text-area { -fx-text-fill: -qs-ink; }
+.workspace .footer { -fx-border-width: 1 0 0 0; -fx-padding: 3 13; -fx-font-size: 12px; }
+.workspace #status { -fx-text-fill: -qs-ink; -fx-font-weight: bold; }
+.workspace #status:success { -fx-text-fill: -qs-pass; }
+.workspace #status:failed { -fx-text-fill: -qs-error; }
+
+.workspace .launch { -fx-background-color: -qs-canvas; -fx-padding: 16 32; }
+.launch .launch-title { -fx-font-size: 27px; -fx-font-weight: bold; }
+.launch .example {
+    -fx-padding: 21 23;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-alignment: center-left;
+}
+.launch .example:hover, .launch .example:focused { -fx-border-color: -qs-focus; }
+.launch .example-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 18; }
+.launch .example-title { -fx-font-size: 19; -fx-font-weight: bold; }
+.launch .example-description, .launch .launch-hint { -fx-text-fill: -qs-muted; -fx-line-spacing: 2; }
+.launch .snippet {
+    -fx-font-family: "Monospaced";
+    -fx-background-color: -qs-hint-bg;
+    -fx-background-radius: 5;
+    -fx-text-fill: -qs-accent;
+    -fx-padding: 5 10;
+}
+.launch .custom-title { -fx-font-size: 16; -fx-font-weight: bold; -fx-padding: 7 0 0 0; }
+.launch .launch-hint { -fx-font-size: 13; }
+
+/* Only spans reported by the active compiler receive a token color. */
+.workspace .code-area .identifier, .workspace .code-area .category-0 { -fx-fill: -qs-identifier; }
+.workspace .code-area .operator, .workspace .code-area .category-1 { -fx-fill: -qs-operator; -fx-font-weight: bold; }
+.workspace .code-area .type, .workspace .code-area .category-2 { -fx-fill: -qs-type; -fx-font-weight: bold; }
+.workspace .code-area .literal, .workspace .code-area .category-3 { -fx-fill: -qs-literal; }
+.workspace .code-area .string, .workspace .code-area .category-4 { -fx-fill: -qs-string; }
+.workspace .code-area .punctuation { -fx-fill: -qs-muted; }
+.workspace .code-area .category-5 { -fx-fill: -qs-number; }
+.workspace .code-area .source-error {
+    -rtfx-underline-color: -qs-underline;
+    -rtfx-underline-width: 1.4;
+    -rtfx-underline-wave-radius: 1.5;
+    -rtfx-background-color: -qs-error-bg;
+}
+.workspace .code-area .lineno.error-line {
+    -fx-background-color: -qs-underline, -qs-error-bg;
+    -fx-background-insets: 0, 0 0 0 3;
+    -fx-text-fill: -qs-error;
+}
+.workspace .tab-pane { -fx-open-tab-animation: none; -fx-close-tab-animation: none; }
+/* One compact menu row and one task toolbar. */
+.workspace .menu-bar, .workspace .menu-bar > .container { -fx-background-color: transparent; -fx-padding: 0; }
+.workspace .menu-bar .menu { -fx-padding: 5 9; -fx-background-radius: 5; }
+.workspace .menu-bar .menu:hover, .workspace .menu-bar .menu:showing,
+.workspace .menu-bar .menu:focused { -fx-background-color: -qs-hover; }
+.workspace .menu-bar .menu > .label { -fx-text-fill: -qs-ink; -fx-font-size: 13px; }
+.context-menu {
+    -fx-background-color: -qs-paper; -fx-padding: 5; -fx-background-radius: 7; -fx-border-radius: 7;
+    -fx-border-color: -qs-line; -fx-effect: dropshadow(gaussian, rgba(20,39,70,0.15), 12, 0, 0, 3);
+}
+.context-menu .menu-item { -fx-padding: 6 12; -fx-background-radius: 4; }
+.context-menu .menu-item:focused { -fx-background-color: -qs-hover; }
+.context-menu .menu-item .label, .context-menu .menu-item:focused .label {
+    -fx-text-fill: -qs-ink; -fx-font-size: 13px;
+}
+.context-menu .menu-item:checked > .left-container > .check { -fx-background-color: -qs-accent; }
+.workspace .actions { -fx-spacing: 5; -fx-padding: 8 12; }
+.workspace .actions .button, .workspace .actions .menu-button, .workspace .section .button,
+.workspace .footer .button, .workspace .footer .choice-box, .workspace .find-bar .button {
+    -fx-background-color: transparent; -fx-background-radius: 5; -fx-border-radius: 5;
+    -fx-border-color: transparent; -fx-padding: 6 9; -fx-font-size: 13px; -fx-cursor: hand;
+}
+.workspace .actions .menu-button { -fx-padding: 2 4; -fx-font-weight: bold; -fx-font-size: 14px; }
+.workspace .actions .menu-button > .label { -fx-graphic-text-gap: 9; }
+.workspace .actions .menu-button .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 16; }
+.workspace .actions .menu-button .arrow { -fx-background-color: -qs-muted; }
+.workspace .actions .button:hover, .workspace .actions .menu-button:hover,
+.workspace .actions .menu-button:showing, .workspace .section .button:hover,
+.workspace .footer .button:hover, .workspace .footer .choice-box:hover,
+.workspace .find-bar .button:hover, .workspace .tab:hover { -fx-background-color: -qs-hover; }
+.workspace .actions .button:focused, .workspace .actions .menu-button:focused,
+.workspace .section .button:focused, .workspace .footer .choice-box:focused,
+.workspace .find-bar .button:focused { -fx-border-color: -qs-focus; }
+.workspace .actions .primary { -fx-background-color: #254faa; -fx-text-fill: white; -fx-padding: 7 14; -fx-font-weight: bold; }
+.workspace .actions .primary:hover { -fx-background-color: #173e93; }
+.workspace .section .button, .workspace .find-bar .button { -fx-padding: 4 7; }
+.workspace .footer .choice-box { -fx-padding: 0 3; -fx-font-size: 12px; }
+.workspace .footer .button { -fx-padding: 3 6; -fx-font-size: 12px; }
+.workspace #diagnostics:disabled { -fx-opacity: 1; -fx-text-fill: -qs-muted; -fx-cursor: default; }
+.workspace #diagnostics:failed { -fx-text-fill: -qs-error; }
+.workspace #diagnostics:failed .ikonli-font-icon { -fx-icon-color: -qs-error; }
+.workspace .find-bar { -fx-spacing: 2; -fx-background-color: -qs-shell; -fx-padding: 4 6; }
+.workspace .find-bar .text-field:failed { -fx-background-color: -qs-error-bg; }
+.workspace .titled-pane > .title { -fx-background-color: -qs-shell; -fx-font-size: 13px; -fx-padding: 8 13; }
+.workspace .titled-pane > .content { -fx-border-color: -qs-line; }
+.tooltip { -fx-background-color: #263850; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 12px; }
+
+.workspace .source-hint {
+    -fx-font-size: 13px; -fx-font-weight: normal;
+    -fx-background-color: -qs-hint-bg; -fx-background-radius: 6;
+    -fx-border-color: -qs-hint-edge; -fx-border-radius: 6;
+    -fx-text-fill: -qs-hint-ink; -fx-padding: 8 11;
+    -fx-effect: dropshadow(gaussian, rgba(24,43,77,0.12), 8, 0, 0, 2);
+}
+.workspace .source-hint:failed {
+    -fx-text-fill: -qs-error; -fx-background-color: -qs-error-bg; -fx-border-color: -qs-error-edge;
+}
+.workspace .project-guide {
+    -fx-background-color: -qs-hint-bg;
+    -fx-text-fill: -qs-hint-ink;
+    -fx-padding: 10 18;
+    -fx-line-spacing: 2;
+    -fx-font-size: 13px;
+}
+.workspace .preview-path {
+    -fx-background-color: -qs-shell; -fx-background-radius: 0;
+    -fx-border-width: 0 0 1 0; -fx-border-color: -qs-line;
+    -fx-text-fill: -qs-muted; -fx-padding: 8 14; -fx-font-family: "Monospaced"; -fx-font-size: 12;
+}
+.workspace #projectFilesPreview, .workspace #runFilesPreview, .workspace #invocation { -fx-font-size: 13px; }
+.workspace #projectFilesPreview .lineno, .workspace #runFilesPreview .lineno { -fx-font-size: 11px; }
+
+.workspace { -fx-background-color: -qs-paper; }
+.workspace .header-bar, .workspace #header {
+    -fx-min-height: 44; -fx-pref-height: 44; -fx-padding: 0 12;
+    -fx-background-color: -qs-shell;
+}
+.workspace #preferences {
+    -fx-padding: 7 9; -fx-background-color: transparent; -fx-border-color: transparent;
+}
+.workspace #preferences:hover { -fx-background-color: -qs-hover; }
+.workspace #preferences:focused { -fx-border-color: -qs-focus; }
+.workspace #preferences .ikonli-font-icon { -fx-icon-size: 16; }
+.workspace .tab .tab-label, .workspace .check-box, .workspace .titled-pane { -fx-text-fill: -qs-ink; }
+.workspace .tab:selected .tab-label { -fx-text-fill: -qs-accent; }
+.workspace .code-area .caret { -fx-stroke: -qs-ink; }
+.workspace .options { -fx-padding: 24 26; -fx-spacing: 17; -fx-background-color: -qs-paper; }
+.workspace .options .snippet {
+    -fx-font-family: "Monospaced"; -fx-text-fill: -qs-code; -fx-padding: 8 12;
+    -fx-background-color: -qs-shell; -fx-background-radius: 5;
+}
+.workspace .validation { -fx-text-fill: -qs-error; -fx-font-size: 12; }
+.workspace .settings-actions {
+    -fx-padding: 12 16; -fx-border-width: 1 0 0 0; -fx-border-color: -qs-line;
+    -fx-background-color: -qs-shell;
+}
+.workspace .text-field { -fx-text-fill: -qs-ink; -fx-prompt-text-fill: -qs-muted; }
+.workspace .text-field:failed { -fx-background-color: -qs-error-bg; }
+.workspace .check-box:selected .mark { -fx-background-color: -qs-accent; }
+.dialog-pane.workspace > .header-panel, .dialog-pane.workspace > .button-bar { -fx-background-color: -qs-shell; }
+.workspace .spinner { -fx-background-color: -qs-line; }
+.workspace .tab-header-background { -fx-background-color: -qs-shell; }
+
+/* RichTextFX owns the TextFlow for each virtualized paragraph. */
+#editor.tab-width-1 .paragraph-text { -fx-tab-size: 1; }
+#editor.tab-width-2 .paragraph-text { -fx-tab-size: 2; }
+#editor.tab-width-3 .paragraph-text { -fx-tab-size: 3; }
+#editor.tab-width-4 .paragraph-text { -fx-tab-size: 4; }
+#editor.tab-width-5 .paragraph-text { -fx-tab-size: 5; }
+#editor.tab-width-6 .paragraph-text { -fx-tab-size: 6; }
+#editor.tab-width-7 .paragraph-text { -fx-tab-size: 7; }
+#editor.tab-width-8 .paragraph-text { -fx-tab-size: 8; }
+.workspace .footer #preferences { -fx-padding: 3 6; }
+.workspace .actions #run, .workspace .actions #pause, .workspace .actions #step,
+.workspace .actions #sourceStep, .workspace .actions #restart { -fx-min-width: 32; }
+.workspace .actions #run .ikonli-font-icon { -fx-icon-color: -qs-pass; }
+.workspace .actions #executionDivider { -fx-padding: 4 6; }
+.workspace .code-area .lineno.breakable { -fx-cursor: hand; }
+.workspace .code-area .lineno.breakable:hover { -fx-text-fill: -qs-error; }
+.workspace .code-area .lineno.breakpoint {
+    -fx-background-color: -qs-underline, -qs-error-bg;
+    -fx-background-insets: 0, 0 0 0 6;
+    -fx-text-fill: -qs-error;
+    -fx-font-weight: bold;
+}
+.workspace .empty-results { -fx-text-fill: -qs-muted; -fx-padding: 20; -fx-text-alignment: center; }
+.workspace #program .list-cell:selected { -fx-background-color: -qs-selected; }
+.workspace .code-area .lineno.compact-gutter { -fx-padding: 0 6; }

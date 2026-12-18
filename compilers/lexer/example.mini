@@ -1,0 +1,6 @@
+WORD = [a-zA-Z]+
+NUMBER = [0-9]+
+ASSIGN = =
+---
+score = 42
+score2 = 0xFF

@@ -1,0 +1,5 @@
+[
+  {"name":"Token order", "source":"+ 12 3", "lexerOnly":true, "tokenTypes":["PLUS","NUMBER","NUMBER"]},
+  {"name":"Multiplication", "source":"* 4 5", "reductions":["expr → NUMBER (4)","expr → NUMBER (5)","expr → TIMES expr expr    4 * 5 ⇒ 20"]},
+  {"name":"Missing operand", "source":"+ 2", "errors":["syntax"]}
+]

@@ -5,6 +5,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import vgh.quartet.studio.model.CompilerMetadata;
@@ -31,7 +32,7 @@ public class CompilerManagerController {
                 } else {
                     VBox root = new VBox(5);
                     Label name = new Label(item.name());
-                    name.setStyle("-fx-font-weight: bold; -fx-text-fill: -fx-text-fill;");
+                    name.setStyle("-fx-font-weight: bold;");
                     
                     Label detail = new Label(item.language() + " v" + item.version() + " by " + item.author());
                     detail.getStyleClass().add("section-title");

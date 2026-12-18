@@ -8,6 +8,7 @@ import javafx.application.Application;
  */
 public class MainLauncher {
     public static void main(String[] args) {
+        System.setProperty("javafx.enablePreview", "true");
         Application.launch(QuartetStudioApp.class, args);
     }
 }

@@ -55,7 +55,7 @@ public final class QuadLoader {
     }
   }
 
-  private static LoadResult parseLines(List<String> rawLines) {
+  public static LoadResult parseLines(List<String> rawLines) {
     var quads = new ArrayList<Quad>();
     var errors = new ArrayList<ParseError>();
 

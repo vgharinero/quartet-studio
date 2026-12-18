@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quartet-studio"
+version = "0.1.0"
+description = "Optional typed helpers for Quartet Studio teaching compilers"
+requires-python = ">=3.10"
+
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Víctor Granados"}]
+keywords = ["compiler", "education", "ply", "intermediate-representation"]
+classifiers = [
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/vgharinero/quartet-studio"
+Documentation = "https://github.com/vgharinero/quartet-studio/tree/main/sdk/python"
+Issues = "https://github.com/vgharinero/quartet-studio/issues"
+
+[tool.setuptools.package-data]
+quartet_studio = ["py.typed"]

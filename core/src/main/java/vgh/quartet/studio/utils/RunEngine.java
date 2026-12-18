@@ -1,116 +1,106 @@
 package vgh.quartet.studio.utils;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-import vgh.quartet.studio.ir.Quad;
 import vgh.quartet.studio.model.CompilerMetadata;
 import vgh.quartet.studio.model.RunResult;
 
-import java.io.*;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** Handles subprocess execution and output parsing for compilers. */
+/** Runs a trusted local project in place. Each invocation has its own output directory. */
 public class RunEngine {
-
-    private static final Gson gson = new Gson();
-    private static final DateTimeFormatter ID_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
-
-    private String pythonPath = "python"; // Default fallback
-
-    public RunEngine() {
-        this.pythonPath = discoverPython();
+    public static final class LaunchFailure extends IOException {
+        private LaunchFailure(IOException e) { super(e.getMessage(), e); }
     }
 
+    /** Captured before starting the process, so launch and output failures are inspectable too. */
+    public record Invocation(List<String> arguments, Path directory, Path output, Integer exitCode) {
+        public Invocation {
+            arguments = List.copyOf(arguments);
+        }
+    }
+
+    private Invocation invocation;
+    private int timeoutSeconds = 10;
+
+    public static final class CompileTimeout extends IOException {
+        CompileTimeout(int seconds) { super("Timeout (" + seconds + " s)"); }
+    }
+
+    public void setTimeoutSeconds(int seconds) {
+        if (seconds < 1 || seconds > 300) throw new IllegalArgumentException("timeoutSeconds");
+        timeoutSeconds = seconds;
+    }
+
+    public Invocation invocation() { return invocation; }
+
+    private String pythonPath = System.getenv("QUARTET_PYTHON");
+
     public void setPythonPath(String path) {
-        this.pythonPath = path;
+        pythonPath = path;
+    }
+
+    private String python(Path folder) {
+        if (pythonPath != null && !pythonPath.isBlank()) return pythonPath;
+        for (String path : List.of(".venv/bin/python", ".venv/Scripts/python.exe")) {
+            Path local = folder.resolve(path);
+            if (Files.isExecutable(local)) return local.toAbsolutePath().toString();
+        }
+        return System.getProperty("os.name").startsWith("Windows") ? "python" : "python3";
     }
 
     public RunResult run(CompilerMetadata compiler, String sourceCode) throws IOException {
-        String runId = LocalDateTime.now().format(ID_FORMAT);
-        Path historyRoot = Path.of(System.getProperty("user.home"), ".quartet-studio", "history", compiler.name(), runId);
-        Files.createDirectories(historyRoot);
+        return run(compiler, sourceCode, false);
+    }
 
-        // 1. Write source to file
-        Path sourceFile = historyRoot.resolve("source." + compiler.language().toLowerCase());
-        Files.writeString(sourceFile, sourceCode);
-
-        // 2. Prepare command
-        List<String> cmd = new ArrayList<>();
-        cmd.add(pythonPath);
-        cmd.add(compiler.getAbsoluteEntryPoint().getAbsolutePath());
-        cmd.add(sourceFile.toAbsolutePath().toString());
-        cmd.add("--out");
-        cmd.add(historyRoot.toAbsolutePath().toString());
-
-        // 3. Execute
-        ProcessBuilder pb = new ProcessBuilder(cmd);
-        pb.directory(compiler.rootDir());
-        pb.redirectErrorStream(true);
-        
-        Process process = pb.start();
-        StringBuilder output = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                output.append(line).append("\n");
-            }
-        }
-
+    public RunResult run(CompilerMetadata compiler, String sourceCode, boolean lexerOnly) throws IOException {
+        invocation = null;
+        if (lexerOnly && !compiler.supportsLexer()) throw new IOException("compiler.json · supportsLexer");
+        Path history = Path.of(System.getProperty("user.home"), ".quartet-studio", "history");
+        Files.createDirectories(history);
+        Path out = Files.createTempDirectory(history, "run-").toAbsolutePath();
+        String extension = compiler.extensions().getFirst();
+        Path source = Files.writeString(out.resolve("source." + extension), sourceCode);
+        Path log = out.resolve("console.txt");
+        List<String> command = new ArrayList<>();
+        if (compiler.entryPoint().endsWith(".py")) command.add(python(compiler.rootDir().toPath()));
+        command.add(compiler.getAbsoluteEntryPoint().getAbsolutePath());
+        command.addAll(List.of(source.toString(), "--out", out.toString()));
+        if (lexerOnly) command.add("--token");
+        invocation = new Invocation(command, compiler.rootDir().toPath().toAbsolutePath(), out, null);
+        ProcessBuilder builder = new ProcessBuilder(command).directory(compiler.rootDir())
+                .redirectErrorStream(true).redirectOutput(log.toFile());
+        builder.environment().put("PYTHONIOENCODING", "utf-8");
+        builder.environment().put("PYTHONDONTWRITEBYTECODE", "1");
+        Process process;
         try {
-            process.waitFor(10, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            process.destroyForcibly();
-            throw new IOException("Compiler timed out after 10 seconds");
+            process = builder.start();
+        } catch (IOException e) {
+            throw new LaunchFailure(e);
         }
-
-        // 4. Parse output files
-        List<RunResult.TokenRecord> tokens = parseJson(historyRoot.resolve("tokens.json"), new TypeToken<List<RunResult.TokenRecord>>() {});
-        RunResult.TablesRecord tables = parseJson(historyRoot.resolve("tables.json"), new TypeToken<RunResult.TablesRecord>() {});
-        List<RunResult.ErrorRecord> errors = parseJson(historyRoot.resolve("errors.json"), new TypeToken<List<RunResult.ErrorRecord>>() {});
-        
-        List<Quad> quads = new ArrayList<>();
-        Path qPath = historyRoot.resolve("quartets.quartets");
-        if (Files.exists(qPath)) {
-            for (String line : Files.readAllLines(qPath)) {
-                if (!line.trim().isEmpty()) {
-                    try {
-                        quads.add(Quad.of(line.trim()));
-                    } catch (Exception ignored) {
-                        // Partially malformed quads are skipped
-                    }
+        try {
+            process.getOutputStream().close();
+            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) throw new CompileTimeout(timeoutSeconds);
+            invocation = new Invocation(command, invocation.directory(), out, process.exitValue());
+            var result = ResultLoader.load(out, sourceCode, process.exitValue());
+            if (!result.hasErrors()) {
+                var required = lexerOnly ? List.of("tokens.json") : compiler.requiredOutputs();
+                for (String filename : required) {
+                    if (!Files.isRegularFile(out.resolve(filename))) throw new IOException("requiredOutputs · " + filename);
                 }
             }
+            return result;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted", e);
+        } finally {
+            if (process.isAlive()) {
+                process.descendants().forEach(ProcessHandle::destroyForcibly);
+                process.destroyForcibly();
+            }
         }
-
-        return new RunResult(sourceCode, tokens, tables, quads, errors, output.toString(), runId);
-    }
-
-    private <T> T parseJson(Path path, TypeToken<T> typeToken) {
-        if (!Files.exists(path)) return null;
-        try (Reader r = Files.newBufferedReader(path)) {
-            return gson.fromJson(r, typeToken.getType());
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private String discoverPython() {
-        String[] probes = {"python3", "python", "py"};
-        for (String p : probes) {
-            try {
-                Process proc = new ProcessBuilder(p, "--version").start();
-                if (proc.waitFor(1, TimeUnit.SECONDS) && proc.exitValue() == 0) {
-                    return p;
-                }
-            } catch (Exception ignored) {}
-        }
-        return "python"; // Fallback
     }
 }

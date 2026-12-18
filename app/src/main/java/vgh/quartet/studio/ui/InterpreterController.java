@@ -86,7 +86,7 @@ public class InterpreterController {
         this.ctx = new ExecutionContext(newProgram);
         this.stepCount = 0;
         
-        ctx.setOut(s -> Platform.runLater(() -> terminalArea.append(s)));
+        ctx.setOut(s -> Platform.runLater(() -> terminalArea.appendText(s)));
         
         codeList.setItems(FXCollections.observableArrayList(newProgram));
         terminalArea.clear();
@@ -106,8 +106,7 @@ public class InterpreterController {
         }
 
         try {
-            ctx.current().execute(ctx);
-            ctx.advance();
+            ctx.step();
             stepCount++;
             refresh();
         } catch (Exception ex) {

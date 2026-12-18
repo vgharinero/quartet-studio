@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Python compiler projects
+__pycache__/
+.venv/
+*.egg-info/
+parsetab.py
+parser.out

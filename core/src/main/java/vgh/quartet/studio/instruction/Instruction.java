@@ -1,5 +1,7 @@
 package vgh.quartet.studio.instruction;
 
+import vgh.quartet.studio.runtime.ExecutionFault;
+
 import static vgh.quartet.studio.instruction.ArgumentKind.*;
 
 import java.util.function.BiFunction;
@@ -134,7 +136,8 @@ public enum Instruction {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
       var cond = ctx.read(quad.arg1());
-      if (cond instanceof BoolValue(boolean b) && b) {
+      if (!(cond instanceof BoolValue(boolean b))) throw new ExecutionFault("jt");
+      if (b) {
         ctx.jump((RefValue) quad.arg2());
       }
     }
@@ -143,7 +146,8 @@ public enum Instruction {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
       var cond = ctx.read(quad.arg1());
-      if (cond instanceof BoolValue(boolean b) && !b) {
+      if (!(cond instanceof BoolValue(boolean b))) throw new ExecutionFault("jf");
+      if (!b) {
         ctx.jump((RefValue) quad.arg2());
       }
     }
@@ -155,7 +159,7 @@ public enum Instruction {
         var ptr = ctx.allocate(size);
         ctx.write((RefValue) quad.output(), ptr);
       } else {
-        throw new IllegalArgumentException("NEW size must be an integer");
+        throw new ExecutionFault("new");
       }
     }
   },
@@ -167,7 +171,7 @@ public enum Instruction {
       if (ptrVal instanceof PointerValue(int addr) && idxVal instanceof IntValue(int idx)) {
         ctx.write((RefValue) quad.output(), ctx.readHeap(addr, idx));
       } else {
-        throw new IllegalArgumentException("GET_FIELD requires a pointer and an integer index");
+        throw new ExecutionFault("get");
       }
     }
   },
@@ -180,7 +184,7 @@ public enum Instruction {
       if (ptrVal instanceof PointerValue(int addr) && idxVal instanceof IntValue(int idx)) {
         ctx.writeHeap(addr, idx, val);
       } else {
-        throw new IllegalArgumentException("SET_FIELD requires a pointer and an integer index");
+        throw new ExecutionFault("set");
       }
     }
   },
@@ -196,7 +200,7 @@ public enum Instruction {
       if (ctx.read(quad.arg1()) instanceof IntValue(int idx)) {
         ctx.write((RefValue) quad.output(), ctx.getParam(idx));
       } else {
-        throw new IllegalArgumentException("GET_PARAM requires an integer index");
+        throw new ExecutionFault("param");
       }
     }
   },
@@ -210,7 +214,7 @@ public enum Instruction {
       } else if (ctx.read(arg2Val) instanceof IntValue(int args)) {
         numArgs = args;
       } else {
-        throw new IllegalArgumentException("CALL args count must be an integer or EMPTY");
+        throw new ExecutionFault("call");
       }
 
       RefValue dest = null;
@@ -234,7 +238,7 @@ public enum Instruction {
     @Override
     public void execute(ExecutionContext ctx, Quad quad) {
       var val = ctx.read(quad.arg1());
-      System.out.println(val);
+      ctx.print(val + System.lineSeparator());
     }
   },
   LABEL(LABEL_REF, EMPTY, EMPTY) {
@@ -283,7 +287,7 @@ public enum Instruction {
           Level.SEVERE,
           "{0} requires argument to be {1}, but it is {2} instead",
           new Object[] {name(), kind, value.getClass().getSimpleName()});
-      throw new IllegalArgumentException();
+      throw new IllegalArgumentException(name() + " expected " + kind + ", got " + value);
     }
   }
 }

@@ -1,0 +1,25 @@
+{
+  "name": "Prefix · PLY",
+  "extensions": [
+    "prefix"
+  ],
+  "language": "prefix",
+  "version": "1.0",
+  "entry": "main.py",
+  "protocolVersion": 1,
+  "supportsLexer": true,
+  "requiredOutputs": [
+    "tokens.json",
+    "tree.json",
+    "reductions.json"
+  ],
+  "tokenStyles": {
+    "NUMBER": "number",
+    "PLUS": "operator",
+    "TIMES": "operator"
+  },
+  "guide": {
+    "en": "Each operator comes before two operands. Compile + 3 * 4 5 and compare the tree with the reductions. Why does 4 × 5 happen first?",
+    "es": "Cada operador precede a sus dos operandos. Compila + 3 * 4 5 y compara el árbol con las reducciones. ¿Por qué se calcula primero 4 × 5?"
+  }
+}
