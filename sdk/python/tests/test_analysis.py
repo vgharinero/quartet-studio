@@ -67,3 +67,33 @@ class AnalysisTest(TestCase):
         self.assertEqual(self.read("lines"), [1])
         with self.assertRaises(ValueError):
             a.table("Bad", ["A", "B"], [["one"]])
+
+    def test_generated_quartets_preserve_source_and_statement_maps(self):
+        a = Analysis("loop\nprint x")
+        a.quartet("LABEL", "@L1", line=1, statement=0)
+        a.quartet("PRINT", "x", line=2, statement=3)
+        a.quartet("JUMP", "@L1", line=1)
+        a.export(self.out, include_empty=["symbols", "records", "functions"])
+        self.assertEqual(self.read("tables"), {"symbols": [], "records": [], "functions": []})
+        self.assertEqual(self.read("lines"), [1, 2, 1])
+        self.assertEqual(self.read("statements"), [0, 3, 1])
+        self.assertEqual((self.out / "quartets.quartets").read_text(encoding="utf-8"),
+                         "LABEL,@L1,_,_\nPRINT,x,_,_\nJUMP,@L1,_,_\n")
+
+    def test_invalid_quartets_and_conflicting_generators(self):
+        a = Analysis("print x")
+        for arg in ["", "a,b", " x", "x\ny", "x\ry", 1]:
+            with self.subTest(arg=arg), self.assertRaises(ValueError):
+                a.quartet("PRINT", arg)
+        for mapping in [dict(line=2), dict(line=True), dict(statement=-1), dict(statement=1.5)]:
+            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+                a.quartet("PRINT", "x", **mapping)
+        a.quartet("PRINT", "x")
+        with self.assertRaises(ValueError):
+            a.export(self.out, program=Program())
+        with self.assertRaises(ValueError):
+            a.export(self.out, include_empty=["unknown"])
+        a.error("semantic", "Undefined x", line=1, column=6)
+        a.export(self.out, include_empty=["reductions"])
+        self.assertEqual(self.read("reductions"), [])
+        self.assertEqual({p.name for p in self.out.iterdir()}, {"errors.json", "reductions.json"})

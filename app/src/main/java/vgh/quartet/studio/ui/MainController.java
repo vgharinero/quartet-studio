@@ -1140,7 +1140,7 @@ public class MainController {
         if ("limit".equals(message)) summary = summary.replace("{limit}", Integer.toString(options.limit()));
         if ("timeout".equals(message)) summary = summary.replace("{timeout}", Integer.toString(options.timeout()));
         if ("breakpoint".equals(message)) summary = summary.replace("{line}", Integer.toString(mapping.line(stoppedAt)));
-        status.setText(start.isVisible() ? "Quartet Studio 0.1.0" : summary + detail + explanation);
+        status.setText(start.isVisible() ? "Quartet Studio 0.1.1" : summary + detail + explanation);
         if (status.getTooltip() == null) status.setTooltip(new Tooltip());
         status.getTooltip().setText(status.getText());
         status.pseudoClassStateChanged(SUCCESS, "compiled".equals(message) || "partial".equals(message) || "finished".equals(message));

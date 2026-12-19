@@ -6,11 +6,11 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md#español)
 [![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
 
-[English](README.md) · **Español** · **0.1.0 · Versión preliminar para docencia**
+[English](README.md) · **Español** · **0.1.1 · Versión preliminar para docencia**
 
 **Desarrolla tu compilador en tu IDE y descubre cómo funciona en Quartet Studio.** Prueba un programa escrito en el lenguaje que estás diseñando, identifica la regla que ha reconocido cada token o ejecuta paso a paso las instrucciones que genera tu compilador.
 
-[Descargar 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) · [Guía de uso](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
+[Descargar 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) · [Guía de uso](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
 
 ![Lava en pausa en x = x + 1. El cuarteto ASSIGN cambia x de 1 a 2. En la iteración anterior se imprimió 1.](docs/images/workspace-es.png)
 
@@ -29,7 +29,7 @@ Sin cambiar de programa, elige **Sintaxis**, **Semántica** y **Cuartetos**. Pul
 
 ## ¿Tengo que usar PLY?
 
-Todos los ejemplos incluidos usan **PLY (Python Lex-Yacc)**. El [SDK de Python](sdk/python/README.md#español) es opcional. Permite exportar resultados y generar instrucciones con comprobación de tipos. Tú defines las reglas léxicas, la gramática y las comprobaciones semánticas.
+Los cuatro ejemplos de la aplicación usan [PLY (Python Lex-Yacc)](https://github.com/dabeaz/ply), creado por [David Beazley](https://www.dabeaz.com/), e incluyen el [SDK de Python](sdk/python/README.md#español). En tu compilador puedes usarlo para exportar resultados y generar instrucciones con comprobación de tipos. Tú defines las reglas léxicas, la gramática y las comprobaciones semánticas.
 
 **Puedes implementar el [protocolo de ficheros](docs/plugin-guide.es.md) en cualquier lenguaje.** Abre `compiler.json` para indicar a Studio qué script de Python o ejecutable debe lanzar. Al pulsar **F7**, Studio guarda el texto del editor, pasa al compilador la ruta del fichero y una carpeta de salida nueva y valida los resultados. Si ya tienes un compilador, quizá necesites un pequeño adaptador.
 

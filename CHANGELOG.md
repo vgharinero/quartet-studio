@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 · Python SDK integration
+
+- Migrated Prefix and Lava to the SDK and bundled it with all four desktop examples.
+- Added `Analysis.quartet` for existing code generators and `include_empty` for empty reports.
+- Preserved Lava’s coursework exports and fixed the encoding of comma character literals.
+- Added the logo to the PyPI description and credited PLY and David Beazley in Studio and the documentation.
+
+[Release notes in English and Spanish](docs/releases/v0.1.1.md)
+
 ## 0.1.0 · First teaching preview
 
 - Follow Calc from tokens through PLY reductions and semantic checks to executable quartets. Edit playground patterns and input separately while preserving .mini files.

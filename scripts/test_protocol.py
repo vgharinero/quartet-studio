@@ -43,6 +43,44 @@ class ProtocolTests(unittest.TestCase):
                 subprocess.run(args, check=True, cwd=root, timeout=15)
                 self.assertEqual(validate(output, manifest, source.read_text(encoding="utf-8")), 0)
 
+    def run_example(self, name, source, *args, status=0):
+        root = ROOT / "compilers" / name
+        src = self.folder / f"source.{name}"
+        src.write_text(source, encoding="utf-8")
+        out = self.folder / "out"
+        result = subprocess.run([sys.executable, str(root / "main.py"), str(src), "--out", str(out), *args],
+                                cwd=root, timeout=15)
+        self.assertEqual(result.returncode, status)
+        self.assertEqual(validate(out, None if "--token" in args else project(root), source), status)
+        return {f.stem: json.loads(f.read_text(encoding="utf-8")) if f.suffix == ".json"
+                else f.read_text(encoding="utf-8") for f in out.iterdir()}
+
+    def test_prefix_missing_operand_preserves_partial_results(self):
+        data = self.run_example("prefix", "+ 2\n", status=1)
+        self.assertEqual(data["reductions"], ["expr → NUMBER (2)"])
+        self.assertEqual(data["errors"], [dict(phase="syntax", message="EOF", line=2, col=0)])
+        self.assertNotIn("tree", data)
+
+    def test_lava_lexer_preserves_converted_token_width(self):
+        data = self.run_example("lava", "/* a\nb */ int x = 0xFF;", "--token")
+        self.assertEqual(set(data), {"tokens"})
+        keyword, _, _, number, _ = data["tokens"]
+        self.assertIn("a-zA-Z", keyword["rule"])
+        self.assertEqual((number["value"], number["line"], number["col_start"], number["col_end"]),
+                         ("255", 2, 13, 17))
+
+    def test_lava_declarations_are_analysis_only(self):
+        data = self.run_example("lava", "record Point(int x, float y); int answer() { return 42; }")
+        self.assertEqual(set(data), {"tokens", "tables"})
+        self.assertEqual(data["tables"]["functions"], [dict(name="answer", params=[], returnType="int")])
+        self.assertEqual(data["tables"]["records"][0]["fields"][1], dict(name="y", type="float"))
+
+    def test_lava_comma_is_one_operand(self):
+        data = self.run_example("lava", "char c = ',';\nprint(c);")
+        self.assertEqual(data["quartets"], "ASSIGN,'\\u002c',_,c\nPRINT,c,_,_\n")
+        self.assertEqual(data["lines"], [1, 2])
+        self.assertEqual(data["statements"], [1, 2])
+
     def test_missing_and_empty_are_distinct(self):
         with self.assertRaisesRegex(ValueError, "tokens.json"):
             validate(self.folder, {"requiredOutputs": ["tokens.json"]})

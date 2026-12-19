@@ -444,7 +444,7 @@ def p_expression_literal(p):
     elif isinstance(val, float): t = Type.FLOAT
     elif val in ['true', 'false', True, False]: t = Type.BOOLEAN
     else: t = Type.CHAR
-    p[0] = {'type': t, 'place': repr(val) if t == Type.CHAR else str(val)}
+    p[0] = {'type': t, 'place': repr(val).replace(",", r"\u002c") if t == Type.CHAR else str(val)}
 
 def p_expression_id(p):
     '''expression : lvalue'''
@@ -535,7 +535,7 @@ def p_error(p):
 # Construir el parser
 parser = yacc.yacc(write_tables=False, debug=False)
 
-def parse_code(data):
+def parse_code(data, *, tokenfunc=None):
     global temp_count, label_count, current_function
     current_function = None
     errors.clear()
@@ -551,4 +551,4 @@ def parse_code(data):
     temp_count = 0
     label_count = 0
     lexer.lineno = 1
-    return parser.parse(data, lexer=lexer, tracking=True)
+    return parser.parse(data, lexer=lexer, tracking=True, tokenfunc=tokenfunc)

@@ -1,37 +1,58 @@
 import argparse
-import json
 import os
 from pathlib import Path
 from lexer import lexer, find_column, errors
 import lexer as definitions
 from lexer import reserved
 
-def scan_tokens(data):
-    lexer.input(data)
-    for tok in lexer:
-        start = find_column(data, tok)
-        name = 'ID' if tok.type in reserved.values() else tok.type
-        rule = getattr(definitions, 't_' + name)
-        yield dict(type=tok.type, value=str(tok.value), line=tok.lineno,
-                   rule=rule if isinstance(rule, str) else rule.__doc__,
-                   col_start=start, col_end=start + lexer.lexpos - tok.lexpos)
+def token_rule(kind):
+    name = 'ID' if kind in reserved.values() else kind
+    rule = getattr(definitions, 't_' + name)
+    return rule if isinstance(rule, str) else rule.__doc__
 
-def write_studio_tables(out):
-    tables = {
-        'symbols': [dict(name=name, type=info['type'], scope=info['scope'])
-                    for name, info in symbol_table.items()],
-        'records': [dict(name=name, fields=[dict(name=n, type=t) for n, t in fields.items()])
-                    for name, fields in record_table.items()],
-        'functions': [dict(name=name, returnType=v['return'],
-                           params=[f'{n}:{t}' for n, t in v['params']])
-                      for name, versions in function_table.items() for v in versions],
-    }
-    (out / 'tables.json').write_text(json.dumps(tables), encoding='utf-8')
+
+def run_studio(data, out, lexer_only):
+    from quartet_studio import Analysis
+
+    report = Analysis(data)
+    rules = {kind: token_rule(kind) for kind in definitions.tokens}
+    read = report.token_reader(lexer, rules=rules)
+    if lexer_only:
+        errors.clear()
+        lexer.lineno = 1
+        lexer.input(data)
+        while read() is not None:
+            pass
+    else:
+        # A broken grammar must not prevent students from running their lexer.
+        import parser as grammar
+        ast = grammar.parse_code(data, tokenfunc=read)
+        if ast is None and not errors:
+            line, column = report.position(len(data))
+            report.error('syntax', 'Análisis fallido', line=line, column=column)
+
+    for error in errors:
+        report.error(error['phase'], error['message'], line=error['line'], column=error['col'])
+    if lexer_only or report.failed:
+        report.export(out)
+        return 1 if report.failed else 0
+
+    for name, info in grammar.symbol_table.items():
+        report.symbol(name, info['type'], scope=info['scope'])
+    for name, fields in grammar.record_table.items():
+        report.record(name, fields)
+    for name, versions in grammar.function_table.items():
+        for version in versions:
+            report.function(name, version['params'], version['return'])
+
     # This teaching compiler only lowers scalar programs to executable IR.
-    if not function_table and not record_table and quartets:
-        generate_quartets(out / 'quartets.quartets')
-        (out / 'statements.json').write_text(json.dumps(statement_ids), encoding='utf-8')
-        (out / 'lines.json').write_text(json.dumps(source_lines), encoding='utf-8')
+    if not grammar.function_table and not grammar.record_table:
+        for row, line, statement in zip(grammar.quartets, grammar.source_lines,
+                                        grammar.statement_ids, strict=True):
+            report.quartet(*row, line=line, statement=statement)
+    report.export(out, include_empty=['symbols', 'records', 'functions'])
+    return 0
+
 
 def generate_symbols(output_file, has_control_or_func):
     with open(output_file, 'w') as f:
@@ -74,34 +95,25 @@ def main():
     base_name = os.path.splitext(filename)[0]
 
     data = Path(filename).read_text(encoding='utf-8')
-    tokens = scan_tokens(data)
     if args.out:
-        args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / 'tokens.json').write_text(json.dumps(list(tokens)), encoding='utf-8')
-    else:
-        with open(f"{base_name}.token", 'w') as f:
-            for tok in tokens:
-                f.write("{{ {type}, {value}, {line}, {col_start}, {col_end} }}\n".format(**tok))
+        raise SystemExit(run_studio(data, args.out, args.token))
+
+    # Preserve the original coursework files when run without Studio or the SDK.
+    lexer.input(data)
+    with open(f"{base_name}.token", 'w') as f:
+        for tok in lexer:
+            start = find_column(data, tok)
+            end = start + lexer.lexpos - tok.lexpos
+            f.write(f"{{ {tok.type}, {tok.value}, {tok.lineno}, {start}, {end} }}\n")
 
     if args.token:
-        if args.out and errors:
-            (args.out / 'errors.json').write_text(json.dumps(errors), encoding='utf-8')
-            raise SystemExit(1)
         return
 
-    # A broken grammar must not prevent students from running their lexer.
-    global symbol_table, record_table, function_table, quartets, source_lines, statement_ids
-    from parser import parse_code, symbol_table, record_table, function_table, quartets, source_lines, statement_ids
+    global symbol_table, record_table, function_table, quartets
+    from parser import parse_code, symbol_table, record_table, function_table, quartets
 
-    # Realizar el análisis
     ast = parse_code(data)
-
-    if args.out:
-        if errors or ast is None:
-            (args.out / 'errors.json').write_text(json.dumps(errors), encoding='utf-8')
-            raise SystemExit(1)
-        write_studio_tables(args.out)
-    elif ast is not None:
+    if ast is not None:
         # Determinar si hay estructuras de control o funciones
         has_control_or_func = False
         if function_table:

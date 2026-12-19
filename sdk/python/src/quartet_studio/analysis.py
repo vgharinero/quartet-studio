@@ -12,6 +12,15 @@ if TYPE_CHECKING:
 Style = Literal["keyword", "identifier", "number", "string", "operator", "punctuation",
                 "comment", "type", "literal"]
 Phase = Literal["lexical", "syntax", "semantic"]
+Output = Literal["reductions", "symbols", "records", "functions"]
+
+
+def _write_code(out: Path, rows: Iterable[str], lines: Sequence[int],
+                statements: Sequence[int] | None) -> None:
+    (out / "quartets.quartets").write_text("".join(row + "\n" for row in rows), encoding="utf-8")
+    (out / "lines.json").write_text(json.dumps(lines), encoding="utf-8")
+    if statements is not None:
+        (out / "statements.json").write_text(json.dumps(statements), encoding="utf-8")
 
 
 class Analysis:
@@ -24,6 +33,7 @@ class Analysis:
         self._errors: list[dict[str, Any]] = []
         self._reductions: list[str] = []
         self._tree: dict[str, Any] | None = None
+        self._code: list[tuple[str, int, int]] = []
         self._tables: dict[str, list[dict[str, Any]]] = {}
 
     def position(self, offset: int) -> tuple[int, int]:
@@ -99,9 +109,10 @@ class Analysis:
         self._tables.setdefault("records", []).append(
             dict(name=name, fields=[dict(name=k, type=v) for k, v in fields.items()]))
 
-    def function(self, name: str, params: Mapping[str, str], returns: str) -> None:
+    def function(self, name: str, params: Mapping[str, str] | Iterable[tuple[str, str]], returns: str) -> None:
+        pairs = params.items() if isinstance(params, Mapping) else params
         self._tables.setdefault("functions", []).append(
-            dict(name=name, params=[f"{k}:{v}" for k, v in params.items()], returnType=returns))
+            dict(name=name, params=[f"{k}:{v}" for k, v in pairs], returnType=returns))
 
     def table(self, name: str, columns: Sequence[str], rows: Iterable[Sequence[object]]) -> None:
         data = [[str(x) for x in row] for row in rows]
@@ -110,12 +121,34 @@ class Analysis:
             raise ValueError("Expected a table name, columns and matching row widths")
         self._tables.setdefault("custom", []).append(dict(name=name, columns=list(columns), rows=data))
 
+    def quartet(self, operation: str, arg1: str = "_", arg2: str = "_", result: str = "_",
+                *, line: int = 0, statement: int | None = None) -> None:
+        """Record existing IR. Check field encoding and source maps, leaving types to the compiler."""
+        fields = operation, arg1, arg2, result
+        if any(not isinstance(f, str) or not f or f != f.strip() or any(c in f for c in ",\r\n")
+               for f in fields):
+            raise ValueError("Expected four nonempty fields without commas, line breaks or padding")
+        if type(line) is not int or not 0 <= line <= len(self._starts):
+            raise ValueError("Expected a source line or zero for an unmapped instruction")
+        # Match Studio’s line-based stepping unless the compiler supplies a group.
+        if statement is None:
+            statement = line
+        if type(statement) is not int or statement < 0:
+            raise ValueError("Expected a nonnegative statement ID")
+        self._code.append((",".join(fields), line, statement))
+
     @property
     def failed(self) -> bool:
         return bool(self._errors)
 
-    def export(self, folder: str | Path, *, program: Program | None = None) -> None:
+    def export(self, folder: str | Path, *, program: Program | None = None,
+               include_empty: Iterable[Output] = ()) -> None:
         """Use a fresh folder. Preserve valid partial results on source errors."""
+        if program is not None and self._code:
+            raise ValueError("Choose either program= or quartet() for a single export")
+        requested = set(include_empty)
+        if not requested.issubset(get_args(Output)):
+            raise ValueError("Unknown output in include_empty")
         out = Path(folder)
         out.mkdir(parents=True, exist_ok=True)
         tables = dict(self._tables)
@@ -123,8 +156,14 @@ class Analysis:
             program.export(out)
             defaults = json.loads((out / "tables.json").read_text(encoding="utf-8"))
             tables.setdefault("symbols", defaults["symbols"])
+        if self._code and not self.failed:
+            rows, lines, statements = zip(*self._code)
+            _write_code(out, rows, lines, statements)
+        for name in sorted(requested - {"reductions"}):
+            tables.setdefault(name, [])
         files = {"tokens": self._tokens, "errors": self._errors or None,
-                 "reductions": self._reductions or None, "tree": self._tree, "tables": tables or None}
+                 "reductions": self._reductions if self._reductions or "reductions" in requested else None,
+                 "tree": self._tree, "tables": tables or None}
         for name, value in files.items():
             if value is not None:
                 (out / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")

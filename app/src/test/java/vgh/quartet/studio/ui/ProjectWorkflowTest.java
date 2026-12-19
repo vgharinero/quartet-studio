@@ -25,6 +25,8 @@ class ProjectWorkflowTest {
             assertNotNull(compiler);
             assertEquals(List.of(name), compiler.extensions());
             assertFalse(Files.readString(folder.resolve("example." + name)).isBlank());
+            assertTrue(Files.isRegularFile(folder.resolve("quartet_studio/__init__.py")));
+            assertTrue(Files.isRegularFile(folder.resolve("quartet_studio/analysis.py")));
             assertEquals(folder, starters.folder(name));
         }
         assertTrue(Files.exists(starters.folder("lava").resolve("lexer.py")));

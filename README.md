@@ -6,11 +6,11 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md)
 [![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
 
-**English** · [Español](README.es.md) · **0.1.0 teaching preview**
+**English** · [Español](README.es.md) · **0.1.1 teaching preview**
 
 **Build a compiler in your IDE. See what it does in Quartet Studio.** Test a program in the language you’re designing, trace a highlighted token back to a lexer rule, or step through the instructions your compiler generated.
 
-[Download 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) · [Desktop guide](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
+[Download 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) · [Desktop guide](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
 
 ![Lava paused on x = x + 1. The ASSIGN quartet changes x from 1 to 2, and the previous iteration printed 1.](docs/images/workspace-en.png)
 
@@ -29,7 +29,7 @@ Keep the program open. Choose **Parser**, **Semantics**, then **Quartets**, pres
 
 ## Does my compiler need PLY?
 
-All bundled examples use **PLY (Python Lex-Yacc)**. The optional [Python SDK](sdk/python/) helps Python compilers report results and generate typed instructions. You still write the lexer, grammar and semantic checks.
+All four desktop examples use [PLY (Python Lex-Yacc)](https://github.com/dabeaz/ply), created by [David Beazley](https://www.dabeaz.com/), and include the [Python SDK](sdk/python/). In your own compiler, you can use the SDK to report results and generate typed instructions. You still write the lexer, grammar and semantic checks.
 
 **Any language can implement the [file protocol](docs/plugin-guide.md).** Open `compiler.json` to tell Studio which Python script or executable to launch. On **F7**, Studio saves the editor text, calls your compiler with the source path and a fresh output directory, then validates the files it receives. An existing compiler may need a small adapter.
 

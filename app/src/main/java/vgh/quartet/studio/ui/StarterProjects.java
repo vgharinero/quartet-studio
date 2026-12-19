@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,16 +15,16 @@ final class StarterProjects {
 
     Path folder(String language) throws IOException {
         if (folders.containsKey(language)) return folders.get(language);
-        List<String> files = switch (language) {
+        var files = new ArrayList<>(switch (language) {
             case "first-lexer" -> List.of("compiler.json", "tests.json", "example.calc", "main.py", "lexer.py",
-                    "grammar.py", "semantics.py", "codegen.py",
-                    "quartet_studio/__init__.py", "quartet_studio/analysis.py");
-            case "regex" -> List.of("compiler.json", "tests.json", "example.mini", "main.py",
-                    "quartet_studio/__init__.py", "quartet_studio/analysis.py");
+                    "grammar.py", "semantics.py", "codegen.py");
+            case "regex" -> List.of("compiler.json", "tests.json", "example.mini", "main.py");
             case "prefix" -> List.of("compiler.json", "tests.json", "example.prefix", "main.py");
             case "lava" -> List.of("compiler.json", "tests.json", "example.lava", "main.py", "lexer.py", "parser.py");
             default -> throw new IllegalArgumentException(language);
-        };
+        });
+        files.add("quartet_studio/__init__.py");
+        files.add("quartet_studio/analysis.py");
         Path dir = Files.createTempDirectory("quartet-" + language + "-");
         dir.toFile().deleteOnExit();
         for (String name : files) {

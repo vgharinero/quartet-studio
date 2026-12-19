@@ -11,7 +11,7 @@ Ordinary pushes to main, release branches and pull requests only build and test.
 
 ## Desktop releases
 
-Keep the parent and module Maven versions, About dialog, launcher, documentation and changelog in sync. Add bilingual notes in `docs/releases/vX.Y.Z.md`. On the reviewed commit create an annotated tag such as `v0.1.0` and push only that tag. The workflow builds fresh packages, checks their names and signatures, writes SHA256SUMS and creates a **draft**. Verify its notes and files before publishing the draft manually. The signature checks identify file formats and do not authenticate a publisher.
+Keep the parent and module Maven versions, About dialog, launcher, documentation and changelog in sync. Add bilingual notes in `docs/releases/vX.Y.Z.md`. On the reviewed commit create an annotated tag such as `v0.1.1` and push only that tag. The workflow builds fresh packages, checks their names and signatures, writes SHA256SUMS and creates a **draft**. Verify its notes and files before publishing the draft manually. The signature checks identify file formats and do not authenticate a publisher.
 
 Linux packages target x86-64 systems compatible with the build runner's Debian dependencies. Windows targets x64 and macOS targets Apple Silicon. The internal macOS build number increments the first component by one for jpackage. The displayed version remains the Maven version. Packages are not vendor-signed or notarized.
 
@@ -19,6 +19,6 @@ Linux packages target x86-64 systems compatible with the build runner's Debian d
 
 Set the version in `sdk/python/pyproject.toml` and keep the SDK license copy in sync. Run `python -m build sdk/python --outdir dist/python` and `python -m twine check --strict dist/python/*` in an environment with build and twine installed. Use a fresh output directory. Install the wheel into a clean virtual environment and run the SDK tests.
 
-After confirming the publisher configuration and obtaining release approval, create and push only the annotated SDK tag, for example `sdk-v0.1.0`. This publishes the tested wheel and source archive to **production PyPI** via short-lived OIDC credentials. There is no draft stage. Verify a fresh installation with `python -m pip install quartet-studio==0.1.0` and `python -c "from quartet_studio import Analysis, Program, Type"`. Use a new version for corrections.
+After confirming the publisher configuration and obtaining release approval, create and push only the annotated SDK tag, for example `sdk-v0.1.1`. This publishes the tested wheel and source archive to **production PyPI** via short-lived OIDC credentials. There is no draft stage. Verify a fresh installation with `python -m pip install quartet-studio==0.1.1` and `python -c "from quartet_studio import Analysis, Program, Type"`. Use a new version for corrections.
 
 Check that the README badges reflect the published version. For a release that changes the SDK diagrams, update their tag in the SDK README before building. Verify both PNG URLs on the public tag and the package description after publishing.

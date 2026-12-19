@@ -9,7 +9,7 @@ from enum import Enum
 from pathlib import Path
 from typing import TypeAlias
 
-from .analysis import Analysis as Analysis, Style as Style, Phase as Phase
+from .analysis import _write_code, Analysis as Analysis, Style as Style, Phase as Phase
 
 
 class Type(Enum):
@@ -148,8 +148,4 @@ class Program:
         symbols = [dict(name=r.name, type=r.type.value, scope="global")
                    for r in self._refs.values() if not r.name.startswith("@")]
         (out / "tables.json").write_text(json.dumps({"symbols": symbols}), encoding="utf-8")
-        if self._statement:
-            (out / "statements.json").write_text(json.dumps(self._statements), encoding="utf-8")
-        (out / "lines.json").write_text(json.dumps(self._lines), encoding="utf-8")
-        (out / "quartets.quartets").write_text(
-            "".join(row + "\n" for row in self._rows), encoding="utf-8")
+        _write_code(out, self._rows, self._lines, self._statements if self._statement else None)

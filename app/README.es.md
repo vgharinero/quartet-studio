@@ -4,7 +4,7 @@
 
 ## Prepara los ejemplos
 
-[Descarga la versión 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) o [compila desde el código fuente](../docs/build.es.md). El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
+[Descarga la versión 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) o [compila desde el código fuente](../docs/build.es.md). El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
 
 **¿Ya tienes cuartetos?** Puedes omitir los pasos de Python. Pulsa **Abrir .quartets…**, elige [loops.quartets](../core/src/main/resources/examples/loops.quartets) y pulsa **Ejecutar**. Verás un `5` en la salida. Modifica las instrucciones y pulsa **Validar** para comprobarlas de nuevo.
 
@@ -58,7 +58,7 @@ Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerr
 
 **Análisis léxico** ejecuta solo el analizador léxico de Prefix o Lava. Al editar el texto se borran los resultados anteriores. Pasa el ratón sobre un token para ver la regla que lo reconoció, si está disponible. **Proyecto → Ejecutar pruebas** ejecuta los casos guardados en el proyecto sin modificar el editor.
 
-**Depuración en la versión 0.1.0** · Pulsa **F1** para consultar la guía, **Mayús+F7** para ejecutar el analizador léxico si está disponible y **F7** para compilar.
+**Depuración en la versión 0.1.1** · Pulsa **F1** para consultar la guía, **Mayús+F7** para ejecutar el analizador léxico si está disponible y **F7** para compilar.
 
 - En **Lava**, pulsa el número de la línea 3 o sitúa el cursor en ella y pulsa **F9**. **F5** ejecuta hasta justo antes de esa línea. Vuelve a pulsar **F5** para continuar hasta la siguiente iteración. **F6** pausa y **Mayús+F5** reinicia. Al editar el código se borran los puntos de interrupción.
 - **F8** ejecuta una sentencia. Si el compilador solo indica líneas, avanza una línea. **F10** ejecuta un cuarteto. El ámbar señala la ejecución y el verde, las variables modificadas. El contador mide cuartetos.
@@ -94,4 +94,4 @@ Puedes cambiar de idioma en la barra de estado sin reiniciar la ejecución. Sele
 
 ## Límites
 
-La versión 0.1.0 es una primera versión para uso docente. El compilador de Lava genera código ejecutable para un subconjunto del lenguaje con tipos escalares, condicionales y bucles. Los registros y las funciones se limitan al análisis semántico. El intérprete comparte el espacio de variables entre llamadas. Por defecto, el depurador se detiene al alcanzar los 10 000 pasos y el compilador dispone de 10 segundos por ejecución.
+La versión 0.1.1 es una primera versión para uso docente. El compilador de Lava genera código ejecutable para un subconjunto del lenguaje con tipos escalares, condicionales y bucles. Los registros y las funciones se limitan al análisis semántico. El intérprete comparte el espacio de variables entre llamadas. Por defecto, el depurador se detiene al alcanzar los 10 000 pasos y el compilador dispone de 10 segundos por ejecución.

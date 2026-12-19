@@ -4,7 +4,7 @@
 
 ## Set up the examples
 
-[Download 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) or [build from source](../docs/build.md). The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
+[Download 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) or [build from source](../docs/build.md). The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
 
 **Already have quartets?** You can skip Python entirely. Select **Open .quartets…** and choose [loops.quartets](../core/src/main/resources/examples/loops.quartets). Press **Run** to print `5`. Edit the instructions and choose **Validate** to check them again.
 
@@ -58,7 +58,7 @@ Use **File → Open project** to switch projects or **File → Close project** t
 
 **Run lexer** runs just the lexer in Prefix or Lava. Editing clears the previous results. Hover over a token to see the rule that matched it when supplied. **Project → Run tests** runs the project’s saved cases without changing the editor.
 
-**Debugging in 0.1.0** · Press **F1** for the exercise guide, **Shift+F7** to run the lexer when available and **F7** to compile.
+**Debugging in 0.1.1** · Press **F1** for the exercise guide, **Shift+F7** to run the lexer when available and **F7** to compile.
 
 - In **Lava**, click line number 3 or place the caret there and press **F9**. Press **F5** to stop just before that line executes. Press **F5** again to reach the next iteration. **F6** pauses and **Shift+F5** restarts. Editing the source clears breakpoints.
 - **F8** executes one statement, or one line if the compiler provides only line numbers. **F10** executes one quartet. Amber marks execution and green marks changed variables. The step counter counts quartets.
@@ -94,4 +94,4 @@ Switch between English and Spanish in the status bar without resetting execution
 
 ## Limits
 
-Version 0.1.0 is a teaching preview. The Lava example generates executable code for a scalar subset with branches and loops. Its record and function declarations are for semantic analysis only. The interpreter has a shared variable space across calls. By default, the debugger stops after 10,000 steps, and compiler processes have a 10-second time limit.
+Version 0.1.1 is a teaching preview. The Lava example generates executable code for a scalar subset with branches and loops. Its record and function declarations are for semantic analysis only. The interpreter has a shared variable space across calls. By default, the debugger stops after 10,000 steps, and compiler processes have a 10-second time limit.
