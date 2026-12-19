@@ -11,7 +11,10 @@ t_ignore = " \t\r\n"
 
 def t_NUMBER(t):
     r"[0-9]+"
-    t.value = int(t.value)
+    t.spelling = t.value
+    # Keep very long literals readable so the semantic phase can diagnose them.
+    digits = t.value.lstrip("0") or "0"
+    t.value = int(digits) if len(digits) <= 10 else digits
     return t
 
 

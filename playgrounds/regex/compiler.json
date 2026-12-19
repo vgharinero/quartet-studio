@@ -14,7 +14,7 @@
     "ASSIGN": "operator"
   },
   "guide": {
-    "en": "This playground has its own .mini format. Above --- write one TOKEN = regex per line. Below it, enter text to test. The example builds a PLY lexer from these patterns. No Python goes in the editor. Press F7, then change WORD to [a-zA-Z][a-zA-Z0-9]* and test again. What happens to score2?",
-    "es": "Este laboratorio usa su propio formato .mini. Encima de --- escribe una regla TOKEN = expresión regular por línea. Debajo escribe el texto de prueba. El ejemplo construye un analizador PLY con esos patrones. Aquí no se escribe Python. Pulsa F7, cambia WORD a [a-zA-Z][a-zA-Z0-9]* y repite la prueba. ¿Qué ocurre con score2?"
+    "en": "Enter one TOKEN = regex per line in Token rules. Press F7 to scan Test input. Change WORD to [a-zA-Z][a-zA-Z0-9]* and test again. What happens to score2? The .mini file keeps both sections separated by ---.",
+    "es": "Escribe una regla TOKEN = expresión regular por línea en Reglas léxicas. Pulsa F7 para analizar el texto de prueba. Cambia WORD a [a-zA-Z][a-zA-Z0-9]* y repite la prueba. ¿Qué ocurre con score2? El fichero .mini conserva ambas secciones separadas por ---."
   }
 }

@@ -1,4 +1,4 @@
-"""Run the Calc lexer and write its matches and diagnostics for Studio."""
+"""Run as many stages of the Calc compiler as the exercise needs."""
 import argparse
 from pathlib import Path
 
@@ -6,7 +6,7 @@ from quartet_studio import Analysis
 import lexer
 
 
-def analyze(source):
+def analyze(source, stage):
     report = Analysis(source)
 
     def unexpected(offset, character):
@@ -23,16 +23,34 @@ def analyze(source):
         "ASSIGN": lexer.t_ASSIGN,
         "PLUS": lexer.t_PLUS,
     })
-    while read() is not None:
-        pass
-    return report
+    if stage == "lexer":
+        while read() is not None:
+            pass
+        return report, None
+
+    from grammar import parse
+    tree = parse(report, scanner, read)
+    if tree is None or report.failed:
+        return report, None
+    report.tree(tree)
+    if stage == "parser":
+        return report, None
+
+    from semantics import check
+    check(tree, report)
+    if stage == "semantics" or report.failed:
+        return report, None
+
+    from codegen import generate
+    return report, generate(tree)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("source", type=Path)
     cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--stage", choices=("lexer", "parser", "semantics", "codegen"), default="lexer")
     args = cli.parse_args()
-    result = analyze(args.source.read_text(encoding="utf-8"))
-    result.export(args.out)
+    result, program = analyze(args.source.read_text(encoding="utf-8"), args.stage)
+    result.export(args.out, program=program)
     raise SystemExit(1 if result.failed else 0)

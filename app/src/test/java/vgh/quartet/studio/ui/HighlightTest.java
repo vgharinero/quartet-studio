@@ -93,6 +93,34 @@ class HighlightTest {
         assertEquals("1", result.tokens().getLast().value());
     }
 
+    @Test @EnabledIfSystemProperty(named = "ply", matches = "true")
+    void calcStagesKeepTheSameSourceAndOnlyEmitCodeAfterChecks() throws IOException {
+        var project = new CompilerRegistry().readProject(new StarterProjects().folder("first-lexer"));
+        var engine = new RunEngine();
+        String source = "score = 42\nscore2 = score + 1\n";
+        var parsed = engine.run(project, source, false, List.of("--stage", "parser"));
+        assertNotNull(parsed.tree());
+        assertFalse(parsed.reductions().isEmpty());
+        assertNull(parsed.tables());
+        var checked = engine.run(project, source, false, List.of("--stage", "semantics"));
+        assertEquals(2, checked.tables().symbols().size());
+        assertTrue(checked.quads().isEmpty());
+        var code = List.of("--stage", "codegen");
+        var invalid = engine.run(project, "score2 = score + 1", false, code);
+        assertEquals("semantic", invalid.errors().getFirst().phase());
+        assertEquals(9, invalid.errors().getFirst().col());
+        assertTrue(invalid.quads().isEmpty());
+        assertEquals("syntax", engine.run(project, "x =", false, code).errors().getFirst().phase());
+        var run = engine.run(project, source, false, code);
+        assertEquals(List.of(1, 2, 2, 2), run.sourceLines());
+        assertEquals(run.sourceLines(), run.statements());
+        var execution = new vgh.quartet.studio.runtime.ExecutionContext(run.quads());
+        var output = new StringBuilder();
+        execution.setOut(output::append);
+        for (int i = 0; i < 4; i++) execution.step();
+        assertEquals("43", output.toString().strip());
+    }
+
     @Test @EnabledOnOs({OS.LINUX, OS.MAC})
     void executableProjectUsesTheFileProtocolWithoutPython() throws IOException {
         Files.writeString(folder.resolve("compiler.json"), """

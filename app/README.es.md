@@ -35,7 +35,20 @@ En **Edición → Preferencias → Compilador**, selecciona el ejecutable de Pyt
 
 ![Al elegir score2 en Tokens se resalta un único identificador](../docs/images/lexer-es.png)
 
-Esta práctica termina con los tokens. No evalúa las expresiones. Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerrar proyecto** para volver al inicio. La primera vez que guardes un ejemplo incluido, **Guardar** te pedirá una ubicación.
+## Calc
+
+Recupera `score = 42` y `score2 = score + 1`. En **Primer lexer**, el menú junto al nombre del proyecto permite elegir hasta dónde llega el compilador. Al cambiar de fase se conserva el código y se borran los resultados anteriores. Pulsa **F7** después de cada cambio.
+
+| Fase | Qué puedes probar | Dónde se implementa |
+| --- | --- | --- |
+| 1 · Léxico | Selecciona `score2` para localizar el token. | [lexer.py](../compilers/first-lexer/lexer.py) |
+| 2 · Sintaxis | Busca el `+` en el árbol, elimina el `1` y observa el error sintáctico. Vuelve a escribir el `1`. | [grammar.py](../compilers/first-lexer/grammar.py) |
+| 3 · Semántica | Prueba `score2 = missing + 1` en la segunda línea. La sintaxis es correcta, pero falta una asignación previa a `missing`. Recupera `score`. | [semantics.py](../compilers/first-lexer/semantics.py) |
+| 4 · Cuartetos | Pulsa **F10** dos veces. El temporal contiene `43` antes de asignarlo a `score2`. Pulsa **F5** para imprimir el último valor asignado. | [codegen.py](../compilers/first-lexer/codegen.py) |
+
+Calc admite asignaciones y sumas de enteros. Las pruebas guardadas del proyecto cubren el análisis léxico. El selector de fases pertenece al ejemplo incluido. Si abres una copia local, `main.py` ejecuta por defecto el analizador léxico. Consulta la [guía de integración](../docs/plugin-guide.es.md) para cambiar la fase predeterminada.
+
+Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerrar proyecto** para volver al inicio. La primera vez que guardes un ejemplo incluido, **Guardar** te pedirá una ubicación.
 
 ## Prefix y Lava · Del análisis sintáctico a la ejecución
 
@@ -53,7 +66,7 @@ Esta práctica termina con los tokens. No evalúa las expresiones. Usa **Archivo
 
 ## Ejercicio opcional · Laboratorio de regex
 
-Abre **Laboratorio de regex** en la pantalla de inicio. Solo este ejercicio usa [una ficha `.mini`](../playgrounds/regex/example.mini). Escribe una regla `TOKEN = expresión regular` por línea encima de `---` y el texto de prueba debajo. [El script del laboratorio](../playgrounds/regex/main.py) construye el analizador léxico de PLY con esos patrones. Pulsa **F7** para probarlos.
+Abre **Laboratorio de regex** en la pantalla de inicio. Solo este ejercicio usa [una ficha `.mini`](../playgrounds/regex/example.mini). Escribe una regla `TOKEN = expresión regular` por línea en **Reglas léxicas** y prueba el ejemplo en **Texto de prueba**. El fichero guarda una línea oculta `---` entre ambos. La numeración coincide con la ficha guardada. [El script del laboratorio](../playgrounds/regex/main.py) construye el analizador léxico de PLY con esos patrones. Pulsa **F7** para probarlos.
 
 La primera regla divide `score2` en `score` y `2`. Sustitúyela por `WORD = [a-zA-Z][a-zA-Z0-9]*` y vuelve a probar. ¿Qué filas han cambiado?
 

@@ -35,7 +35,20 @@ In **Edit → Settings → Compiler**, select the Python executable used on the 
 
 ![Selecting score2 in Tokens highlights exactly one identifier](../docs/images/lexer-en.png)
 
-This project stops at tokens. It does not evaluate expressions. Use **File → Open project** to switch projects or **File → Close project** to return to the launcher. **Save** asks for a destination the first time you save a bundled example.
+## Calc
+
+Restore `score = 42` and `score2 = score + 1`. In the **First lexer** example, the menu beside the project name lets you decide where the compiler stops. Changing stage keeps your source and clears the old results. Press **F7** after each change.
+
+| Stage | What to try | Where it happens |
+| --- | --- | --- |
+| 1 · Lexer | Select `score2` to see its span. | [lexer.py](../compilers/first-lexer/lexer.py) |
+| 2 · Parser | Follow the `+` in the syntax tree, then remove `1` and look for the syntax error. Restore `1`. | [grammar.py](../compilers/first-lexer/grammar.py) |
+| 3 · Semantics | Change the second line to `score2 = missing + 1`. It parses, but `missing` has no previous assignment. Restore `score`. | [semantics.py](../compilers/first-lexer/semantics.py) |
+| 4 · Quartets | Press **F10** twice. The temporary holds `43` before the assignment to `score2`. Press **F5** to print the last assigned value. | [codegen.py](../compilers/first-lexer/codegen.py) |
+
+Calc supports integer assignments and addition. Its saved project tests cover the lexer. The selector belongs to the bundled example. When you open a local copy, `main.py` defaults to the lexer. See the [integration guide](../docs/plugin-guide.md) to choose another default.
+
+Use **File → Open project** to switch projects or **File → Close project** to return to the launcher. **Save** asks for a destination the first time you save a bundled example.
 
 ## Prefix and Lava · From parsing to execution
 
@@ -53,7 +66,7 @@ This project stops at tokens. It does not evaluate expressions. Use **File → O
 
 ## Optional exercise · Regex Playground
 
-Open **Regex Playground** from the start screen. Only this exercise uses [a `.mini` worksheet](../playgrounds/regex/example.mini). Write one `TOKEN = regex` pattern per line above `---` and the test input below it. [The playground script](../playgrounds/regex/main.py) builds a PLY lexer from the patterns. Press **F7** to test them.
+Open **Regex Playground** from the start screen. Only this exercise uses [a `.mini` worksheet](../playgrounds/regex/example.mini). Write one `TOKEN = regex` per line in **Token rules**. Put the sample in **Test input**. The file stores a hidden `---` line between them, so line numbers match the saved worksheet. [The playground script](../playgrounds/regex/main.py) builds a PLY lexer from the patterns. Press **F7** to test them.
 
 The first rule splits `score2` into `score` and `2`. Change it to `WORD = [a-zA-Z][a-zA-Z0-9]*` and test again. Which rows changed?
 

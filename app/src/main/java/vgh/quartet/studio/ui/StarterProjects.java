@@ -16,6 +16,7 @@ final class StarterProjects {
         if (folders.containsKey(language)) return folders.get(language);
         List<String> files = switch (language) {
             case "first-lexer" -> List.of("compiler.json", "tests.json", "example.calc", "main.py", "lexer.py",
+                    "grammar.py", "semantics.py", "codegen.py",
                     "quartet_studio/__init__.py", "quartet_studio/analysis.py");
             case "regex" -> List.of("compiler.json", "tests.json", "example.mini", "main.py",
                     "quartet_studio/__init__.py", "quartet_studio/analysis.py");

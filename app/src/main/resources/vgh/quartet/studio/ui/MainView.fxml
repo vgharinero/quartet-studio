@@ -90,6 +90,7 @@
         <HBox styleClass="actions" spacing="8" alignment="CENTER_LEFT">
             <MenuButton fx:id="projectName" minWidth="105" maxWidth="345"><graphic><FontIcon iconLiteral="fas-folder-open"/></graphic></MenuButton>
             <Region minWidth="14"/>
+            <ChoiceBox fx:id="calcStage" visible="false" managed="false" minWidth="148"/>
             <Button fx:id="scan" onAction="#scan"><graphic><FontIcon iconLiteral="fas-highlighter"/></graphic></Button>
             <Button fx:id="compile" onAction="#compile" styleClass="primary"><graphic><FontIcon iconLiteral="fas-cogs"/></graphic></Button>
             <Region HBox.hgrow="ALWAYS"/>

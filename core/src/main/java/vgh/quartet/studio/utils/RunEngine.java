@@ -57,6 +57,11 @@ public class RunEngine {
     }
 
     public RunResult run(CompilerMetadata compiler, String sourceCode, boolean lexerOnly) throws IOException {
+        return run(compiler, sourceCode, lexerOnly, List.of());
+    }
+
+    /** Only the bundled teaching examples supply extra arguments. */
+    public RunResult run(CompilerMetadata compiler, String sourceCode, boolean lexerOnly, List<String> arguments) throws IOException {
         invocation = null;
         if (lexerOnly && !compiler.supportsLexer()) throw new IOException("compiler.json · supportsLexer");
         Path history = Path.of(System.getProperty("user.home"), ".quartet-studio", "history");
@@ -70,6 +75,7 @@ public class RunEngine {
         command.add(compiler.getAbsoluteEntryPoint().getAbsolutePath());
         command.addAll(List.of(source.toString(), "--out", out.toString()));
         if (lexerOnly) command.add("--token");
+        command.addAll(arguments);
         invocation = new Invocation(command, compiler.rootDir().toPath().toAbsolutePath(), out, null);
         ProcessBuilder builder = new ProcessBuilder(command).directory(compiler.rootDir())
                 .redirectErrorStream(true).redirectOutput(log.toFile());

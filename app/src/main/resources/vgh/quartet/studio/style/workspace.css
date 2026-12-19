@@ -296,3 +296,11 @@
 .workspace .empty-results { -fx-text-fill: -qs-muted; -fx-padding: 20; -fx-text-alignment: center; }
 .workspace #program .list-cell:selected { -fx-background-color: -qs-selected; }
 .workspace .code-area .lineno.compact-gutter { -fx-padding: 0 6; }
+
+.workspace .worksheet-label {
+    -fx-background-color: -qs-shell;
+    -fx-text-fill: -qs-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 6 14;
+}

@@ -93,8 +93,7 @@
                 <includes>
                     <include>first-lexer/compiler.json</include>
                     <include>first-lexer/tests.json</include>
-                    <include>first-lexer/lexer.py</include>
-                    <include>first-lexer/main.py</include>
+                    <include>first-lexer/*.py</include>
                     <include>first-lexer/example.calc</include>
                     <include>lava/compiler.json</include>
                     <include>lava/tests.json</include>

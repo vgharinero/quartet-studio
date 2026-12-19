@@ -11,7 +11,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
-import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.event.MouseOverTextEvent;
 import org.fxmisc.richtext.LineNumberFactory;
@@ -63,10 +62,13 @@ public class MainController {
     @FXML private Button back, regex, prefix, lava, browse, openIr, importStart;
     @FXML private TabPane tabs;
     @FXML private ChoiceBox<String> language;
+    @FXML private ChoiceBox<String> calcStage;
+    private static final List<String> CALC_STAGES = List.of("lexer", "parser", "semantics", "codegen");
     @FXML private ListView<String> memory;
     @FXML private TextArea output;
 
-    private final CodeArea editor = new CodeArea();
+    private final WorksheetEditor document = new WorksheetEditor();
+    private final CodeArea editor = document.input;
     private final ExecutionMarker marker = new ExecutionMarker(editor);
     private final ListView<String> program = new ListView<>();
     private final StarterProjects starters = new StarterProjects();
@@ -116,15 +118,17 @@ public class MainController {
         hover.setMouseTransparent(true);
         hover.setWrapText(true);
         hover.getStyleClass().add("source-hint");
-        editorPane.getChildren().addAll(new VirtualizedScrollPane<>(editor), hover);
-        editor.setMouseOverTextDelay(java.time.Duration.ofMillis(300));
-        editor.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_BEGIN, e -> {
-            if (highlights == null) return;
-            int index = e.getCharacterIndex();
-            var point = e.getScreenPosition();
-            showHint(highlights.hint(index), highlights.isError(index), point.getX(), point.getY());
-        });
-        editor.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_END, e -> hover.setVisible(false));
+        editorPane.getChildren().addAll(document.view(), hover);
+        for (var area : List.of(editor, document.rules)) {
+            area.setMouseOverTextDelay(java.time.Duration.ofMillis(300));
+            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_BEGIN, e -> {
+                if (highlights == null) return;
+                int index = document.offset(area) + e.getCharacterIndex();
+                var point = e.getScreenPosition();
+                showHint(highlights.hint(index), highlights.isError(index), point.getX(), point.getY());
+            });
+            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_END, e -> hover.setVisible(false));
+        }
         editorPane.setOnMouseExited(e -> hover.setVisible(false));
         editorPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             hover.setVisible(false);
@@ -155,7 +159,7 @@ public class MainController {
                 int row = editor.offsetToPosition(index, org.fxmisc.richtext.model.TwoDimensional.Bias.Forward).getMajor();
                 int offset = index - editor.getAbsolutePosition(row, 0);
                 int col = editor.getParagraph(row).getText().codePointCount(0, offset);
-                analysis.selectSource(row + 1, col, mapping, program);
+                analysis.selectSource(document.linesBefore(editor) + row + 1, col, mapping, program);
             });
         });
         program.getStyleClass().add("mono");
@@ -174,6 +178,15 @@ public class MainController {
                 pseudoClassStateChanged(CURRENT, !empty && changed.contains(text));
             }
         });
+        calcStage.getItems().setAll(CALC_STAGES);
+        calcStage.getSelectionModel().selectFirst();
+        calcStage.valueProperty().addListener((o, previous, next) -> {
+            if (next != null && "example:first-lexer".equals(activeProject)) {
+                breakpoints.clear();
+                clearResult();
+                showStatus("ready");
+            }
+        });
         language.getItems().setAll("English", "Español");
         language.getSelectionModel().selectedIndexProperty().addListener((o, prev, index) -> {
             String code = index.intValue() == 1 ? "es" : "en";
@@ -183,13 +196,17 @@ public class MainController {
         });
         String locale = settings.get("language", Locale.getDefault().getLanguage());
         language.getSelectionModel().select("es".equals(locale) ? 1 : 0);
-        editor.caretPositionProperty().addListener(o -> updatePosition());
-        editor.textProperty().addListener((o, old, text) -> {
-            breakpoints.clear();
-            marker.invalidate();
-            clearResult();
-            showStatus(compiler == null ? "welcome" : "ready");
-        });
+        document.active.addListener(o -> updatePosition());
+        for (var area : List.of(editor, document.rules)) {
+            area.caretPositionProperty().addListener(o -> updatePosition());
+            area.textProperty().addListener((o, old, text) -> {
+                breakpoints.clear();
+                marker.invalidate();
+                clearResult();
+                if (area == document.rules) resetGutter();
+                showStatus(compiler == null ? "welcome" : "ready");
+            });
+        }
         showStart(true);
     }
 
@@ -210,17 +227,19 @@ public class MainController {
         });
 
         Menu editMenu = menus.add("editMenu");
-        menus.action(editMenu, "undo", "Shortcut+Z", editor::undo)
+        menus.action(editMenu, "undo", "Shortcut+Z", () -> document.active.get().undo())
                 .disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> !editor.isUndoAvailable() || !editor.isEditable(), editor.undoAvailableProperty(), editor.editableProperty()));
-        menus.action(editMenu, "redo", "Shortcut+Shift+Z", editor::redo)
+                        () -> !document.active.get().isUndoAvailable() || !editor.isEditable(), document.active,
+                        editor.undoAvailableProperty(), document.rules.undoAvailableProperty(), editor.editableProperty()));
+        menus.action(editMenu, "redo", "Shortcut+Shift+Z", () -> document.active.get().redo())
                 .disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> !editor.isRedoAvailable() || !editor.isEditable(), editor.redoAvailableProperty(), editor.editableProperty()));
+                        () -> !document.active.get().isRedoAvailable() || !editor.isEditable(), document.active,
+                        editor.redoAvailableProperty(), document.rules.redoAvailableProperty(), editor.editableProperty()));
         editMenu.getItems().add(new SeparatorMenuItem());
-        menus.action(editMenu, "cut", "Shortcut+X", editor::cut);
-        menus.action(editMenu, "copy", "Shortcut+C", editor::copy);
-        menus.action(editMenu, "paste", "Shortcut+V", editor::paste);
-        menus.action(editMenu, "selectAll", "Shortcut+A", editor::selectAll);
+        menus.action(editMenu, "cut", "Shortcut+X", () -> document.active.get().cut());
+        menus.action(editMenu, "copy", "Shortcut+C", () -> document.active.get().copy());
+        menus.action(editMenu, "paste", "Shortcut+V", () -> document.active.get().paste());
+        menus.action(editMenu, "selectAll", "Shortcut+A", () -> document.active.get().selectAll());
         menus.action(editMenu, "find", "Shortcut+F", this::showFind);
 
         editMenu.getItems().add(new SeparatorMenuItem());
@@ -350,10 +369,12 @@ public class MainController {
         motion.setReduced(next.reduced());
         displayNumbers = next.numbers();
         currentFont = next.font();
-        editor.setWrapText(next.wrap());
-        editor.setStyle("-fx-font-size: " + currentFont + "px;");
-        editor.getStyleClass().removeIf(name -> name.startsWith("tab-width-"));
-        editor.getStyleClass().add("tab-width-" + next.tab());
+        for (var area : List.of(editor, document.rules)) {
+            area.setWrapText(next.wrap());
+            area.setStyle("-fx-font-size: " + currentFont + "px;");
+            area.getStyleClass().removeIf(name -> name.startsWith("tab-width-"));
+            area.getStyleClass().add("tab-width-" + next.tab());
+        }
         resetGutter();
     }
 
@@ -398,7 +419,7 @@ public class MainController {
     private void showFind() {
         findBar.setManaged(true);
         findBar.setVisible(true);
-        String selected = editor.getSelectedText();
+        String selected = document.active.get().getSelectedText();
         if (!selected.isEmpty() && !selected.contains("\n")) query.setText(selected);
         query.requestFocus();
         query.selectAll();
@@ -408,23 +429,24 @@ public class MainController {
         findBar.setVisible(false);
         findBar.setManaged(false);
         query.clear();
-        editor.requestFocus();
+        document.active.get().requestFocus();
     }
 
     @FXML private void findNext() { find(false); }
     @FXML private void findPrevious() { find(true); }
 
     private void find(boolean backwards) {
+        var area = document.active.get();
         String term = query.getText();
         if (term.isEmpty()) return;
-        String text = editor.getText();
-        int start = backwards ? text.lastIndexOf(term, editor.getSelection().getStart() - 1)
-                : text.indexOf(term, editor.getSelection().getEnd());
+        String text = area.getText();
+        int start = backwards ? text.lastIndexOf(term, area.getSelection().getStart() - 1)
+                : text.indexOf(term, area.getSelection().getEnd());
         if (start < 0) start = backwards ? text.lastIndexOf(term) : text.indexOf(term);
         query.pseudoClassStateChanged(FAILED, start < 0);
         if (start < 0) return;
-        editor.selectRange(start, start + term.length());
-        editor.requestFollowCaret();
+        area.selectRange(start, start + term.length());
+        area.requestFollowCaret();
     }
 
     private void closeProject() {
@@ -437,8 +459,7 @@ public class MainController {
         activeProject = null;
         rememberProject();
         saved = "";
-        editor.clear();
-        editor.getUndoManager().forgetHistory();
+        document.load("", false);
         hideFind();
         showStart(true);
         back.setManaged(false);
@@ -457,10 +478,11 @@ public class MainController {
     }
 
     private void updatePosition() {
-        int row = editor.getCurrentParagraph();
-        int offset = editor.getCaretColumn();
-        String line = editor.getParagraph(row).getText();
-        position.setText(tr("ln") + " " + (row + 1) + "   " + tr("col") + " "
+        var area = document.active.get();
+        int row = area.getCurrentParagraph();
+        int offset = area.getCaretColumn();
+        String line = area.getParagraph(row).getText();
+        position.setText(tr("ln") + " " + (document.linesBefore(area) + row + 1) + "   " + tr("col") + " "
                 + line.codePointCount(0, Math.min(offset, line.length())));
     }
 
@@ -470,6 +492,14 @@ public class MainController {
         labels = ResourceBundle.getBundle("vgh.quartet.studio.ui.Messages", Locale.forLanguageTag(code),
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
         menus.localize(labels);
+        document.localize(labels);
+        calcStage.setAccessibleText(tr("calcStage"));
+        calcStage.setConverter(new javafx.util.StringConverter<>() {
+            public String toString(String stage) {
+                return stage == null ? "" : (CALC_STAGES.indexOf(stage) + 1) + " · " + tr("stage." + stage);
+            }
+            public String fromString(String text) { throw new UnsupportedOperationException(); }
+        });
         for (var node : List.of(compile, run, pause, step, sourceStep, restart, memoryTitle, outputTitle, chooseTitle,
                 prefixDescription, lavaDescription, customTitle, startHint, browse, openIr, back, scan, lexerTitle, lexerDescription, regex))
             node.setText(tr(node.getId()));
@@ -595,6 +625,7 @@ public class MainController {
             String input = example ? Files.readString(sample) : "";
             compiler = next;
             activeProject = identifier;
+            calcStage.getSelectionModel().selectFirst();
             updateRecents(identifier, null);
             rememberProject();
             projectTests = Files.isRegularFile(folder.resolve("tests.json"));
@@ -652,7 +683,7 @@ public class MainController {
     }
 
     public boolean canDiscard() {
-        if (!saved.equals(editor.getText())) {
+        if (!saved.equals(document.text())) {
             var save = new ButtonType(tr("saveNow"), ButtonBar.ButtonData.YES);
             var discard = new ButtonType(tr("discard"), ButtonBar.ButtonData.OK_DONE);
             var cancel = new ButtonType(tr("cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -663,7 +694,7 @@ public class MainController {
             var choice = alert.showAndWait().orElse(cancel);
             if (choice == save) {
                 saveCurrent();
-                return saved.equals(editor.getText());
+                return saved.equals(document.text());
             }
             return choice == discard;
         }
@@ -676,11 +707,10 @@ public class MainController {
         lastRun = null;
         hideFind();
         source = path;
-        editor.replaceText(input);
-        editor.getUndoManager().forgetHistory();
-        saved = editor.getText();
-        editor.moveTo(0);
-        editor.scrollYToPixel(0);
+        document.load(input, "example:regex".equals(activeProject) && !isQuartets());
+        document.localize(labels);
+        resetGutter();
+        saved = document.text();
         resumeWorkspace();
         if (isQuartets()) compile();
         else showStatus(compiler == null ? "welcome" : "ready");
@@ -700,13 +730,13 @@ public class MainController {
     private void writeSource(Path path) {
         try {
             boolean oldMode = isQuartets();
-            source = Files.writeString(path, editor.getText());
+            source = Files.writeString(path, document.text());
             if (oldMode != isQuartets()) {
                 clearResult();
                 lastRun = null;
                 showStatus("ready");
             }
-            saved = editor.getText();
+            saved = document.text();
             refresh();
         } catch (IOException e) { error("fileError", e.getMessage()); }
     }
@@ -781,18 +811,20 @@ public class MainController {
         if (busy) return;
         clearResult();
         if (isQuartets()) {
-            display(ResultLoader.fromQuartets(editor.getText()));
+            display(ResultLoader.fromQuartets(document.text()));
             return;
         }
         if (compiler == null) return;
         busy = true;
         showStatus("busy");
         var selected = compiler;
-        String text = editor.getText();
+        String text = document.text();
+        List<String> arguments = "example:first-lexer".equals(activeProject)
+                ? List.of("--stage", calcStage.getValue()) : List.of();
         var engine = options.engine();
         Task<RunResult> task = new Task<>() {
             @Override protected RunResult call() throws IOException {
-                return engine.run(selected, text, lexerOnly);
+                return engine.run(selected, text, lexerOnly, arguments);
             }
         };
         task.setOnSucceeded(e -> {
@@ -821,6 +853,7 @@ public class MainController {
         if (highlights != null) {
             highlights = null;
             editor.clearStyle(0, editor.getLength());
+            document.rules.clearStyle(0, document.rules.getLength());
             resetGutter();
         }
         ctx = null;
@@ -844,11 +877,11 @@ public class MainController {
 
     private void display(RunResult next) {
         result = next;
-        if (next.sourceCode() != null && next.sourceCode().equals(editor.getText())) {
+        if (next.sourceCode() != null && next.sourceCode().equals(document.text())) {
             mapping = DebugMap.of(next);
             if (mapping.mapped()) breakpoints.removeIf(line -> !mapping.executable(line));
             highlights = new SourceHighlights(next, compiler);
-            if (editor.getLength() > 0) editor.setStyleSpans(0, highlights.spans());
+            document.highlight(highlights);
             resetGutter();
         }
         program.getItems().setAll(next.quads().stream().map(Object::toString).toList());
@@ -968,13 +1001,24 @@ public class MainController {
     }
 
     private void resetGutter() {
+        resetGutter(editor);
+        resetGutter(document.rules);
+    }
+
+    private void resetGutter(CodeArea area) {
         if (!displayNumbers && !mapping.mapped()) {
-            editor.setParagraphGraphicFactory(null);
+            area.setParagraphGraphicFactory(null);
             return;
         }
-        var lines = LineNumberFactory.get(editor);
-        editor.setParagraphGraphicFactory(row -> {
+        var lines = LineNumberFactory.get(area);
+        area.setParagraphGraphicFactory(row -> {
+            int line = row + document.linesBefore(area) + 1;
             var number = displayNumbers ? lines.apply(row) : new Label();
+            if (displayNumbers && line != row + 1) {
+                var label = (Label) number;
+                label.textProperty().unbind();
+                label.setText(Integer.toString(line));
+            }
             if (!displayNumbers) number.getStyleClass().addAll("lineno", "compact-gutter");
             number.setStyle("-fx-font-size: " + Math.max(10, currentFont - 2) + "px;");
             if (mapping.executable(row + 1)) {
@@ -987,7 +1031,7 @@ public class MainController {
                 });
             }
             if (marker.marks(row)) number.getStyleClass().add("executing-line");
-            String message = highlights == null ? null : highlights.gutter(row + 1);
+            String message = highlights == null ? null : highlights.gutter(line);
             if (message != null) {
                 number.getStyleClass().add("error-line");
                 number.setOnMouseEntered(e -> showHint(message, true, e.getScreenX(), e.getScreenY()));
@@ -1001,12 +1045,11 @@ public class MainController {
         if (highlights == null) return;
         IndexRange range = highlights.range(error);
         if (range == null) return;
-        editor.selectRange(range.getStart(), range.getEnd());
-        editor.requestFollowCaret();
+        document.select(range.getStart(), range.getEnd());
     }
 
     private void showToken(RunResult.TokenRecord token) {
-        int row = token.line() - 1;
+        int row = token.line() - 1 - document.linesBefore(editor);
         if (result == null || result.sourceCode() == null) return;
         if (row < 0 || row >= editor.getParagraphs().size()) {
             editor.deselect();
@@ -1053,8 +1096,12 @@ public class MainController {
 
     private void refresh() {
         projectName.setText(isQuartets() ? tr("ir") : compiler == null ? tr("noProject") : compiler.name());
+        boolean calc = "example:first-lexer".equals(activeProject) && !isQuartets();
+        calcStage.setVisible(calc);
+        calcStage.setManaged(calc);
+        calcStage.setDisable(busy || playing());
         String action = switch (activeProject == null ? "" : activeProject) {
-            case "example:first-lexer" -> "scan";
+            case "example:first-lexer" -> "lexer".equals(calcStage.getValue()) ? "scan" : "compile";
             case "example:regex" -> "testRules";
             default -> "compile";
         };
@@ -1085,7 +1132,7 @@ public class MainController {
             node.setVisible(show);
             node.setManaged(show);
         }
-        filename.setText((saved.equals(editor.getText()) ? "" : "• ") +
+        filename.setText((saved.equals(document.text()) ? "" : "• ") +
                 (source == null ? tr("untitled") : source.getFileName().toString()));
         String explanation = "runtime".equals(message) && executionFault != null
                 ? " · " + executionFault.describe(labels.getLocale()) : "";
@@ -1101,6 +1148,7 @@ public class MainController {
                 (ctx.hasNext() ? "     " + tr("next") + "  " + (ctx.getPc() + 1) : ""));
         boolean locked = busy || playing();
         editor.setEditable(!locked && workbench.isVisible());
+        document.rules.setEditable(editor.isEditable());
         boolean active = workbench.isVisible();
         menus.enable(!locked, "project", "openIr", "importFolder");
         menus.enable(!locked && active, "open", "save", "saveNow", "cut", "paste");

@@ -48,6 +48,30 @@ class WorkspaceUiTest {
         });
     }
 
+    @Test void worksheetPreservesFileCoordinatesAcrossEdits() throws Exception {
+        onFxThread(() -> {
+            var document = new WorksheetEditor();
+            String source = "ID = [a-z]+\n  ---  \nabc\n";
+            document.load(source, true);
+            assertEquals(source, document.text());
+            document.rules.appendText("\nNUM = [0-9]+");
+            assertEquals(3, document.linesBefore(document.input));
+            assertEquals(document.text().indexOf("abc"), document.offset(document.input));
+            document.select(0, 2);
+            assertEquals("ID", document.rules.getSelectedText());
+            int start = document.offset(document.input);
+            document.select(start, start + 3);
+            assertEquals("abc", document.input.getSelectedText());
+            document.load("missing divider", true);
+            assertEquals("missing divider", document.text());
+            assertEquals(0, document.offset(document.input));
+            document.load(source, false);
+            assertEquals(source, document.input.getText());
+            assertFalse(document.rules.isUndoAvailable());
+            return null;
+        });
+    }
+
     @Test void launcherAndMenusFollowTheActiveDocument() throws Exception {
         onFxThread(() -> {
             var loader = new FXMLLoader(getClass().getResource("MainView.fxml"));
@@ -70,6 +94,11 @@ class WorkspaceUiTest {
                 assertFalse(editor.getText().contains("---"));
                 assertTrue(((Label) nodes.get("filename")).getText().endsWith(".calc"));
                 assertFalse(((Button) nodes.get("scan")).isVisible());
+                var stage = (ChoiceBox<?>) nodes.get("calcStage");
+                assertTrue(stage.isVisible());
+                stage.getSelectionModel().selectLast();
+                assertEquals("codegen", stage.getValue());
+                assertTrue(editor.getText().contains("score2 = score + 1"));
                 commands.get("find").fire();
                 ((TextField) nodes.get("query")).setText("score");
                 ((Button) nodes.get("following")).fire();
@@ -81,7 +110,11 @@ class WorkspaceUiTest {
                 assertFalse(editor.isUndoAvailable());
                 assertTrue(commands.get("compile").isDisable());
                 ((Button) nodes.get("regex")).fire();
-                assertTrue(editor.getText().contains("---"));
+                assertEquals("score = 42\nscore2 = 0xFF\n", editor.getText());
+                assertFalse(stage.isVisible());
+                var rules = (CodeArea) root.lookup("#regexRules");
+                assertTrue(rules.getText().startsWith("WORD = "));
+                assertFalse(rules.getText().contains("---"));
                 assertTrue(((Label) nodes.get("filename")).getText().endsWith(".mini"));
                 assertTrue(commands.get("step").isDisable());
             } finally {
