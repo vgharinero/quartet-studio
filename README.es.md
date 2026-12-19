@@ -2,6 +2,7 @@
 
 [![Desktop builds](https://github.com/vgharinero/quartet-studio/actions/workflows/desktop.yml/badge.svg?branch=main)](https://github.com/vgharinero/quartet-studio/actions/workflows/desktop.yml)
 [![JDK 25](https://img.shields.io/badge/JDK-25-6355ae)](docs/build.es.md)
+[![PyPI](https://img.shields.io/pypi/v/quartet-studio)](https://pypi.org/project/quartet-studio/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md#español)
 [![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
 

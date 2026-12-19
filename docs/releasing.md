@@ -21,4 +21,4 @@ Set the version in `sdk/python/pyproject.toml` and keep the SDK license copy in 
 
 After confirming the publisher configuration and obtaining release approval, create and push only the annotated SDK tag, for example `sdk-v0.1.0`. This publishes the tested wheel and source archive to **production PyPI** via short-lived OIDC credentials. There is no draft stage. Verify a fresh installation with `python -m pip install quartet-studio==0.1.0` and `python -c "from quartet_studio import Analysis, Program, Type"`. Use a new version for corrections.
 
-After the first successful PyPI publication, confirm that the package page belongs to this project. Add `[![PyPI](https://img.shields.io/pypi/v/quartet-studio)](https://pypi.org/project/quartet-studio/)` to both project READMEs and the SDK README. Replace the preview installation wording with the verified command.
+Check that the README badges reflect the published version. For a release that changes the SDK diagrams, update their tag in the SDK README before building. Verify both PNG URLs on the public tag and the package description after publishing.
