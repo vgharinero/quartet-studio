@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Syntax tree node",
+  "type": "object",
+  "required": ["label"],
+  "properties": {
+    "label": {"type": "string"},
+    "children": {"type": "array", "items": {"$ref": "#"}},
+    "line": {"type": "integer", "minimum": 1},
+    "col_start": {"type": "integer", "minimum": 0},
+    "col_end": {"type": "integer", "minimum": 1}
+  },
+  "dependentRequired": {
+    "line": ["col_start", "col_end"],
+    "col_start": ["line", "col_end"],
+    "col_end": ["line", "col_start"]
+  }
+}

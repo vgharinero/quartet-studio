@@ -11,3 +11,4 @@
 *.png binary
 *.icns binary
 *.ico binary
+*.mjs text eol=lf

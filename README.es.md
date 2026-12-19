@@ -24,6 +24,8 @@ Abre **Primer lexer** y pulsa **F7**. En el editor verás [un programa en Calc](
 | [main.py](compilers/first-lexer/main.py) | El SDK de Python registra la posición y la longitud de cada token y guarda los resultados. |
 | Tabla de tokens de Studio | Un único `ID` de seis caracteres. Sustituye `+` por `@` y vuelve a pulsar **F7** para ver el error léxico. Prueba con `007`. PLY lo convierte en `7` y el SDK conserva la longitud original de tres caracteres. |
 
+Sin cambiar de programa, elige **Sintaxis**, **Semántica** y **Cuartetos**. Pulsa **F7** en cada fase. Al ejecutar con **F5**, Calc imprime el último valor asignado, `43`. [Recorre las cuatro fases](app/README.es.md#calc).
+
 ## ¿Tengo que usar PLY?
 
 Todos los ejemplos incluidos usan **PLY (Python Lex-Yacc)**. El [SDK de Python](sdk/python/README.md#español) es opcional. Permite exportar resultados y generar instrucciones con comprobación de tipos. Tú defines las reglas léxicas, la gramática y las comprobaciones semánticas.
@@ -52,7 +54,7 @@ Puedes empezar con una sola fase. Studio muestra los resultados que genera tu co
 
 El intérprete solo ejecuta [cuartetos compatibles](shared/quartet-format.es.md). **Importar resultados** permite consultar ficheros guardados sin lanzar el compilador. Con **Abrir .quartets** puedes ejecutar instrucciones sin Python. Ejecuta solo compiladores de confianza, ya que tienen los permisos de tu cuenta.
 
-**¿Y los ficheros `.mini`?** El [Laboratorio de regex](playgrounds/regex/) usa una ficha con patrones encima de `---` y texto de prueba debajo. Su script de Python convierte esos patrones en reglas de PLY. Este formato es exclusivo de ese ejercicio.
+**¿Y los ficheros `.mini`?** El [Laboratorio de regex](playgrounds/regex/) tiene editores independientes para las reglas y el texto de prueba. Guarda ambas secciones en una ficha separadas por `---`. Su script de Python convierte esos patrones en reglas de PLY. Este formato es exclusivo de ese ejercicio.
 
 ## Contenido del repositorio
 
@@ -62,6 +64,6 @@ El intérprete solo ejecuta [cuartetos compatibles](shared/quartet-format.es.md)
 
 El proyecto nació de la experiencia docente en Procesadores del Lenguaje y Compiladores en la Universidad Carlos III de Madrid. Cada curso puede definir su propio lenguaje, sus reglas semánticas y sus criterios de evaluación.
 
-**Próximas versiones** · Para la 0.2 queremos desarrollar un mismo lenguaje desde el análisis léxico hasta la generación de código y separar los editores de reglas y texto del laboratorio. Para la 0.3 prevemos añadir esquemas y un validador independiente del protocolo. Consulta los [límites actuales](app/README.es.md#límites).
+**¿Utilizas otras herramientas?** Prueba el [analizador léxico de JavaScript](compilers/words-js/) y comprueba los resultados con el [validador independiente y los esquemas v1](shared/protocol/README.es.md). Consulta los [límites actuales](app/README.es.md#límites).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Licencias de terceros](THIRD_PARTY.md)

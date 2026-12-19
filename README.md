@@ -24,6 +24,8 @@ Open **First lexer** and press **F7**. The editor contains [a program in Calc](c
 | [main.py](compilers/first-lexer/main.py) | The Python SDK records the matched span and writes the results. |
 | Studio’s token table | One `ID` spanning all six characters. Replace `+` with `@` and press **F7** again to see the lexer’s error. Try `007`. PLY converts it to `7` and the SDK preserves the original three-character span. |
 
+Keep the program open. Choose **Parser**, **Semantics**, then **Quartets**, pressing **F7** at each stage. Press **F5** to run. Calc prints the last assigned value, `43`. [Follow the four stages](app/README.md#calc).
+
 ## Does my compiler need PLY?
 
 All bundled examples use **PLY (Python Lex-Yacc)**. The optional [Python SDK](sdk/python/) helps Python compilers report results and generate typed instructions. You still write the lexer, grammar and semantic checks.
@@ -52,7 +54,7 @@ Start with one phase. Studio shows the results your compiler provides. Editing t
 
 Only compatible [quartets](shared/quartet-format.md) run in the interpreter. **Import results** opens saved reports without launching a compiler. **Open .quartets** runs standalone instructions without Python. Only run trusted compiler projects. They execute with your account’s permissions.
 
-**What about `.mini`?** The separate [Regex Playground](playgrounds/regex/) uses a worksheet with patterns above `---` and test text below. Its Python script turns those patterns into PLY rules. This format belongs to that exercise alone.
+**What about `.mini`?** The separate [Regex Playground](playgrounds/regex/) has separate editors for rules and test input. It saves both sections in one worksheet separated by `---`. Its Python script turns those patterns into PLY rules. This format belongs to that exercise alone.
 
 ## Inside this repository
 
@@ -62,6 +64,6 @@ Only compatible [quartets](shared/quartet-format.md) run in the interpreter. **I
 
 Quartet Studio grew out of teaching language processors and compilers at Universidad Carlos III de Madrid. Each course can choose its own language, semantics and assessment criteria.
 
-**Roadmap** · For 0.2, we plan to follow one language from lexer to code generation and give the playground separate rule and input editors. For 0.3, we plan to add schemas and a standalone protocol validator. See the [preview limitations](app/README.md#limits).
+**Using another toolchain?** Try the [JavaScript lexer](compilers/words-js/) and check its output with the [standalone validator and v1 schemas](shared/protocol/README.md). See the [preview limitations](app/README.md#limits).
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md)

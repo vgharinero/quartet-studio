@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saved project tests",
+  "type": "array",
+  "minItems": 1,
+  "$defs": {"strings": {"type": "array", "items": {"type": "string"}}},
+  "items": {
+    "type": "object",
+    "required": ["name", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "name": {"type": "string", "pattern": "\\S"},
+      "source": {"type": "string"},
+      "lexerOnly": {"type": "boolean"},
+      "tokenTypes": {"$ref": "#/$defs/strings"},
+      "errors": {"$ref": "#/$defs/strings"},
+      "reductions": {"$ref": "#/$defs/strings"},
+      "output": {"type": "string"}
+    }
+  }
+}

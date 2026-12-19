@@ -1,0 +1,5 @@
+[
+  {"name":"Letters", "source":"Málaga 42", "tokenTypes":["WORD","NUMBER"]},
+  {"name":"Digits", "source":"Madrid2026", "tokenTypes":["WORD","NUMBER"]},
+  {"name":"Unicode", "source":"🌍hola", "tokenTypes":["WORD"], "errors":["lexical"]}
+]

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compiler diagnostics",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["message"],
+    "properties": {
+      "phase": {"type": "string"},
+      "message": {"type": "string", "pattern": "\\S"},
+      "line": {"type": "integer", "minimum": 0},
+      "col": {"type": "integer", "minimum": 0},
+      "col_end": {"type": "integer", "minimum": 0}
+    }
+  }
+}

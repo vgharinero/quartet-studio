@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tokens in source order",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["type", "value", "line", "col_start", "col_end"],
+    "properties": {
+      "type": {"type": "string", "pattern": "\\S"},
+      "value": {"type": ["string", "number", "boolean"]},
+      "line": {"type": "integer", "minimum": 1},
+      "col_start": {"type": "integer", "minimum": 0},
+      "col_end": {"type": "integer", "minimum": 1},
+      "rule": {"type": "string"},
+      "style": {"enum": ["keyword", "identifier", "number", "string", "operator", "punctuation", "comment", "type", "literal"]}
+    }
+  }
+}

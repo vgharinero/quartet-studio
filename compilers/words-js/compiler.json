@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "name": "Words · JavaScript",
+  "language": "Words",
+  "extensions": ["words"],
+  "entry": "main.mjs",
+  "requiredOutputs": ["tokens.json"],
+  "tokenStyles": {"WORD": "identifier", "NUMBER": "number"},
+  "guide": {
+    "en": "Press F7. How many tokens does Madrid2026 produce? Try an emoji before a word and inspect the columns.",
+    "es": "Pulsa F7. ¿Cuántos tokens produce Madrid2026? Prueba a poner un emoji delante de una palabra y observa las columnas."
+  }
+}

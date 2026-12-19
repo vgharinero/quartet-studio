@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quartet Studio v1 project",
+  "type": "object",
+  "required": ["name", "language"],
+  "properties": {
+    "protocolVersion": {"type": "integer", "const": 1},
+    "name": {"$ref": "#/$defs/text"},
+    "language": {"$ref": "#/$defs/text"},
+    "entry": {"$ref": "#/$defs/text"},
+    "entryPoint": {"$ref": "#/$defs/text"},
+    "version": {"type": "string"},
+    "author": {"type": "string"},
+    "keywords": {"type": "array", "items": {"type": "string"}},
+    "extensions": {"type": "array", "items": {"type": "string", "pattern": "^\\.?[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"}},
+    "supportsLexer": {"type": "boolean"},
+    "requiredOutputs": {
+      "type": "array",
+      "items": {"enum": ["tokens.json", "tree.json", "reductions.json", "tables.json", "quartets.quartets", "lines.json", "statements.json"]}
+    },
+    "guide": {"type": "object", "additionalProperties": {"type": "string"}},
+    "tokenStyles": {
+      "type": "object",
+      "additionalProperties": {"enum": ["keyword", "identifier", "number", "string", "operator", "punctuation", "comment", "type", "literal"]}
+    }
+  },
+  "not": {"required": ["entry", "entryPoint"]},
+  "$defs": {"text": {"type": "string", "pattern": "\\S"}}
+}

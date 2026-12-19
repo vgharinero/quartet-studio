@@ -13,6 +13,10 @@ Studio acepta ficheros UTF-8. Puedes escribir el compilador en cualquier lenguaj
 
 Si utilizas otras herramientas, proporciona un ejecutable local que acepte los mismos argumentos y genere los ficheros descritos a continuación. También puedes recoger los resultados para revisarlos sin ejecutar código del alumnado. Los compiladores locales se ejecutan con todos los permisos de tu cuenta.
 
+## Un lenguaje para todo el curso
+
+El selector del ejemplo de Calc pasa `--stage lexer`, `parser`, `semantics` o `codegen` a [main.py](../compilers/first-lexer/main.py). En una copia local, cambia `default="lexer"` por la fase que quieras enseñar. Adapta las pruebas del analizador léxico conforme añadas comprobaciones. Puedes [validar los resultados guardados](../shared/protocol/README.es.md) sin ejecutar el compilador o usar el [ejemplo en JavaScript](../compilers/words-js/) para enseñar el protocolo sin depender de PLY.
+
 ## Carpeta del proyecto
 
 Coloca `compiler.json` junto al punto de entrada. Solo son obligatorios `name` y `language`. Por defecto se ejecuta `main.py`. La lista opcional de palabras reservadas se aplica a los tokens reconocidos sin estilo asignado.
@@ -76,7 +80,7 @@ Mantén los ficheros de entrega de la asignatura. Un adaptador puede escribir lo
 
 Si omites `protocolVersion`, los proyectos anteriores siguen funcionando. Studio rechaza las versiones incompatibles. Usa `requiredOutputs` para indicar los ficheros obligatorios cuando la compilación termina correctamente. Omítelo si un analizador sintáctico puede terminar sin generar salida. Una lista vacía en `tokens.json` indica que el analizador no encontró tokens. Si falta un fichero obligatorio, hay un fallo de integración. Si hay errores, Studio permite inspeccionar los resultados parciales y bloquea la ejecución.
 
-Añade `"supportsLexer": true` solo si el compilador admite la opción adicional `--token` y genera `tokens.json` al finalizar correctamente el análisis léxico. Consulta [Prefix](../compilers/prefix/main.py) y [Lava](../compilers/lava/main.py). [Primer lexer](../compilers/first-lexer/main.py) solo realiza análisis léxico y no necesita esa opción. El [Laboratorio de regex](../playgrounds/regex/main.py) construye las reglas de cadena de PLY a partir de una ficha `.mini`. Ignora espacios, tabulaciones y saltos de línea. En ese ejercicio las coincidencias deben limitarse a una línea.
+Añade `"supportsLexer": true` solo si el compilador admite la opción adicional `--token` y genera `tokens.json` al finalizar correctamente el análisis léxico. Consulta [Prefix](../compilers/prefix/main.py) y [Lava](../compilers/lava/main.py). [Primer lexer](../compilers/first-lexer/main.py) ejecuta por defecto el análisis léxico. Su opción `--stage` es propia de Calc. El [Laboratorio de regex](../playgrounds/regex/main.py) construye las reglas de cadena de PLY a partir de una ficha `.mini`. Ignora espacios, tabulaciones y saltos de línea. En ese ejercicio las coincidencias deben limitarse a una línea.
 
 Devuelve los tokens en orden y sin solapamientos. Puedes incluir la expresión regular en `rule` y el estilo en `style`. Studio aplica primero el estilo del token, después `tokenStyles` por tipo, luego la lista de palabras reservadas y, por último, un color según el tipo de token. Se admiten `keyword`, `identifier`, `number`, `string`, `operator`, `punctuation`, `comment`, `type` y `literal`. Studio muestra la regla que usó el analizador del alumno. El texto ignorado queda sin colorear. Conserva el intervalo original aunque el valor cambie, por ejemplo al convertir `0xFF` en `255`.
 

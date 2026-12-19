@@ -13,6 +13,10 @@ Studio accepts UTF-8 files. The compiler can be written in any language. With **
 
 For other toolchains, provide a local executable that accepts the same arguments and writes the files below. You can also collect reports for review without running student code. Treat local compiler projects as trusted programs with full user permissions.
 
+## Follow one language through the course
+
+The packaged Calc stage picker passes `--stage lexer`, `parser`, `semantics` or `codegen` to [main.py](../compilers/first-lexer/main.py). For a local copy, change `default="lexer"` in the argument parser to the stage you want to teach. Adjust the lexer tests as you add new expectations. [Check a saved run](../shared/protocol/README.md) without running the compiler, or use the [JavaScript example](../compilers/words-js/) to teach the file protocol independently of PLY.
+
 ## Project folder
 
 Place `compiler.json` beside your entry point. Only `name` and `language` are required. The default entry point is `main.py`. The optional keyword list is a fallback for recognized tokens.
@@ -76,7 +80,7 @@ Keep the files required for assessment. A small adapter can write Studio files i
 
 Omitting `protocolVersion` keeps existing projects working. Studio rejects unsupported versions. List the files a successful compile guarantees in `requiredOutputs`. Omit it for a parser that can succeed silently. An empty `tokens.json` array means the lexer recognized zero tokens. A missing required file indicates an integration failure. A failed analysis may still return tokens and diagnostics. Studio never executes those instructions.
 
-Set `"supportsLexer": true` only if the compiler accepts an additional `--token` flag and produces `tokens.json` on successful lexer-only runs. The examples in [Prefix](../compilers/prefix/main.py) and [Lava](../compilers/lava/main.py) show this option. [First lexer](../compilers/first-lexer/main.py) only does lexical analysis, so it needs no extra flag. The separate [Regex Playground](../playgrounds/regex/main.py) builds PLY string rules from a `.mini` worksheet. It ignores spaces, tabs and line endings. Use single-line matches there.
+Set `"supportsLexer": true` only if the compiler accepts an additional `--token` flag and produces `tokens.json` on successful lexer-only runs. The examples in [Prefix](../compilers/prefix/main.py) and [Lava](../compilers/lava/main.py) show this option. [First lexer](../compilers/first-lexer/main.py) defaults to lexical analysis. Its optional `--stage` flag is specific to Calc. The separate [Regex Playground](../playgrounds/regex/main.py) builds PLY string rules from a `.mini` worksheet. It ignores spaces, tabs and line endings. Use single-line matches there.
 
 Return tokens in source order without overlaps. Each token may include a `rule` string for inspection and a `style`. Studio uses the token's style first, then `tokenStyles` by type, then the keyword list and finally a color based on the token type. Supported styles are `keyword`, `identifier`, `number`, `string`, `operator`, `punctuation`, `comment`, `type` and `literal`. The rule text is for display. Only the student's lexer matches the input. Ignored text is uncolored. Include the original token range even when its value changes, as with `0xFF` becoming `255`.
 

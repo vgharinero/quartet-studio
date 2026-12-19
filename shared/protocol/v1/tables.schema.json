@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Semantic tables",
+  "type": "object",
+  "$defs": {
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "symbol": {
+      "type": "object", "required": ["name", "type"],
+      "properties": {
+        "name": {"type": "string"}, "type": {"type": "string"},
+        "scope": {"type": "string"}, "value": {"type": ["string", "number", "boolean"]}
+      }
+    }
+  },
+  "properties": {
+    "symbols": {"type": "array", "items": {"$ref": "#/$defs/symbol"}},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "fields"],
+        "properties": {
+          "name": {"type": "string"},
+          "fields": {"type": "array", "items": {"$ref": "#/$defs/symbol"}}
+        }
+      }
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "returnType"],
+        "properties": {
+          "name": {"type": "string"}, "returnType": {"type": "string"},
+          "params": {"$ref": "#/$defs/strings"}
+        }
+      }
+    },
+    "custom": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "columns", "rows"],
+        "properties": {
+          "name": {"type": "string", "pattern": "\\S"},
+          "columns": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\S"}},
+          "rows": {"type": "array", "items": {"$ref": "#/$defs/strings"}}
+        }
+      }
+    }
+  }
+}
