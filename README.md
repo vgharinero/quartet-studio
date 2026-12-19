@@ -1,5 +1,10 @@
 # <img src="branding/quartet.svg" width="32" alt=""> Quartet Studio
 
+[![Desktop builds](https://github.com/vgharinero/quartet-studio/actions/workflows/desktop.yml/badge.svg?branch=main)](https://github.com/vgharinero/quartet-studio/actions/workflows/desktop.yml)
+[![JDK 25](https://img.shields.io/badge/JDK-25-6355ae)](docs/build.md)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md)
+[![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
+
 **English** · [Español](README.es.md) · **0.1.0 teaching preview**
 
 **Build a compiler in your IDE. See what it does in Quartet Studio.** Test a program in the language you’re designing, trace a highlighted token back to a lexer rule, or step through the instructions your compiler generated.

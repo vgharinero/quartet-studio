@@ -1,5 +1,9 @@
 # Quartet Studio · Python SDK
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](https://github.com/vgharinero/quartet-studio/tree/main/sdk/python)
+[![No runtime dependencies](https://img.shields.io/badge/runtime_dependencies-none-27864b)](https://github.com/vgharinero/quartet-studio/blob/main/sdk/python/pyproject.toml)
+[![MIT](https://img.shields.io/badge/license-MIT-e87722)](https://github.com/vgharinero/quartet-studio/blob/main/LICENSE)
+
 [English](#english) · [Español](#español)
 
 ## English
