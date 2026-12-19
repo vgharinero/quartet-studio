@@ -4,6 +4,15 @@
 
 Studio acepta ficheros UTF-8. Puedes escribir el compilador en cualquier lenguaje. En **Importar resultados**, elige un fichero de salida para leer los resultados de su carpeta sin ejecutar código. **Abrir proyecto** permite usar un compilador de confianza con el texto del editor.
 
+## Prepara tu primera práctica
+
+1. Copia [Primer lexer](../compilers/first-lexer/) en el proyecto de la asignatura. En tu entorno de Python, ejecuta `python -m pip install ply==3.11 ./sdk/python` desde la raíz del repositorio. Selecciona ese intérprete en Studio. Los ejemplos incluidos en la aplicación ya incorporan el SDK.
+2. Pide al alumnado que edite [lexer.py](../compilers/first-lexer/lexer.py) en su IDE. En esta primera práctica se puede dejar intacto el [adaptador](../compilers/first-lexer/main.py). Lee los tokens de PLY, conserva sus posiciones originales y registra los errores con `Analysis`.
+3. Abre tu copia de `compiler.json` en Studio. Prueba con `score2 = 007`. Cambia `t_ID` a `r"[a-zA-Z_]+"` en el IDE, guarda el fichero y pulsa **F7** en Studio. El identificador se divide en `score` y `2`. En **Proyecto → Ejecutar pruebas** verás qué caso ha dejado de cumplirse.
+4. Añade resultados a medida que avance la asignatura. El alumnado registra explícitamente las reducciones, los nodos del árbol y las acciones semánticas. Studio no puede deducirlos del código Python. Usa `requiredOutputs` para indicar qué ficheros exige cada práctica.
+
+Si utilizas otras herramientas, proporciona un ejecutable local que acepte los mismos argumentos y genere los ficheros descritos a continuación. También puedes recoger los resultados para revisarlos sin ejecutar código del alumnado. Los compiladores locales se ejecutan con todos los permisos de tu cuenta.
+
 ## Carpeta del proyecto
 
 Coloca `compiler.json` junto al punto de entrada. Solo son obligatorios `name` y `language`. Por defecto se ejecuta `main.py`. La lista opcional de palabras reservadas se aplica a los tokens reconocidos sin estilo asignado.
@@ -11,7 +20,7 @@ Coloca `compiler.json` junto al punto de entrada. Solo son obligatorios `name` y
 ```json
 {
   "name": "Mi lenguaje",
-  "language": "mini",
+  "language": "Calc",
   "protocolVersion": 1,
   "entry": "main.py",
   "guide": {
@@ -20,14 +29,14 @@ Coloca `compiler.json` junto al punto de entrada. Solo son obligatorios `name` y
   },
   "requiredOutputs": ["tokens.json"],
   "tokenStyles": {"ID": "identifier", "NUM": "number"},
-  "extensions": ["mini", "mn"],
+  "extensions": ["calc", "clc"],
   "keywords": ["sea", "escribir"]
 }
 ```
 
 Usa el campo opcional `guide` para proponer un ejercicio breve. Pulsa **F1** o el libro junto al nombre del fichero para leerlo en **Ayuda → Guía de la práctica**. Si falta la traducción al idioma de la interfaz, usa la versión en inglés. **Archivos del proyecto** muestra los ficheros actuales del disco. **Última ejecución** permite consultar el directorio de trabajo, los argumentos, el código de salida, la entrada guardada y los resultados de la última compilación, incluso si hubo errores.
 
-Pulsa **Abrir compiler.json…** y elige ese fichero dentro del proyecto. La lista opcional `extensions` filtra los ficheros al abrir y guardar. La primera extensión determina el nombre de la copia que recibe el compilador (`source.mini`) y el ejemplo que Studio abre si existe (`example.mini`). Si omites la lista, Studio utiliza el nombre de `language` en minúsculas y sustituye los caracteres especiales por guiones bajos.
+Pulsa **Abrir compiler.json…** y elige ese fichero dentro del proyecto. La lista opcional `extensions` filtra los ficheros al abrir y guardar. La primera extensión determina el nombre de la copia que recibe el compilador (`source.calc`) y el ejemplo que Studio abre si existe (`example.calc`). Si omites la lista, Studio utiliza el nombre de `language` en minúsculas y sustituye los caracteres especiales por guiones bajos.
 
 Studio ejecuta el punto de entrada desde la carpeta del proyecto con tres argumentos. El primero es la ruta absoluta del fichero fuente, seguido de `--out` y la ruta absoluta de la carpeta de salida. Para probar el ejemplo de notación prefija desde la raíz del repositorio, utiliza una carpeta nueva.
 
@@ -67,7 +76,7 @@ Mantén los ficheros de entrega de la asignatura. Un adaptador puede escribir lo
 
 Si omites `protocolVersion`, los proyectos anteriores siguen funcionando. Studio rechaza las versiones incompatibles. Usa `requiredOutputs` para indicar los ficheros obligatorios cuando la compilación termina correctamente. Omítelo si un analizador sintáctico puede terminar sin generar salida. Una lista vacía en `tokens.json` indica que el analizador no encontró tokens. Si falta un fichero obligatorio, hay un fallo de integración. Si hay errores, Studio permite inspeccionar los resultados parciales y bloquea la ejecución.
 
-Añade `"supportsLexer": true` solo si el compilador admite la opción adicional `--token` y genera `tokens.json` al finalizar correctamente el análisis léxico. Consulta [Prefix](../compilers/prefix/main.py) y [Lava](../compilers/lava/main.py). [Regex lab](../compilers/lexer/main.py) ya es un proyecto exclusivamente léxico. Usa reglas de cadena de PLY e ignora espacios, tabulaciones y saltos de línea. Las coincidencias deben limitarse a una línea.
+Añade `"supportsLexer": true` solo si el compilador admite la opción adicional `--token` y genera `tokens.json` al finalizar correctamente el análisis léxico. Consulta [Prefix](../compilers/prefix/main.py) y [Lava](../compilers/lava/main.py). [Primer lexer](../compilers/first-lexer/main.py) solo realiza análisis léxico y no necesita esa opción. El [Laboratorio de regex](../playgrounds/regex/main.py) construye las reglas de cadena de PLY a partir de una ficha `.mini`. Ignora espacios, tabulaciones y saltos de línea. En ese ejercicio las coincidencias deben limitarse a una línea.
 
 Devuelve los tokens en orden y sin solapamientos. Puedes incluir la expresión regular en `rule` y el estilo en `style`. Studio aplica primero el estilo del token, después `tokenStyles` por tipo, luego la lista de palabras reservadas y, por último, un color según el tipo de token. Se admiten `keyword`, `identifier`, `number`, `string`, `operator`, `punctuation`, `comment`, `type` y `literal`. Studio muestra la regla que usó el analizador del alumno. El texto ignorado queda sin colorear. Conserva el intervalo original aunque el valor cambie, por ejemplo al convertir `0xFF` en `255`.
 

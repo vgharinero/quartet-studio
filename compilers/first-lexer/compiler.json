@@ -1,0 +1,18 @@
+{
+  "protocolVersion": 1,
+  "name": "Calc · PLY",
+  "language": "Calc",
+  "entry": "main.py",
+  "extensions": ["calc"],
+  "requiredOutputs": ["tokens.json"],
+  "tokenStyles": {
+    "ID": "identifier",
+    "NUMBER": "number",
+    "ASSIGN": "operator",
+    "PLUS": "operator"
+  },
+  "guide": {
+    "en": "Press F7 to run the lexer on the text in the editor. Select score2 in Tokens. Why is it one ID? Open Project → Inspect project → lexer.py and find t_ID. Now replace + with @ in the editor and press F7 again. The lexer reports the error and keeps reading. This project only recognizes tokens.",
+    "es": "Pulsa F7 para analizar el texto del editor. Selecciona score2 en Tokens. ¿Por qué es un solo ID? Busca t_ID en Proyecto → Ver proyecto → lexer.py. Sustituye + por @ en el editor y vuelve a pulsar F7. El analizador señala el error y sigue leyendo. Este proyecto solo reconoce tokens."
+  }
+}

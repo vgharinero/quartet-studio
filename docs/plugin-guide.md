@@ -4,6 +4,15 @@
 
 Studio accepts UTF-8 files. The compiler can be written in any language. With **Import results**, select one output file to read its folder’s results without running code. **Open project** lets you run one trusted compiler against the current editor contents.
 
+## Set up a first lab
+
+1. Copy [First lexer](../compilers/first-lexer/) into a course project. In your Python environment, run `python -m pip install ply==3.11 ./sdk/python` from the repository root. Select that interpreter in Studio. The packaged examples already include the SDK.
+2. Give students [lexer.py](../compilers/first-lexer/lexer.py) to edit in their IDE. Keep the [adapter](../compilers/first-lexer/main.py) unchanged for the first exercise. It consumes PLY tokens, records their original spans and reports errors through `Analysis`.
+3. Open your copy of `compiler.json` in Studio. Try `score2 = 007`. Change `t_ID` to `r"[a-zA-Z_]+"` in the IDE, save and press **F7** in Studio. The identifier now splits into `score` and `2`. **Project → Run tests** shows which expectation changed.
+4. Add reports as the course progresses. Students supply grammar reductions, tree nodes and semantic actions explicitly. Studio cannot infer them from Python source. Choose the files each assignment must produce with `requiredOutputs`.
+
+For other toolchains, provide a local executable that accepts the same arguments and writes the files below. You can also collect reports for review without running student code. Treat local compiler projects as trusted programs with full user permissions.
+
 ## Project folder
 
 Place `compiler.json` beside your entry point. Only `name` and `language` are required. The default entry point is `main.py`. The optional keyword list is a fallback for recognized tokens.
@@ -11,7 +20,7 @@ Place `compiler.json` beside your entry point. Only `name` and `language` are re
 ```json
 {
   "name": "My language",
-  "language": "mini",
+  "language": "Calc",
   "protocolVersion": 1,
   "entry": "main.py",
   "guide": {
@@ -20,14 +29,14 @@ Place `compiler.json` beside your entry point. Only `name` and `language` are re
   },
   "requiredOutputs": ["tokens.json"],
   "tokenStyles": {"ID": "identifier", "NUM": "number"},
-  "extensions": ["mini", "mn"],
+  "extensions": ["calc", "clc"],
   "keywords": ["let", "print"]
 }
 ```
 
 Use the optional `guide` field for a short exercise. Press **F1** or click the book beside the filename to read it in **Help → Exercise guide**. It uses the interface language and falls back to English. **Project files** shows current files on disk. **Last run** shows the working directory, argument list, exit status, saved source and output files from the last compile, even if the compiler reported an error.
 
-Choose **Open compiler.json…** and select that file inside your project. The optional `extensions` list filters the Open source and Save as dialogs. The first extension determines the name of the copy sent to the compiler (`source.mini`) and the sample Studio opens when present (`example.mini`). If omitted, Studio uses the lowercase `language` with special characters replaced by underscores.
+Choose **Open compiler.json…** and select that file inside your project. The optional `extensions` list filters the Open source and Save as dialogs. The first extension determines the name of the copy sent to the compiler (`source.calc`) and the sample Studio opens when present (`example.calc`). If omitted, Studio uses the lowercase `language` with special characters replaced by underscores.
 
 Studio runs the entry point from the project directory with three arguments. The first is the absolute path to a source file, followed by `--out` and an absolute output directory. For example, to run the parser lab manually from the repository root, use a fresh output directory.
 
@@ -67,7 +76,7 @@ Keep the files required for assessment. A small adapter can write Studio files i
 
 Omitting `protocolVersion` keeps existing projects working. Studio rejects unsupported versions. List the files a successful compile guarantees in `requiredOutputs`. Omit it for a parser that can succeed silently. An empty `tokens.json` array means the lexer recognized zero tokens. A missing required file indicates an integration failure. A failed analysis may still return tokens and diagnostics. Studio never executes those instructions.
 
-Set `"supportsLexer": true` only if the compiler accepts an additional `--token` flag and produces `tokens.json` on successful lexer-only runs. The examples in [Prefix](../compilers/prefix/main.py) and [Lava](../compilers/lava/main.py) show this option. The [Regex lab](../compilers/lexer/main.py) is already a lexer-only project. It uses PLY string rules and ignores spaces, tabs and line endings. Use single-line matches.
+Set `"supportsLexer": true` only if the compiler accepts an additional `--token` flag and produces `tokens.json` on successful lexer-only runs. The examples in [Prefix](../compilers/prefix/main.py) and [Lava](../compilers/lava/main.py) show this option. [First lexer](../compilers/first-lexer/main.py) only does lexical analysis, so it needs no extra flag. The separate [Regex Playground](../playgrounds/regex/main.py) builds PLY string rules from a `.mini` worksheet. It ignores spaces, tabs and line endings. Use single-line matches there.
 
 Return tokens in source order without overlaps. Each token may include a `rule` string for inspection and a `style`. Studio uses the token's style first, then `tokenStyles` by type, then the keyword list and finally a color based on the token type. Supported styles are `keyword`, `identifier`, `number`, `string`, `operator`, `punctuation`, `comment`, `type` and `literal`. The rule text is for display. Only the student's lexer matches the input. Ignored text is uncolored. Include the original token range even when its value changes, as with `0xFF` becoming `255`.
 

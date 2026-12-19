@@ -2,6 +2,8 @@ package vgh.quartet.studio.ui;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import vgh.quartet.studio.utils.*;
 
@@ -70,12 +72,43 @@ class HighlightTest {
     @Test @EnabledIfSystemProperty(named = "ply", matches = "true")
     void bundledSuitesExerciseAllStages() throws IOException {
         var starters = new StarterProjects();
-        for (String name : List.of("lexer", "prefix", "lava")) {
+        for (String name : List.of("first-lexer", "regex", "prefix", "lava")) {
             var project = new CompilerRegistry().readProject(starters.folder(name));
             var results = ProjectTests.run(project);
             assertEquals(3, results.size());
             results.forEach(r -> assertTrue(r.passed(), r.toString()));
         }
+    }
+
+    @Test @EnabledIfSystemProperty(named = "ply", matches = "true")
+    void firstLexerKeepsTheOriginalWidthAndRecoversAfterAnError() throws IOException {
+        var project = new CompilerRegistry().readProject(new StarterProjects().folder("first-lexer"));
+        var result = new RunEngine().run(project, "score2 = 007 @ 1");
+        var number = result.tokens().get(2);
+        assertEquals("7", number.value());
+        assertEquals(9, number.col_start());
+        assertEquals(12, number.col_end());
+        assertEquals("lexical", result.errors().getFirst().phase());
+        assertEquals(13, result.errors().getFirst().col());
+        assertEquals("1", result.tokens().getLast().value());
+    }
+
+    @Test @EnabledOnOs({OS.LINUX, OS.MAC})
+    void executableProjectUsesTheFileProtocolWithoutPython() throws IOException {
+        Files.writeString(folder.resolve("compiler.json"), """
+            {"name":"Lab","language":"Calc","entry":"scan","requiredOutputs":["tokens.json"]}
+            """);
+        var executable = Files.writeString(folder.resolve("scan"), """
+            #!/bin/sh
+            test "$2" = --out && test -f "$1" || exit 1
+            printf '[]' > "$3/tokens.json"
+            """);
+        assertTrue(executable.toFile().setExecutable(true));
+        var engine = new RunEngine();
+        engine.setPythonPath(folder.resolve("missing-python").toString());
+        var result = engine.run(new CompilerRegistry().readProject(folder), "");
+        assertFalse(result.hasErrors());
+        assertTrue(result.tokensProvided());
     }
 
     @Test @EnabledIfSystemProperty(named = "ply", matches = "true")

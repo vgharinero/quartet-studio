@@ -66,6 +66,10 @@ class WorkspaceUiTest {
                 assertTrue(commands.get("lastRun").isDisable());
                 assertTrue(commands.get("step").isDisable());
                 var editor = (CodeArea) root.lookup("#editor");
+                assertTrue(editor.getText().contains("score2 = score + 1"));
+                assertFalse(editor.getText().contains("---"));
+                assertTrue(((Label) nodes.get("filename")).getText().endsWith(".calc"));
+                assertFalse(((Button) nodes.get("scan")).isVisible());
                 commands.get("find").fire();
                 ((TextField) nodes.get("query")).setText("score");
                 ((Button) nodes.get("following")).fire();
@@ -76,6 +80,10 @@ class WorkspaceUiTest {
                 assertTrue(editor.getText().isEmpty());
                 assertFalse(editor.isUndoAvailable());
                 assertTrue(commands.get("compile").isDisable());
+                ((Button) nodes.get("regex")).fire();
+                assertTrue(editor.getText().contains("---"));
+                assertTrue(((Label) nodes.get("filename")).getText().endsWith(".mini"));
+                assertTrue(commands.get("step").isDisable());
             } finally {
                 window.close();
             }

@@ -91,10 +91,11 @@
                 <directory>../compilers</directory>
                 <targetPath>starters</targetPath>
                 <includes>
-                    <include>lexer/compiler.json</include>
-                    <include>lexer/tests.json</include>
-                    <include>lexer/main.py</include>
-                    <include>lexer/example.mini</include>
+                    <include>first-lexer/compiler.json</include>
+                    <include>first-lexer/tests.json</include>
+                    <include>first-lexer/lexer.py</include>
+                    <include>first-lexer/main.py</include>
+                    <include>first-lexer/example.calc</include>
                     <include>lava/compiler.json</include>
                     <include>lava/tests.json</include>
                     <include>lava/main.py</include>
@@ -108,8 +109,18 @@
                 </includes>
             </resource>
             <resource>
+                <directory>../playgrounds</directory>
+                <targetPath>starters</targetPath>
+                <includes>
+                    <include>regex/compiler.json</include>
+                    <include>regex/tests.json</include>
+                    <include>regex/main.py</include>
+                    <include>regex/example.mini</include>
+                </includes>
+            </resource>
+            <resource>
                 <directory>../sdk/python/src</directory>
-                <targetPath>starters/lexer</targetPath>
+                <targetPath>starters/sdk</targetPath>
                 <includes><include>quartet_studio/*.py</include></includes>
             </resource>
         </resources>

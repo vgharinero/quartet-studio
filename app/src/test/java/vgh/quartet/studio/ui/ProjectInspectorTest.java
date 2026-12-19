@@ -36,15 +36,16 @@ class ProjectInspectorTest {
     }
 
     @Test void projectGuidesFollowTheWorkspaceLanguage() throws IOException {
-        var project = new CompilerRegistry().loadFromFolder(new StarterProjects().folder("lexer"));
-        assertTrue(project.guideFor(Locale.forLanguageTag("es-ES")).contains("Compila"));
-        assertTrue(project.guideFor(Locale.ENGLISH).contains("Compile"));
+        var project = new CompilerRegistry().loadFromFolder(new StarterProjects().folder("first-lexer"));
+        assertTrue(project.guideFor(Locale.forLanguageTag("es-ES")).contains("lexer.py"));
+        assertTrue(project.guideFor(Locale.ENGLISH).contains("lexer.py"));
+        assertNotEquals(project.guideFor(Locale.ENGLISH), project.guideFor(Locale.forLanguageTag("es")));
         assertEquals(project.guideFor(Locale.ENGLISH), project.guideFor(Locale.FRENCH));
     }
 
     @Test @EnabledIfSystemProperty(named = "ply", matches = "true")
     void lexicalFailureStillExposesInvocationAndFiles() throws IOException {
-        var root = new StarterProjects().folder("lexer");
+        var root = new StarterProjects().folder("regex");
         var project = new CompilerRegistry().loadFromFolder(root);
         var engine = new RunEngine();
         String source = "WORD = [a-z]+\n---\nx@";

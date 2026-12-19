@@ -1,84 +1,62 @@
 # <img src="branding/quartet.svg" width="32" alt=""> Quartet Studio
 
-[English](README.md) · **Español**
+[English](README.md) · **Español** · **0.1.0 · Versión preliminar para docencia**
 
-Diseña un lenguaje, inspecciona lo que genera tu compilador y ejecuta el resultado paso a paso. Quartet Studio es un entorno de escritorio en JavaFX para aprender a construir compiladores. Puedes empezar con un analizador léxico y añadir las demás fases a medida que avance el curso.
+**Desarrolla tu compilador en tu IDE y descubre cómo funciona en Quartet Studio.** Prueba un programa escrito en el lenguaje que estás diseñando, identifica la regla que ha reconocido cada token o ejecuta paso a paso las instrucciones que genera tu compilador.
 
-![El depurador se detiene en x = x + 1. El cuarteto ASSIGN cambia el valor de x de 1 a 2. La iteración anterior ha mostrado un 1 en la salida.](docs/images/workspace-es.png)
+[Probar la aplicación](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
 
-## Instalación para estudiantes
+![Lava en pausa en x = x + 1. El cuarteto ASSIGN cambia x de 1 a 2. En la iteración anterior se imprimió 1.](docs/images/workspace-es.png)
 
-Consulta las [versiones de GitHub](https://github.com/vgharinero/quartet-studio/releases) y las [notas de la versión 0.1.0](docs/releases/v0.1.0.md). Cuando se publiquen los instaladores, elige el DEB para Linux x86-64, el MSI para Windows x64 o el DMG para Mac con Apple Silicon. Incluyen Java. Para los ejemplos necesitas Python 3.10 o posterior y PLY. Instala `ply==3.11` en un entorno virtual y selecciona su intérprete en **Preferencias → Compilador**. Si aún no hay instalador para tu equipo, compila desde el código fuente.
+## ¿Qué se escribe en el editor?
 
-## Compilar desde el código fuente
+Abre **Primer lexer** y pulsa **F7**. En el editor verás [un programa en Calc](compilers/first-lexer/example.calc). Selecciona `score2` en **Tokens**. ¿Por qué forma parte del identificador el dígito final?
 
-Desde la raíz del repositorio, compila el proyecto con JDK 25 y Maven 3.9. Los tres ejemplos también requieren Python 3.10 o superior y PLY. En Linux, JavaFX necesita una sesión gráfica y GTK 3.20+. En Ubuntu, instala `python3-venv` si al crear el entorno virtual falta `ensurepip`.
+| Dónde mirar | Qué encontrarás |
+| --- | --- |
+| Editor de Studio | `score2 = score + 1` es la entrada de tu analizador léxico. |
+| [lexer.py](compilers/first-lexer/lexer.py) | La regla de PLY `t_ID = r"[a-zA-Z_][a-zA-Z_0-9]*"` admite dígitos a partir del segundo carácter. |
+| [main.py](compilers/first-lexer/main.py) | El SDK de Python registra la posición y la longitud de cada token y guarda los resultados. |
+| Tabla de tokens de Studio | Un único `ID` de seis caracteres. Sustituye `+` por `@` y vuelve a pulsar **F7** para ver el error léxico. Prueba con `007`. PLY lo convierte en `7` y el SDK conserva la longitud original de tres caracteres. |
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt ./sdk/python
-mvn clean package
-java -jar app/target/quartet-studio.jar
+## ¿Tengo que usar PLY?
+
+Todos los ejemplos incluidos usan **PLY (Python Lex-Yacc)**. El [SDK de Python](sdk/python/README.md#español) es opcional. Permite exportar resultados y generar instrucciones con comprobación de tipos. Tú defines las reglas léxicas, la gramática y las comprobaciones semánticas.
+
+**Puedes implementar el [protocolo de ficheros](docs/plugin-guide.es.md) en cualquier lenguaje.** Abre `compiler.json` para indicar a Studio qué script de Python o ejecutable debe lanzar. Al pulsar **F7**, Studio guarda el texto del editor, pasa al compilador la ruta del fichero y una carpeta de salida nueva y valida los resultados. Si ya tienes un compilador, quizá necesites un pequeño adaptador.
+
+```mermaid
+flowchart LR
+    A["Programa en Studio"] -->|F7| B["Tu compilador"]
+    B --> C["Ficheros de análisis"]
+    C --> D["Resaltado y pestañas de resultados"]
+    B --> E["Cuartetos opcionales"]
+    E --> F["Intérprete integrado"]
+    F --> G["Memoria y salida"]
 ```
 
-En Windows, crea el entorno con `py -m venv .venv` y actívalo en PowerShell con `.venv\Scripts\Activate.ps1`. El JAR incorpora JavaFX para la plataforma donde se genera. Compila en el sistema operativo en el que vayas a ejecutarlo.
+Puedes empezar con una sola fase. Studio muestra los resultados que genera tu compilador. Al editar el código se borra el resaltado anterior.
 
-En Linux o macOS también puedes ejecutar el JAR con `./scripts/run.sh`. Este comando busca Java en `JDK25_HOME`, `JAVA_HOME`, las instalaciones locales de Temurin 25 y el ejecutable de Java actual. Usa el entorno de Python del repositorio si está disponible.
+| Fase | Ficheros que genera tu compilador | Qué puedes explorar en Studio |
+| --- | --- | --- |
+| Análisis léxico | `tokens.json` | Posiciones, valores y reglas de los tokens en [Primer lexer](compilers/first-lexer/) |
+| Análisis sintáctico | `tree.json`, `reductions.json` | Cómo se obtiene `23` a partir de `+ 3 * 4 5` en [Prefix](compilers/prefix/) |
+| Análisis semántico | `tables.json` | Símbolos, tipos, ámbitos y tablas propias de la práctica |
+| Cualquier fase | `errors.json` | Diagnósticos vinculados al código fuente |
+| Generación de código | `quartets.quartets` y, opcionalmente, `lines.json` y `statements.json` | Puntos de interrupción, ejecución paso a paso, memoria y salida en [Lava](compilers/lava/) |
 
-Abre **Edición → Preferencias** con Ctrl+, (⌘, en macOS). Puedes probar los temas Sistema, Claro y Oscuro, configurar el editor y Python o ajustar la velocidad y los límites del depurador. Cancelar recupera la apariencia anterior. Sistema sigue los colores que detecta JavaFX. La cabecera integrada usa la función preliminar HeaderBar de JavaFX 25. macOS usa el menú del sistema. Para recuperar la barra nativa, activa **Usar la barra de título del sistema** y reinicia o ejecuta `java -Dquartet.nativeFrame=true -jar app/target/quartet-studio.jar`.
+El intérprete solo ejecuta [cuartetos compatibles](shared/quartet-format.es.md). **Importar resultados** permite consultar ficheros guardados sin lanzar el compilador. Con **Abrir .quartets** puedes ejecutar instrucciones sin Python. Ejecuta solo compiladores de confianza, ya que tienen los permisos de tu cuenta.
 
-La pantalla de inicio ofrece tres ejemplos incluidos en el JAR. Cada uno abre su propio fichero fuente. Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerrar proyecto** para volver al inicio. La primera vez que guardes un ejemplo incluido, **Guardar** te pedirá una ubicación.
+**¿Y los ficheros `.mini`?** El [Laboratorio de regex](playgrounds/regex/) usa una ficha con patrones encima de `---` y texto de prueba debajo. Su script de Python convierte esos patrones en reglas de PLY. Este formato es exclusivo de ese ejercicio.
 
-**Depuración en la versión 0.1.0** · Pulsa **F1** para consultar la guía, **Mayús+F7** para ejecutar el analizador léxico si está disponible y **F7** para compilar.
+## Contenido del repositorio
 
-- En **Lava**, pulsa el número de la línea 3 o sitúa el cursor en ella y pulsa **F9**. **F5** ejecuta hasta justo antes de esa línea. Vuelve a pulsar **F5** para continuar hasta la siguiente iteración. **F6** pausa y **Mayús+F5** reinicia. Al editar el código se borran los puntos de interrupción.
-- **F8** ejecuta una sentencia. Si el compilador solo indica líneas, avanza una línea. **F10** ejecuta un cuarteto. El ámbar señala la ejecución y el verde, las variables modificadas. El contador mide cuartetos.
-- Pulsa un símbolo en el editor y consulta las pestañas de tokens, árbol o cuartetos. También puedes elegir una fila o un nodo para localizar su origen. Los enlaces dependen de las posiciones que proporciona el compilador. Pulsa el número de errores para ver los diagnósticos.
-
-La rueda del ratón con Ctrl (⌘ en macOS) cambia el tamaño del texto. La rueda dentada de la esquina inferior izquierda abre las preferencias. Studio recuerda las proporciones de los paneles y los cinco últimos proyectos.
-
-Pulsa **Proyecto → Ver proyecto** para leer los ficheros del compilador sin ejecutarlo. En **Regex lab**, abre `main.py` para ver cómo Python construye el analizador léxico de PLY con tus reglas. Tras compilar, abre **Última ejecución** para comparar la entrada guardada (`source.mini`) con `tokens.json`, el registro y los posibles errores. Aunque edites el texto, seguirás viendo la entrada que usaste al compilar.
-
-**¿Ya tienes cuartetos?** Puedes omitir los pasos de Python. Pulsa **Abrir .quartets…**, elige [loops.quartets](core/src/main/resources/examples/loops.quartets) y pulsa **Ejecutar**. Verás un `5` en la salida. Modifica las instrucciones y pulsa **Validar** para comprobarlas de nuevo.
-
-## Tres prácticas para empezar
-
-1. **Dale color al código.** Abre **Regex lab** y pulsa **Compilar**. Las líneas anteriores a `---` son reglas de PLY. Debajo está el texto de prueba. Al principio, `score2` genera dos tokens. Cambia la primera regla a `WORD = [a-zA-Z][a-zA-Z0-9]*` y vuelve a compilar. ¿Cuántos tokens genera ahora? Escribe `@` debajo del separador y selecciona el diagnóstico para localizar el carácter.
-
-   Prueba a sustituir `0xFF` por `0xkl`. Con las reglas originales, ambos textos generan un `NUMBER` (`0`) seguido de un `WORD` (`xFF` o `xkl`). Pasa el ratón sobre cada token para ver la regla que lo ha reconocido. El analizador léxico no tiene una regla para los literales hexadecimales, así que ninguno de los dos textos provoca un error.
-
-2. **Explora el análisis sintáctico.** Elige **Prefix** y compila [la expresión](compilers/prefix/example.prefix) `+ 3 * 4 5`. Cada operador precede a sus operandos, por lo que equivale a `3 + (4 * 5)`. Selecciona la fila `TIMES` en **Tokens** para resaltar solo `*`. Compara el árbol sintáctico con las reducciones y sus valores intermedios, 20 y 23. Elimina el último operando y vuelve a compilar. El analizador detectará un error. En esta práctica no se genera código ejecutable.
-3. **Sigue un salto condicional.** Elige **Lava** para abrir [el programa de ejemplo](compilers/lava/example.lava). Pulsa **Compilar** y después **F10**. Observa la línea de código, el cuarteto y la variable que cambia. Intenta predecir la salida antes de pulsar **Ejecutar**. Deberías ver `1, 2, 3, 3` en líneas separadas. Cambia `false` por `true` y vuelve a compilar. ¿Por qué cambia la última línea?
-
-![Las reglas de PLY y sus coincidencias en el editor y la tabla de tokens](docs/images/regex-es.png)
-
-**Análisis léxico** ejecuta solo el analizador léxico de Prefix o Lava. Al editar el texto se borran los resultados anteriores. Pasa el ratón sobre un token para ver la regla que lo reconoció, si está disponible. **Proyecto → Ejecutar pruebas** ejecuta los casos guardados en el proyecto sin modificar el editor.
-
-Puedes cambiar de idioma en la barra de estado sin reiniciar la ejecución. Selecciona **Ver → Reducir movimiento** para desactivar las transiciones. Los mensajes de cada compilador conservan el idioma que haya elegido su autor.
-
-## Conecta tu compilador
-
-Desarrolla el compilador en tu editor habitual. Pulsa **Abrir compiler.json…** y selecciona ese fichero dentro de la carpeta del proyecto. Con **Archivo → Abrir código fuente…** puedes elegir un fichero fuente filtrado por la extensión de tu lenguaje. **Compilar** ejecuta el compilador directamente desde su carpeta. Basta con guardar los cambios y volver a compilar. Para consultar resultados sin ejecutar el compilador, pulsa **Importar resultados** y elige un fichero de salida. Studio lee también los demás resultados de esa carpeta.
-
-Compila únicamente proyectos de confianza. Se ejecutan con los permisos de tu cuenta. Cada ejecución guarda una copia del código y los resultados en `~/.quartet-studio/history/`. Puedes borrar las carpetas de las ejecuciones que ya no necesites.
-
-- [Guía de integración y ficheros de ejemplo](docs/plugin-guide.es.md)
-- [Formato de los cuartetos](shared/quartet-format.es.md)
-- [Biblioteca opcional de Python](sdk/python/README.md#español)
-
-## Instaladores
-
-Tras compilar, ejecuta `python scripts/package.py` en cada sistema de destino con el JDK 25. Genera un instalador en `app/target/installers` con Java incluido. En Linux se usa DEB con fakeroot, en macOS DMG y en Windows MSI con WiX. Los ejemplos necesitan Python y PLY. Si abres Studio desde el escritorio, configura `QUARTET_PYTHON` con la ruta al intérprete de tu entorno. Los instaladores de desarrollo no están firmados.
-
-## Estado del proyecto
-
-La versión 0.1.0 es una primera versión para uso docente. El compilador de Lava genera código ejecutable para un subconjunto del lenguaje con tipos escalares, condicionales y bucles. Los registros y las funciones se limitan al análisis semántico. El intérprete comparte el espacio de variables entre llamadas. Por defecto, el depurador se detiene al alcanzar los 10 000 pasos y el compilador dispone de 10 segundos por ejecución.
-
-Ejecuta `mvn test` para probar el código Java o `mvn -Dply=true test` con el entorno de Python activo para incluir los compiladores de ejemplo. Añade `-Dui=true` en una sesión gráfica para probar la interfaz de JavaFX. La biblioteca tiene [pruebas independientes](sdk/python/README.md#español).
+- [Aplicación de escritorio](app/README.es.md) y [núcleo en Java](core/) — interfaz JavaFX, ejecución de proyectos, lectura de resultados e intérprete de cuartetos.
+- [SDK de Python](sdk/python/README.md#español) — paquete `quartet-studio`. Usa `Analysis` para exportar resultados y `Program` para generar cuartetos con comprobación de tipos.
+- [Ejemplos](compilers/) y [laboratorios](playgrounds/) — proyectos que puedes adaptar a tu asignatura.
 
 El proyecto nació de la experiencia docente en Procesadores del Lenguaje y Compiladores en la Universidad Carlos III de Madrid. Cada curso puede definir su propio lenguaje, sus reglas semánticas y sus criterios de evaluación.
 
-## Comunidad
+**Próximas versiones** · Para la 0.2 queremos desarrollar un mismo lenguaje desde el análisis léxico hasta la generación de código y separar los editores de reglas y texto del laboratorio. Para la 0.3 prevemos añadir esquemas y un validador independiente del protocolo. Consulta los [límites actuales](app/README.es.md#límites).
 
 [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Licencias de terceros](THIRD_PARTY.md)

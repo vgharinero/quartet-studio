@@ -23,17 +23,23 @@
     </HeaderBar>
     <StackPane fx:id="start" VBox.vgrow="ALWAYS" styleClass="launch">
         <VBox alignment="CENTER_LEFT" maxWidth="860" maxHeight="-Infinity" spacing="18">
-            <Label fx:id="chooseTitle" styleClass="launch-title"/>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label fx:id="chooseTitle" styleClass="launch-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="regex" onAction="#openRegex">
+                    <graphic><FontIcon iconLiteral="fas-flask"/></graphic>
+                </Button>
+            </HBox>
             <HBox spacing="15" prefHeight="194">
                 <Button fx:id="lexer" onAction="#openLexer" contentDisplay="GRAPHIC_ONLY" styleClass="example" HBox.hgrow="ALWAYS" prefWidth="270" maxWidth="Infinity">
                     <graphic>
                         <VBox spacing="10" alignment="CENTER_LEFT" mouseTransparent="true">
                             <HBox alignment="CENTER_LEFT" spacing="10">
                                 <FontIcon iconLiteral="fas-highlighter" styleClass="example-icon"/>
-                                <Label text="Regex lab" styleClass="example-title"/>
+                                <Label fx:id="lexerTitle" styleClass="example-title"/>
                             </HBox>
                             <Label fx:id="lexerDescription" wrapText="true" minHeight="68" prefHeight="68" styleClass="example-description"/>
-                            <Label text="WORD = [a-zA-Z]+" styleClass="snippet"/>
+                            <Label text="score2 = score + 1" styleClass="snippet"/>
                         </VBox>
                     </graphic>
                 </Button>

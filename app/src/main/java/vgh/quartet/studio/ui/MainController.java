@@ -31,7 +31,7 @@ import java.util.prefs.Preferences;
 public class MainController {
     @FXML private Button compile, run, pause, step, sourceStep, restart, scan, lexer, guide, diagnostics;
     @FXML private Button previous, following, hideFind;
-    @FXML private Label filename, memoryTitle, outputTitle, status, counter, position, dialect, lexerDescription;
+    @FXML private Label filename, memoryTitle, outputTitle, status, counter, position, dialect, lexerTitle, lexerDescription;
     @FXML private StackPane editorPane, start;
     @FXML private VBox workbench;
     @FXML private HBox languageSlot, footerLanguage, findBar;
@@ -60,7 +60,7 @@ public class MainController {
     private SourceHighlights highlights;
     private final Label hover = new Label();
     @FXML private Label chooseTitle, prefixDescription, lavaDescription, customTitle, startHint;
-    @FXML private Button back, prefix, lava, browse, openIr, importStart;
+    @FXML private Button back, regex, prefix, lava, browse, openIr, importStart;
     @FXML private TabPane tabs;
     @FXML private ChoiceBox<String> language;
     @FXML private ListView<String> memory;
@@ -288,9 +288,15 @@ public class MainController {
         openRecent(settings.get("recentProject", ""));
     }
 
-    private void openRecent(String recent) {
+    private static String recentId(String id) {
+        // Early previews used "lexer" for the .mini playground.
+        return "example:lexer".equals(id) ? "example:regex" : id;
+    }
+
+    private void openRecent(String id) {
+        String recent = recentId(id);
         if (recent.isBlank()) return;
-        if (Set.of("example:lexer", "example:prefix", "example:lava").contains(recent)) {
+        if (Set.of("example:first-lexer", "example:regex", "example:prefix", "example:lava").contains(recent)) {
             openExample(recent.substring("example:".length()));
             return;
         }
@@ -307,7 +313,7 @@ public class MainController {
         var paths = new LinkedHashSet<String>();
         if (opened != null) paths.add(opened);
         for (int i = 0; i < 5; i++) {
-            String path = settings.get("recent." + i, "");
+            String path = recentId(settings.get("recent." + i, ""));
             if (!path.isBlank() && !path.equals(removed)) paths.add(path);
         }
         recent.getItems().clear();
@@ -317,7 +323,8 @@ public class MainController {
             if (i == 5) break;
             if (opened != null || removed != null) settings.put("recent." + i, path);
             String name = switch (path) {
-                case "example:lexer" -> "Regex lab";
+                case "example:first-lexer" -> tr("lexerTitle") + " · Calc";
+                case "example:regex" -> tr("regex");
                 case "example:prefix" -> "Prefix";
                 case "example:lava" -> "Lava";
                 default -> path;
@@ -464,7 +471,7 @@ public class MainController {
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
         menus.localize(labels);
         for (var node : List.of(compile, run, pause, step, sourceStep, restart, memoryTitle, outputTitle, chooseTitle,
-                prefixDescription, lavaDescription, customTitle, startHint, browse, openIr, back, scan, lexerDescription))
+                prefixDescription, lavaDescription, customTitle, startHint, browse, openIr, back, scan, lexerTitle, lexerDescription, regex))
             node.setText(tr(node.getId()));
         query.setPromptText(tr("find"));
         iconHint(preferences, "preferences");
@@ -475,7 +482,8 @@ public class MainController {
         updateRecents(null, null);
         resetGutter();
         updatePosition();
-        lexer.setAccessibleText("Regex lab · " + tr("lexerDescription"));
+        lexer.setAccessibleText(tr("lexerTitle") + " · " + tr("lexerDescription"));
+        regex.setTooltip(new Tooltip(tr("regexHint")));
         prefix.setAccessibleText("Prefix · " + tr("prefixDescription"));
         lava.setAccessibleText("Lava · " + tr("lavaDescription"));
         importStart.setText(tr("importFolder"));
@@ -534,7 +542,8 @@ public class MainController {
         refresh();
     }
 
-    @FXML private void openLexer() { openExample("lexer"); }
+    @FXML private void openLexer() { openExample("first-lexer"); }
+    @FXML private void openRegex() { openExample("regex"); }
     @FXML private void openPrefix() { openExample("prefix"); }
     @FXML private void openLava() { openExample("lava"); }
 
@@ -1044,7 +1053,12 @@ public class MainController {
 
     private void refresh() {
         projectName.setText(isQuartets() ? tr("ir") : compiler == null ? tr("noProject") : compiler.name());
-        compile.setText(tr(isQuartets() ? "validate" : "compile"));
+        String action = switch (activeProject == null ? "" : activeProject) {
+            case "example:first-lexer" -> "scan";
+            case "example:regex" -> "testRules";
+            default -> "compile";
+        };
+        compile.setText(tr(isQuartets() ? "validate" : action));
         boolean hasProject = workbench.isVisible() && compiler != null && !isQuartets();
         boolean hasGuide = hasProject && !compiler.guideFor(labels.getLocale()).isBlank();
         guide.setVisible(hasGuide);

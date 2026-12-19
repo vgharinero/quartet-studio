@@ -1,0 +1,5 @@
+[
+  {"name": "score2", "source": "score2 = score + 1", "tokenTypes": ["ID", "ASSIGN", "ID", "PLUS", "NUMBER"]},
+  {"name": "007", "source": "score = 007", "tokenTypes": ["ID", "ASSIGN", "NUMBER"]},
+  {"name": "score @ 1", "source": "score @ 1", "tokenTypes": ["ID", "NUMBER"], "errors": ["lexical"]}
+]

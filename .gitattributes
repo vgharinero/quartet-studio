@@ -4,6 +4,7 @@
 *.java text eol=lf
 *.json text eol=lf
 *.mini text eol=lf
+*.calc text eol=lf
 *.prefix text eol=lf
 *.lava text eol=lf
 *.quartets text eol=lf

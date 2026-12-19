@@ -1,0 +1,2 @@
+score = 42
+score2 = score + 1
