@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="343" viewBox="0 0 1080 343" role="img" aria-labelledby="title desc">
+<title id="title">Exportación con el SDK de Python</title>
+<desc id="desc">Analysis registra tokens y errores. Program exporta instrucciones y líneas de código para el intérprete.</desc>
+<rect x="1" y="1" width="1078" height="341" rx="18" fill="#f5f8fd" stroke="#d7e1f0" stroke-width="1"/>
+<rect x="24" y="26" width="307" height="295" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="24" y="22" width="307" height="295" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M25 77 h305" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(44 38)">
+<path d="M7 4 0 11 7 18 M17 4 24 11 17 18 M14 1 10 21" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="81" y="57" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Python SDK</text>
+<path d="M25 192 h305" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="388" y="26" width="310" height="295" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="388" y="22" width="310" height="295" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M389 77 h308" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(408 38)">
+<path d="M1 4 H10 L13 7 H23 V20 H1 Z M1 10 H23" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="445" y="57" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Ficheros de salida</text>
+<path d="M389 192 h308" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="756" y="26" width="300" height="295" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="756" y="22" width="300" height="295" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M757 77 h298" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(776 38)">
+<path d="M2 4 h1 M2 11 h1 M2 18 h1 M9 4 H22 M9 11 H22 M9 18 H22" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="813" y="57" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Quartet Studio</text>
+<path d="M757 192 h298" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="118" font-family="DejaVu Sans Mono" font-size="22" fill="#2859ba" font-weight="700" text-anchor="start">Analysis</text>
+<text x="46" y="154" font-family="DejaVu Sans Mono" font-size="17" fill="#006c76" font-weight="400" text-anchor="start">report.token_reader(…)</text>
+<path d="M340 133 H378 m-7 -7 7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="410" y="118" font-family="DejaVu Sans Mono" font-size="19" fill="#21314c" font-weight="400" text-anchor="start">tokens.json</text>
+<text x="410" y="154" font-family="DejaVu Sans Mono" font-size="19" fill="#526883" font-weight="400" text-anchor="start">errors.json</text>
+<path d="M707 133 H745 m-7 -7 7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="778" y="118" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Tabla de tokens</text>
+<text x="778" y="154" font-family="DejaVu Sans" font-size="18" fill="#526883" font-weight="400" text-anchor="start">Errores en el editor</text>
+<text x="46" y="235" font-family="DejaVu Sans Mono" font-size="22" fill="#2859ba" font-weight="700" text-anchor="start">Program</text>
+<text x="46" y="271" font-family="DejaVu Sans Mono" font-size="17" fill="#006c76" font-weight="400" text-anchor="start">p.add(2, 3, total)</text>
+<path d="M340 250 H378 m-7 -7 7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="410" y="235" font-family="DejaVu Sans Mono" font-size="19" fill="#21314c" font-weight="400" text-anchor="start">quartets.quartets</text>
+<text x="410" y="271" font-family="DejaVu Sans Mono" font-size="19" fill="#526883" font-weight="400" text-anchor="start">lines.json</text>
+<path d="M707 250 H745 m-7 -7 7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="778" y="235" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Intérprete</text>
+<rect x="776" y="250" width="256" height="42" rx="6" fill="#e6f6ef" stroke="none" stroke-width="1"/>
+<text x="791" y="278" font-family="DejaVu Sans" font-size="18" fill="#126346" font-weight="700" text-anchor="start">Salida</text>
+<text x="999" y="278" font-family="DejaVu Sans Mono" font-size="21" fill="#126346" font-weight="700" text-anchor="start">5</text>
+</svg>

@@ -9,7 +9,7 @@
 
 **Desarrolla tu compilador en tu IDE y descubre cómo funciona en Quartet Studio.** Prueba un programa escrito en el lenguaje que estás diseñando, identifica la regla que ha reconocido cada token o ejecuta paso a paso las instrucciones que genera tu compilador.
 
-[Probar la aplicación](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
+[Descargar 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) · [Guía de uso](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
 
 ![Lava en pausa en x = x + 1. El cuarteto ASSIGN cambia x de 1 a 2. En la iteración anterior se imprimió 1.](docs/images/workspace-es.png)
 
@@ -32,15 +32,7 @@ Todos los ejemplos incluidos usan **PLY (Python Lex-Yacc)**. El [SDK de Python](
 
 **Puedes implementar el [protocolo de ficheros](docs/plugin-guide.es.md) en cualquier lenguaje.** Abre `compiler.json` para indicar a Studio qué script de Python o ejecutable debe lanzar. Al pulsar **F7**, Studio guarda el texto del editor, pasa al compilador la ruta del fichero y una carpeta de salida nueva y valida los resultados. Si ya tienes un compilador, quizá necesites un pequeño adaptador.
 
-```mermaid
-flowchart LR
-    A["Programa en Studio"] -->|F7| B["Tu compilador"]
-    B --> C["Ficheros de análisis"]
-    C --> D["Resaltado y pestañas de resultados"]
-    B --> E["Cuartetos opcionales"]
-    E --> F["Intérprete integrado"]
-    F --> G["Memoria y salida"]
-```
+![F7 pasa el programa de Calc a tu compilador. Studio muestra los tokens y, si hay cuartetos, F5 ejecuta el programa e imprime 43.](docs/images/compiler-flow-es.png)
 
 Puedes empezar con una sola fase. Studio muestra los resultados que genera tu compilador. Al editar el código se borra el resaltado anterior.
 

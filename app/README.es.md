@@ -4,7 +4,7 @@
 
 ## Prepara los ejemplos
 
-Para la versión 0.1.0, [compila desde el código fuente](../docs/build.es.md) o usa un instalador de [GitHub Releases](https://github.com/vgharinero/quartet-studio/releases) cuando esté disponible. El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
+[Descarga la versión 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) o [compila desde el código fuente](../docs/build.es.md). El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
 
 **¿Ya tienes cuartetos?** Puedes omitir los pasos de Python. Pulsa **Abrir .quartets…**, elige [loops.quartets](../core/src/main/resources/examples/loops.quartets) y pulsa **Ejecutar**. Verás un `5` en la salida. Modifica las instrucciones y pulsa **Validar** para comprobarlas de nuevo.
 

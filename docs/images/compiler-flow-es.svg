@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="432" viewBox="0 0 1080 432" role="img" aria-labelledby="title desc">
+<title id="title">Del código fuente a la ejecución</title>
+<desc id="desc">F7 pasa el programa Calc al compilador. Studio muestra los tokens. Con cuartetos, F5 imprime 43.</desc>
+<rect x="1" y="1" width="1078" height="430" rx="18" fill="#f5f8fd" stroke="#d7e1f0" stroke-width="1"/>
+<rect x="24" y="100" width="283" height="238" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="24" y="96" width="283" height="238" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M25 151 h281" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(44 112)">
+<path d="M4 1 H15 L21 7 V22 H4 Z M15 1 V8 H21 M8 12 H16 M8 16 H14" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="81" y="131" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">example.calc</text>
+<rect x="70" y="209" width="73" height="29" rx="4" fill="#dcf3f6" stroke="none" stroke-width="1"/>
+<text x="42" y="188" font-family="DejaVu Sans Mono" font-size="17" fill="#526883" font-weight="400" text-anchor="start">1</text>
+<text x="72" y="188" font-family="DejaVu Sans Mono" font-size="19" fill="#006c76" font-weight="400" text-anchor="start">score</text>
+<text x="140.7" y="188" font-family="DejaVu Sans Mono" font-size="19" fill="#b34704" font-weight="700" text-anchor="start">=</text>
+<text x="164" y="188" font-family="DejaVu Sans Mono" font-size="19" fill="#2859ba" font-weight="400" text-anchor="start">42</text>
+<text x="42" y="230" font-family="DejaVu Sans Mono" font-size="17" fill="#526883" font-weight="400" text-anchor="start">2</text>
+<text x="72" y="230" font-family="DejaVu Sans Mono" font-size="19" fill="#006c76" font-weight="400" text-anchor="start">score2</text>
+<text x="152.14999999999998" y="230" font-family="DejaVu Sans Mono" font-size="19" fill="#b34704" font-weight="700" text-anchor="start">=</text>
+<text x="175" y="230" font-family="DejaVu Sans Mono" font-size="19" fill="#006c76" font-weight="400" text-anchor="start">score</text>
+<text x="244" y="230" font-family="DejaVu Sans Mono" font-size="19" fill="#b34704" font-weight="700" text-anchor="start">+</text>
+<text x="266" y="230" font-family="DejaVu Sans Mono" font-size="19" fill="#2859ba" font-weight="400" text-anchor="start">1</text>
+<path d="M25 261 H306" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="45" y="281" width="47" height="32" rx="6" fill="#2859ba" stroke="none" stroke-width="1"/>
+<text x="68.5" y="303" font-family="DejaVu Sans" font-size="17" fill="white" font-weight="700" text-anchor="middle">F7</text>
+<text x="108" y="304" font-family="DejaVu Sans" font-size="19" fill="#2859ba" font-weight="700" text-anchor="start">Compilar</text>
+<path d="M315 215 H352 m-7 -7 7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="362" y="66" width="291" height="308" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="362" y="62" width="291" height="308" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M363 117 h289" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(382 78)">
+<path d="M7 4 0 11 7 18 M17 4 24 11 17 18 M14 1 10 21" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="419" y="97" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Tu compilador</text>
+<path d="M392 151 v44" fill="none" stroke="#b5ccf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="379" y="138" width="26" height="26" rx="13" fill="#eaf1ff" stroke="none" stroke-width="1"/>
+<text x="392" y="156" font-family="DejaVu Sans" font-size="14" fill="#2859ba" font-weight="700" text-anchor="middle">1</text>
+<text x="417" y="157" font-family="DejaVu Sans" font-size="18" fill="#21314c" font-weight="400" text-anchor="start">Léxico</text>
+<path d="M392 195 v44" fill="none" stroke="#b5ccf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="379" y="182" width="26" height="26" rx="13" fill="#eaf1ff" stroke="none" stroke-width="1"/>
+<text x="392" y="200" font-family="DejaVu Sans" font-size="14" fill="#2859ba" font-weight="700" text-anchor="middle">2</text>
+<text x="417" y="201" font-family="DejaVu Sans" font-size="18" fill="#21314c" font-weight="400" text-anchor="start">Sintaxis</text>
+<path d="M392 239 v44" fill="none" stroke="#b5ccf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="379" y="226" width="26" height="26" rx="13" fill="#eaf1ff" stroke="none" stroke-width="1"/>
+<text x="392" y="244" font-family="DejaVu Sans" font-size="14" fill="#2859ba" font-weight="700" text-anchor="middle">3</text>
+<text x="417" y="245" font-family="DejaVu Sans" font-size="18" fill="#21314c" font-weight="400" text-anchor="start">Semántica</text>
+<rect x="379" y="270" width="26" height="26" rx="13" fill="#eaf1ff" stroke="none" stroke-width="1"/>
+<text x="392" y="288" font-family="DejaVu Sans" font-size="14" fill="#2859ba" font-weight="700" text-anchor="middle">4</text>
+<text x="417" y="289" font-family="DejaVu Sans" font-size="18" fill="#21314c" font-weight="400" text-anchor="start">Generación de código</text>
+<path d="M363 314 H652" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="507" y="347" font-family="DejaVu Sans Mono" font-size="18" fill="#526883" font-weight="400" text-anchor="middle">compiler.json</text>
+<path d="M661 215 H687 V116 Q687 111 692 111 H714 M687 215 V313 Q687 318 692 318 H714" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M707 104 l7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M707 311 l7 7 -7 7" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="724" y="26" width="332" height="178" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="724" y="22" width="332" height="178" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M725 77 h330" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(744 38)">
+<path d="M2 4 h1 M2 11 h1 M2 18 h1 M9 4 H22 M9 11 H22 M9 18 H22" fill="none" stroke="#2859ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="781" y="57" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Análisis en Studio</text>
+<text x="744" y="109" font-family="DejaVu Sans Mono" font-size="18" fill="#526883" font-weight="400" text-anchor="start">tokens.json</text>
+<rect x="742" y="128" width="295" height="46" rx="6" fill="#edf3ff" stroke="none" stroke-width="1"/>
+<text x="756" y="157" font-family="DejaVu Sans Mono" font-size="18" fill="#2859ba" font-weight="700" text-anchor="start">ID</text>
+<text x="818" y="157" font-family="DejaVu Sans Mono" font-size="18" fill="#006c76" font-weight="400" text-anchor="start">score2</text>
+<text x="997" y="157" font-family="DejaVu Sans Mono" font-size="17" fill="#526883" font-weight="400" text-anchor="middle">2:0–6</text>
+<rect x="724" y="234" width="332" height="178" rx="12" fill="#e7edf7" stroke="none" stroke-width="1"/>
+<rect x="724" y="230" width="332" height="178" rx="12" fill="#ffffff" stroke="#d7e1f0" stroke-width="1.5"/>
+<path d="M725 285 h330" fill="none" stroke="#d7e1f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(744 246)">
+<path d="M4 1 22 11 4 22Z" fill="#126346"/>
+</g>
+<text x="781" y="265" font-family="DejaVu Sans" font-size="20" fill="#21314c" font-weight="700" text-anchor="start">Intérprete</text>
+<text x="744" y="319" font-family="DejaVu Sans Mono" font-size="18" fill="#526883" font-weight="400" text-anchor="start">quartets.quartets</text>
+<rect x="742" y="337" width="295" height="48" rx="6" fill="#e6f6ef" stroke="none" stroke-width="1"/>
+<rect x="751" y="345" width="47" height="32" rx="6" fill="#2859ba" stroke="none" stroke-width="1"/>
+<text x="774.5" y="367" font-family="DejaVu Sans" font-size="17" fill="white" font-weight="700" text-anchor="middle">F5</text>
+<text x="811" y="368" font-family="DejaVu Sans" font-size="18" fill="#126346" font-weight="700" text-anchor="start">Salida</text>
+<text x="986" y="368" font-family="DejaVu Sans Mono" font-size="21" fill="#126346" font-weight="700" text-anchor="start">43</text>
+</svg>

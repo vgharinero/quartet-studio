@@ -4,7 +4,7 @@
 
 ## Set up the examples
 
-For 0.1.0, [build from source](../docs/build.md) or use an installer from [GitHub Releases](https://github.com/vgharinero/quartet-studio/releases) when available. The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
+[Download 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) or [build from source](../docs/build.md). The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
 
 **Already have quartets?** You can skip Python entirely. Select **Open .quartets…** and choose [loops.quartets](../core/src/main/resources/examples/loops.quartets). Press **Run** to print `5`. Edit the instructions and choose **Validate** to check them again.
 

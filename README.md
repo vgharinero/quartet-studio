@@ -9,7 +9,7 @@
 
 **Build a compiler in your IDE. See what it does in Quartet Studio.** Test a program in the language you’re designing, trace a highlighted token back to a lexer rule, or step through the instructions your compiler generated.
 
-[Try the desktop app](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
+[Download 0.1.0](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.0) · [Desktop guide](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
 
 ![Lava paused on x = x + 1. The ASSIGN quartet changes x from 1 to 2, and the previous iteration printed 1.](docs/images/workspace-en.png)
 
@@ -32,15 +32,7 @@ All bundled examples use **PLY (Python Lex-Yacc)**. The optional [Python SDK](sd
 
 **Any language can implement the [file protocol](docs/plugin-guide.md).** Open `compiler.json` to tell Studio which Python script or executable to launch. On **F7**, Studio saves the editor text, calls your compiler with the source path and a fresh output directory, then validates the files it receives. An existing compiler may need a small adapter.
 
-```mermaid
-flowchart LR
-    A["Program in Studio"] -->|F7| B["Your compiler"]
-    B --> C["Analysis files"]
-    C --> D["Highlights and inspection tabs"]
-    B --> E["Optional quartets"]
-    E --> F["Built-in interpreter"]
-    F --> G["Memory and output"]
-```
+![F7 sends the Calc program to your compiler. Studio displays the tokens and, if the compiler emits quartets, F5 runs them and prints 43.](docs/images/compiler-flow-en.png)
 
 Start with one phase. Studio shows the results your compiler provides. Editing the source clears the previous highlights.
 

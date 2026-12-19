@@ -8,13 +8,15 @@
 
 ## English
 
-This is the optional Python library for [Quartet Studio](https://github.com/vgharinero/quartet-studio). The desktop app is a separate download. Use `Analysis` to record tokens, diagnostics, reductions and tables. Use `Program` when your compiler is ready to generate executable quartets.
+This is the optional Python library for [Quartet Studio](https://github.com/vgharinero/quartet-studio). [Download the desktop app separately](https://github.com/vgharinero/quartet-studio/releases). Use `Analysis` to record tokens, diagnostics, reductions and tables. Use `Program` when your compiler is ready to generate executable quartets.
 
-After publication, install with `python -m pip install quartet-studio`. For PLY exercises also install `ply==3.11`.
+![Analysis exports tokens and diagnostics. Program writes quartets and a source map so Studio can execute the code.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.1.0/docs/images/sdk-flow-en.png)
+
+Install with `python -m pip install quartet-studio`. For PLY exercises also install `ply==3.11`.
 
 Install the development package from the repository root with `python -m pip install ./sdk/python`. It has no runtime dependencies. Run `python -m unittest discover -s sdk/python/tests` after installation.
 
-Start with [a PLY lexer](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/lexer.py) and [its SDK adapter](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/main.py). The [analysis example](#analysis--análisis) shows how to pass the token reader to a parser.
+Start with [a PLY lexer](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/lexer.py) and [its SDK adapter](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/main.py). The [analysis example](#analysis) shows how to pass the token reader to a parser.
 
 Use these helpers inside PLY actions or after building a syntax tree. You choose the grammar, scope rules and conversions. The library checks its own operands, destination types and labels. A source line of zero means no mapping.
 
@@ -36,13 +38,15 @@ Choose **Import results**, select `output/quartets.quartets` and press **Run**. 
 
 ## Español
 
-Esta biblioteca de Python es opcional. La aplicación de escritorio [Quartet Studio](https://github.com/vgharinero/quartet-studio) se descarga por separado. Usa `Analysis` para registrar tokens, diagnósticos, reducciones y tablas. Usa `Program` cuando tu compilador pueda generar cuartetos ejecutables.
+Esta biblioteca de Python es opcional. La aplicación de escritorio [Quartet Studio](https://github.com/vgharinero/quartet-studio/releases) se descarga por separado. Usa `Analysis` para registrar tokens, diagnósticos, reducciones y tablas. Usa `Program` cuando tu compilador pueda generar cuartetos ejecutables.
 
-Tras la publicación, instala la biblioteca con `python -m pip install quartet-studio`. Para las prácticas con PLY, instala también `ply==3.11`.
+![Analysis exporta tokens y diagnósticos. Program escribe los cuartetos y su correspondencia con el código fuente para ejecutarlos en Studio.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.1.0/docs/images/sdk-flow-es.png)
+
+Instala la biblioteca con `python -m pip install quartet-studio`. Para las prácticas con PLY, instala también `ply==3.11`.
 
 Instala la versión de desarrollo desde la raíz con `python -m pip install ./sdk/python`. No requiere otras bibliotecas en tiempo de ejecución. Después de instalarla, ejecuta `python -m unittest discover -s sdk/python/tests`.
 
-Empieza con [un analizador léxico de PLY](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/lexer.py) y [su adaptador para el SDK](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/main.py). El [ejemplo de análisis](#analysis--análisis) muestra cómo pasar el lector de tokens al analizador sintáctico.
+Empieza con [un analizador léxico de PLY](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/lexer.py) y [su adaptador para el SDK](https://github.com/vgharinero/quartet-studio/blob/main/compilers/first-lexer/main.py). El [ejemplo de análisis](#analysis) muestra cómo pasar el lector de tokens al analizador sintáctico.
 
 Puedes usar el ejemplo anterior en las acciones de PLY o tras construir el árbol sintáctico. Tú defines la gramática, los ámbitos y las conversiones. La biblioteca comprueba los operandos, los tipos de destino y las etiquetas de los cuartetos. La línea cero indica que no hay correspondencia con el código fuente.
 
@@ -62,7 +66,7 @@ Pulsa **Importar resultados**, selecciona `output/quartets.quartets` y pulsa **E
 
 `Type.INT` · `Type.FLOAT` · `Type.BOOL`
 
-## Analysis · Análisis
+## Analysis
 
 Use one `Analysis` per source. With PLY, let the parser request tokens through the reader. It records the actual matches and preserves the width of converted values. For a lexer-only lab, call `lexer.input(source)` and consume `read()` until it returns `None`.
 
