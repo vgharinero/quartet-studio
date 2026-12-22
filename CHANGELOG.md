@@ -6,7 +6,7 @@
 - Trace regex rules to their matches, explore syntax trees as diagrams or outlines, and inspect reductions in compiler order.
 - Follow project traceback links, compare test failures and inspect memory changes while stepping through quartets.
 - Refresh the English and Spanish workspace, including Find, menus, settings, keyboard focus, light and dark themes, and reduced-motion feedback.
-- Keep protocol v1, Python SDK 0.1.1 and the existing worksheet format.
+- Align Python SDK 0.2.0 with the desktop version. The Python API, protocol v1 and worksheet format are unchanged.
 
 [Release notes in English and Spanish](docs/releases/v0.2.0.md)
 

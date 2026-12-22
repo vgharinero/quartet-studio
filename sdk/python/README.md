@@ -1,4 +1,4 @@
-# <img src="https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.1.1/app/src/main/resources/vgh/quartet/studio/quartet.png" width="40" height="40" alt=""> Quartet Studio · Python SDK
+# <img src="https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.2.0/app/src/main/resources/vgh/quartet/studio/quartet.png" width="40" height="40" alt=""> Quartet Studio · Python SDK
 
 [![PyPI](https://img.shields.io/pypi/v/quartet-studio)](https://pypi.org/project/quartet-studio/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](https://github.com/vgharinero/quartet-studio/tree/main/sdk/python)
@@ -9,9 +9,11 @@
 
 ## English
 
+SDK 0.2.0 follows the desktop release numbering. The Python API and protocol v1 are unchanged from 0.1.1. Existing compilers need no migration.
+
 This is the optional Python library for [Quartet Studio](https://github.com/vgharinero/quartet-studio). [Download the desktop app separately](https://github.com/vgharinero/quartet-studio/releases). Use `Analysis` to record tokens, diagnostics, reductions and tables. Use `Program` when your compiler is ready to generate executable quartets.
 
-![Analysis exports tokens and diagnostics. Program writes quartets and a source map so Studio can execute the code.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.1.1/docs/images/sdk-flow-en.png)
+![Analysis exports tokens and diagnostics. Program writes quartets and a source map so Studio can execute the code.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.2.0/docs/images/sdk-flow-en.png)
 
 Install with `python -m pip install quartet-studio`. The desktop examples use [PLY (Python Lex-Yacc)](https://github.com/dabeaz/ply), created by [David Beazley](https://www.dabeaz.com/). To run them from source, also install `ply==3.11`. The desktop app bundles the SDK.
 
@@ -39,9 +41,11 @@ Choose **Import results**, select `output/quartets.quartets` and press **Run**. 
 
 ## Español
 
+El SDK 0.2.0 sigue la numeración de la aplicación de escritorio. La API de Python y el protocolo v1 se mantienen como en la versión 0.1.1. Los compiladores existentes no requieren cambios.
+
 Esta biblioteca de Python es opcional. La aplicación de escritorio [Quartet Studio](https://github.com/vgharinero/quartet-studio/releases) se descarga por separado. Usa `Analysis` para registrar tokens, diagnósticos, reducciones y tablas. Usa `Program` cuando tu compilador pueda generar cuartetos ejecutables.
 
-![Analysis exporta tokens y diagnósticos. Program escribe los cuartetos y su correspondencia con el código fuente para ejecutarlos en Studio.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.1.1/docs/images/sdk-flow-es.png)
+![Analysis exporta tokens y diagnósticos. Program escribe los cuartetos y su correspondencia con el código fuente para ejecutarlos en Studio.](https://raw.githubusercontent.com/vgharinero/quartet-studio/sdk-v0.2.0/docs/images/sdk-flow-es.png)
 
 Instala la biblioteca con `python -m pip install quartet-studio`. Los ejemplos de la aplicación usan [PLY (Python Lex-Yacc)](https://github.com/dabeaz/ply), creado por [David Beazley](https://www.dabeaz.com/). Para ejecutarlos desde el código fuente, instala también `ply==3.11`. La aplicación ya incluye el SDK.
 
@@ -69,13 +73,13 @@ Pulsa **Importar resultados**, selecciona `output/quartets.quartets` y pulsa **E
 
 ## Existing compilers · Compiladores existentes
 
-[Prefix](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.1.1/compilers/prefix/main.py) records each grammar reduction with `report.reduction(...)` and attaches the syntax tree with `report.tree(root)`. Use `report.export(folder, include_empty=["reductions"])` to distinguish a parser that ran without reducing anything from a lexer-only run.
+[Prefix](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.2.0/compilers/prefix/main.py) records each grammar reduction with `report.reduction(...)` and attaches the syntax tree with `report.tree(root)`. Use `report.export(folder, include_empty=["reductions"])` to distinguish a parser that ran without reducing anything from a lexer-only run.
 
-[Lava](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.1.1/compilers/lava/main.py) already generates quartets. Use `report.quartet("PRINT", "x", line=2, statement=1)` for each instruction, then `report.export(folder)`. Omit `statement` to step by line or use `statement=0` for synthetic control flow. The SDK checks field formatting and source positions. Your compiler checks types. Choose either `quartet()` or `export(..., program=program)` for a run.
+[Lava](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.2.0/compilers/lava/main.py) already generates quartets. Use `report.quartet("PRINT", "x", line=2, statement=1)` for each instruction, then `report.export(folder)`. Omit `statement` to step by line or use `statement=0` for synthetic control flow. The SDK checks field formatting and source positions. Your compiler checks types. Choose either `quartet()` or `export(..., program=program)` for a run.
 
-En [Prefix](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.1.1/compilers/prefix/main.py), `report.reduction(...)` registra cada reducción y `report.tree(root)` guarda el árbol sintáctico. Con `report.export(folder, include_empty=["reductions"])` se distingue un análisis sintáctico sin reducciones de un análisis exclusivamente léxico.
+En [Prefix](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.2.0/compilers/prefix/main.py), `report.reduction(...)` registra cada reducción y `report.tree(root)` guarda el árbol sintáctico. Con `report.export(folder, include_empty=["reductions"])` se distingue un análisis sintáctico sin reducciones de un análisis exclusivamente léxico.
 
-[Lava](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.1.1/compilers/lava/main.py) ya genera cuartetos. Usa `report.quartet("PRINT", "x", line=2, statement=1)` por cada instrucción y termina con `report.export(folder)`. Omite `statement` para avanzar por líneas o usa `statement=0` para los saltos y etiquetas sin sentencia propia. El SDK comprueba el formato de los campos y las posiciones en el código fuente. Tu compilador comprueba los tipos. En cada ejecución elige entre `quartet()` y `export(..., program=program)`.
+[Lava](https://github.com/vgharinero/quartet-studio/blob/sdk-v0.2.0/compilers/lava/main.py) ya genera cuartetos. Usa `report.quartet("PRINT", "x", line=2, statement=1)` por cada instrucción y termina con `report.export(folder)`. Omite `statement` para avanzar por líneas o usa `statement=0` para los saltos y etiquetas sin sentencia propia. El SDK comprueba el formato de los campos y las posiciones en el código fuente. Tu compilador comprueba los tipos. En cada ejecución elige entre `quartet()` y `export(..., program=program)`.
 
 ## Analysis
 
