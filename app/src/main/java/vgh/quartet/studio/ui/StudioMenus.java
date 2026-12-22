@@ -1,20 +1,26 @@
 package vgh.quartet.studio.ui;
 
+import javafx.css.PseudoClass;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCombination;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.*;
 
 /** Menu bar and project picker share the same commands and availability. */
 final class StudioMenus {
     private final Map<String, MenuItem> commands = new LinkedHashMap<>();
+    private static final PseudoClass COMPACT = PseudoClass.getPseudoClass("compact");
     private final MenuBar bar;
+    private final List<Menu> sections = new ArrayList<>();
+    private final Menu mainMenu = new Menu("", new FontIcon("fas-bars"));
 
     StudioMenus(MenuBar bar) { this.bar = bar; }
 
     Menu add(String key) {
         var menu = new Menu();
         menu.setId(key);
+        sections.add(menu);
         bar.getMenus().add(menu);
         return menu;
     }
@@ -64,8 +70,24 @@ final class StudioMenus {
         }
     }
 
+    /** Reuse the same commands, keyboard shortcuts and check states at both widths. */
+    void compact(boolean compact) {
+        if (bar.isUseSystemMenuBar() || compact == bar.getMenus().contains(mainMenu)) return;
+        bar.getMenus().forEach(Menu::hide);
+        bar.getMenus().clear();
+        if (compact) {
+            mainMenu.getItems().setAll(sections);
+            bar.getMenus().add(mainMenu);
+        } else {
+            mainMenu.getItems().clear();
+            bar.getMenus().setAll(sections);
+        }
+        bar.pseudoClassStateChanged(COMPACT, compact);
+    }
+
     void localize(ResourceBundle labels) {
-        for (Menu menu : bar.getMenus()) menu.setText(labels.getString(menu.getId()));
+        mainMenu.setText(labels.getString("mainMenu"));
+        for (Menu menu : sections) menu.setText(labels.getString(menu.getId()));
         commands.forEach((key, item) -> {
             if (!item.textProperty().isBound()) item.setText(labels.getString(key));
         });

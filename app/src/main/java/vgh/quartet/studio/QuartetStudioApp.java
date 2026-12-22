@@ -9,6 +9,7 @@ import java.util.Objects;
 import vgh.quartet.studio.ui.MainController;
 
 public class QuartetStudioApp extends Application {
+    public static final String VERSION = "0.2.0";
 
     @Override
     public void start(Stage primaryStage) throws Exception {

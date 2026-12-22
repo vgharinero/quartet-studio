@@ -16,7 +16,7 @@
     "PLUS": "operator"
   },
   "guide": {
-    "en": "Start with Lexer and press F7. Select score2 and inspect t_ID in lexer.py. Choose Parser and press F7 to see the tree. In Semantics, replace score with missing on the right and check the diagnostic. Restore score. In Quartets press F7, then F5. Why does the last assignment print 43?",
-    "es": "Empieza en Léxico y pulsa F7. Selecciona score2 y busca t_ID en lexer.py. Elige Sintaxis y pulsa F7 para ver el árbol. En Semántica, cambia score por missing a la derecha del igual y observa el error. Recupera score. En Cuartetos pulsa F7 y luego F5. ¿Por qué se imprime 43?"
+    "en": "Choose Lexer and press `F7`. Select `score2` and find the rule `t_ID` in `lexer.py`.\n\nChoose Parser and press `F7` to see the syntax tree.\n\nIn Semantics, replace `score` with `missing` on the right of `=`. Press `F7`, read the diagnostic, then restore `score`.\n\nChoose Quartets and press `F7`, then `F5`. Why does the last assignment print `43`?",
+    "es": "Elige Léxico y pulsa `F7`. Selecciona `score2` y busca la regla `t_ID` en `lexer.py`.\n\nElige Sintaxis y pulsa `F7` para ver el árbol sintáctico.\n\nEn Semántica, cambia `score` por `missing` a la derecha de `=`. Pulsa `F7`, lee el diagnóstico y recupera `score`.\n\nElige Cuartetos y pulsa `F7` y luego `F5`. ¿Por qué se imprime `43`?"
   }
 }

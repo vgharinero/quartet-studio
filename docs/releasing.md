@@ -11,7 +11,7 @@ Ordinary pushes to main, release branches and pull requests only build and test.
 
 ## Desktop releases
 
-Keep the parent and module Maven versions, About dialog, launcher, documentation and changelog in sync. Add bilingual notes in `docs/releases/vX.Y.Z.md`. On the reviewed commit create an annotated tag such as `v0.1.1` and push only that tag. The workflow builds fresh packages, checks their names and signatures, writes SHA256SUMS and creates a **draft**. Verify its notes and files before publishing the draft manually. The signature checks identify file formats and do not authenticate a publisher.
+Keep the parent and module Maven versions, About dialog, launcher, documentation and changelog in sync. Add bilingual notes in `docs/releases/vX.Y.Z.md`. On the reviewed commit create an annotated tag such as `v0.2.0` and push only that tag. The workflow builds fresh packages, checks their names and signatures, writes SHA256SUMS and creates a **draft**. Verify its notes and files before publishing the draft manually. The signature checks identify file formats and do not authenticate a publisher.
 
 Linux packages target x86-64 systems compatible with the build runner's Debian dependencies. Windows targets x64 and macOS targets Apple Silicon. The internal macOS build number increments the first component by one for jpackage. The displayed version remains the Maven version. Packages are not vendor-signed or notarized.
 

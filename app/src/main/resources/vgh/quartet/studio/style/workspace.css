@@ -1,14 +1,23 @@
 .root, .context-menu {
     -qs-paper: #ffffff;
     -qs-shell: #f5f7fb;
+    -qs-header: #e8eef8;
+    -qs-footer: #eff3f9;
+    -qs-document: #ebf1fb;
+    -qs-header-edge: #ccd8e8;
     -qs-base: #f4f6fa;
     -qs-canvas: #f8fafd;
     -qs-alternate: #fafbfd;
     -qs-ink: #21314c;
+    -qs-inline-code: rgba(67, 83, 106, 0.11);
     -qs-code: #172944;
     -qs-muted: #526883;
+    -qs-switch-off: #7a889b;
     -qs-line: #dde4ee;
     -qs-accent: #2756af;
+    -qs-primary: #254faa;
+    -qs-primary-hover: #173e93;
+    -qs-primary-pressed: #163678;
     -qs-focus: #4273cb;
     -qs-hover: #edf3ff;
     -qs-selected: #dbeafe;
@@ -34,8 +43,9 @@
     -qs-literal: #aa2c6a;
     -qs-string: #267044;
 }
+/* Use an 8px spacing grid, with 2px steps for dense controls. Borders remain 1px. */
 .workspace {
-    -fx-font-family: "System";
+    -fx-font-family: "Inter";
     -fx-font-size: 14px;
     -fx-base: -qs-base;
     -fx-background: -qs-paper;
@@ -49,104 +59,329 @@
     -fx-selection-bar-non-focused: -qs-hover;
     -fx-cell-focus-inner-border: transparent;
 }
+.context-menu, .tooltip, .studio-select .list-view { -fx-font-family: "Inter"; }
 .workspace .label, .workspace .button { -fx-text-fill: -qs-ink; }
-.masthead, .actions, .section, .footer {
-    -fx-padding: 7 14;
+.masthead, .section, .footer {
+    -fx-padding: 8 16;
     -fx-border-color: -qs-line;
     -fx-border-width: 0 0 1 0;
     -fx-background-color: -qs-shell;
 }
-.masthead .brand { -fx-font-size: 15; -fx-font-weight: bold; }
+.masthead .brand { -fx-font-size: 16px; -fx-font-weight: bold; }
 .masthead .project { -fx-text-fill: -qs-muted; }
 .workspace .ikonli-font-icon { -fx-icon-color: -qs-muted; -fx-icon-size: 13; }
 
-.actions { -fx-background-color: -qs-paper; }
-.workspace .button, .workspace .choice-box {
+.workspace .button {
     -fx-background-color: -qs-paper;
+    -fx-background-insets: 0;
     -fx-background-radius: 6;
-    -fx-padding: 7 12;
+    -fx-padding: 6 12;
     -fx-border-color: -qs-line;
     -fx-border-radius: 6;
-    -fx-graphic-text-gap: 7;
+    -fx-graphic-text-gap: 8;
     -fx-cursor: hand;
 }
-.workspace .choice-box { -fx-padding: 2 6; }
-.workspace .button:hover, .workspace .choice-box:hover { -fx-background-color: -qs-hover; }
-.workspace .button:focused, .workspace .choice-box:focused { -fx-border-color: -qs-focus; }
-.workspace .primary { -fx-background-color: #254faa; -fx-text-fill: white; -fx-border-color: #254faa; }
-.workspace .primary:hover { -fx-background-color: #173e93; }
+/* Shared selectors. Keep the button and its popup rows aligned. */
+.workspace .studio-select {
+    -fx-background-color: -qs-paper;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -qs-line;
+    -fx-border-radius: 6;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.workspace .studio-select:hover { -fx-background-color: -qs-shell; -fx-border-color: -qs-hint-edge; }
+.workspace .studio-select:focused, .workspace .studio-select:showing { -fx-border-color: -qs-focus; }
+.workspace .studio-select > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 12 0 6; }
+.workspace .studio-select > .arrow-button > .arrow {
+    -fx-shape: "M0 1.5 L1.5 0 L6 4.5 L10.5 0 L12 1.5 L6 7.5 Z";
+    -fx-padding: 4 6; -fx-background-color: -qs-muted; -fx-background-insets: 0;
+}
+.workspace .studio-select:showing > .arrow-button > .arrow { -fx-rotate: 180; -fx-background-color: -qs-accent; }
+.workspace .studio-select > .list-cell, .studio-select .list-view .list-cell {
+    -fx-text-fill: -qs-ink;
+    -fx-padding: 6 8; -fx-graphic-text-gap: 8; -fx-font-size: 14px;
+}
+.workspace .studio-select > .list-cell:filled { -fx-background-color: transparent; }
+.workspace .studio-select .list-view {
+    -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-background-radius: 8;
+    -fx-border-color: -qs-line; -fx-border-radius: 8; -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(20,39,70,0.16), 10, 0, 0, 3);
+}
+.studio-select .list-view .list-cell {
+    -fx-background-radius: 4; -fx-padding: 6 8; -fx-cursor: hand;
+}
+.studio-select .list-view .list-cell:filled:hover { -fx-background-color: -qs-hover; }
+.studio-select .list-view .list-cell:filled:selected {
+    -fx-background-color: -qs-selected; -fx-text-fill: -qs-accent; -fx-font-weight: bold;
+}
+.studio-select .list-view .list-cell:selected .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.studio-select .list-cell .select-badge {
+    -fx-min-width: 20; -fx-min-height: 20; -fx-alignment: center;
+    -fx-background-color: -qs-base; -fx-background-radius: 6;
+    -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -qs-muted;
+}
+.studio-select > .list-cell .select-badge, .studio-select .list-cell:selected .select-badge {
+    -fx-background-color: -qs-accent; -fx-text-fill: -qs-paper;
+}
+.language-select .list-cell .select-badge { -fx-min-width: 28; -fx-font-size: 11px; }
+.footer .language-select > .list-cell .select-badge {
+    -fx-min-width: 24; -fx-min-height: 16; -fx-font-size: 10px; -fx-background-radius: 4;
+}
+.workspace .button:hover { -fx-background-color: -qs-hover; }
+.workspace .button:focused { -fx-border-color: -qs-focus; }
+.workspace .primary { -fx-background-color: -qs-primary; -fx-text-fill: white; -fx-border-color: -qs-primary; }
+.workspace .primary:hover { -fx-background-color: -qs-primary-hover; }
 .workspace .primary .ikonli-font-icon { -fx-icon-color: white; }
 .workspace .split-pane { -fx-padding: 0; -fx-background-color: -qs-paper; }
-.workspace .split-pane-divider { -fx-background-color: -qs-line; -fx-padding: 0 2 0 1; }
-.workspace .section { -fx-pref-height: 39; -fx-padding: 4 13; -fx-font-size: 13px; }
+/* SplitPaneSkin uses the divider width for layout in both orientations. */
+.workspace .split-pane > .split-pane-divider {
+    -fx-background-color: -qs-paper, -qs-line; -fx-padding: 3; -fx-background-insets: 0, 0 3 0 2;
+}
+.workspace .split-pane:vertical > .split-pane-divider {
+    -fx-background-insets: 0, 2 0 3 0;
+}
+.workspace .split-pane > .split-pane-divider:hover {
+    -fx-background-color: -qs-hover, -qs-hint-edge; -fx-background-insets: 0, 0 2;
+}
+.workspace .split-pane:vertical > .split-pane-divider:hover { -fx-background-insets: 0, 2 0; }
+.workspace .split-pane > .split-pane-divider:pressed { -fx-background-color: -qs-selected, -qs-focus; }
+
+.workspace #execution .section { -fx-background-color: -qs-canvas; }
+.workspace #execution .title { -fx-graphic-text-gap: 8; }
+.workspace .section { -fx-min-height: 40; -fx-pref-height: 40; -fx-padding: 4 12; -fx-font-size: 13px; }
 .workspace .title { -fx-font-weight: bold; }
+.workspace .documents { -fx-padding: 4 8; -fx-background-color: -qs-paper; }
+.workspace .current-doc { -fx-padding: 0 10; -fx-background-color: -qs-document; -fx-background-radius: 6; }
+.workspace .current-doc .ikonli-font-icon { -fx-icon-size: 12; -fx-icon-color: -qs-accent; }
+.workspace .current-doc #modified { -fx-icon-size: 7; }
+/* Source tabs use the same height as the single filename and the exercise guide. */
+.workspace #sourceTabs .tab-header-area { -fx-padding: 0; }
+.workspace #sourceTabs .tab-header-background { -fx-background-color: -qs-paper; }
+.workspace #sourceTabs .tab {
+    -fx-pref-height: 32; -fx-padding: 0 8; -fx-background-insets: 0 2; -fx-border-insets: 0 2;
+}
+.workspace #sourceTabs .tab:selected { -fx-background-color: -qs-document; }
+.workspace #sourceTabs .tab .tab-label { -fx-text-fill: -qs-muted; -fx-padding: 0 14 0 0; }
+.workspace #sourceTabs .tab:selected .tab-label { -fx-text-fill: -qs-ink; -fx-padding: 0 6 0 0; }
+.workspace #sourceTabs .tab .ikonli-font-icon { -fx-icon-size: 12; }
+.workspace #sourceTabs .tab .unsaved { -fx-icon-size: 8; -fx-icon-color: -qs-accent; }
+.workspace #sourceTabs .tab-close-button {
+    -fx-background-color: -qs-muted; -fx-background-insets: 0; -fx-padding: 4;
+}
+.workspace #sourceTabs .tab-close-button:hover { -fx-background-color: -qs-ink; }
 .workspace .sub { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
-.workspace .tab-header-background { -fx-background-color: -qs-shell; }
-.workspace .tab-header-area { -fx-padding: 0; }
-.workspace .tab { -fx-background-color: transparent; -fx-padding: 7 12; -fx-pref-height: 39; -fx-font-size: 13px; -fx-border-color: transparent; -fx-border-width: 0 0 2 0; }
-.workspace .tab:selected { -fx-background-color: transparent; -fx-border-color: -qs-accent; }
-.workspace .tab:selected .tab-label { -fx-text-fill: -qs-accent; -fx-font-weight: bold; }
-.workspace .tab .focus-indicator { -fx-border-color: transparent; }
-.workspace .code-area, .workspace .mono { -fx-font-family: "Monospaced"; -fx-font-size: 15; }
+/* Keep the 40px editor header alignment, with the same states as toolbar buttons and select rows. */
+.workspace .tab-pane { -fx-open-tab-animation: none; -fx-close-tab-animation: none; }
+.workspace .tab-header-area { -fx-padding: 0 6; }
+.workspace #preferencesTabs .tab-header-area, .workspace #inspectorTabs .tab-header-area { -fx-padding: 0 10; }
+.workspace #preferencesTabs .tab, .workspace #inspectorTabs .tab { -fx-padding: 0 12; }
+.workspace .tab-header-background {
+    -fx-background-color: -qs-line, -qs-shell; -fx-background-insets: 0, 0 0 1 0;
+}
+.workspace #tabs .tab-header-background, .workspace #inspectorTabs .tab-header-background { -fx-background-color: -qs-line, -qs-paper; }
+.workspace .tab {
+    -fx-pref-height: 40; -fx-font-size: 13px; -fx-padding: 0 6;
+    -fx-background-color: transparent; -fx-background-radius: 6; -fx-background-insets: 4 2;
+    -fx-border-color: transparent; -fx-border-radius: 6; -fx-border-insets: 4 2;
+    -fx-cursor: hand;
+}
+.workspace .tab .tab-label { -fx-text-fill: -qs-ink; -fx-graphic-text-gap: 8; }
+.workspace .tab:hover { -fx-background-color: -qs-hover; }
+.workspace .tab:selected { -fx-background-color: -qs-selected; }
+.workspace .tab:selected .tab-label { -fx-text-fill: -qs-accent; }
+.workspace .tab:selected .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.workspace .tab-pane:focused .tab:selected .focus-indicator { -fx-border-color: transparent; }
+.workspace .tab-pane:focused .tab:selected { -fx-border-color: -qs-focus; }
+.workspace .tab-pane:compact { -fx-tab-min-width: 34; -fx-tab-max-width: 34; }
+.workspace .tab-pane:compact .tab { -fx-padding: 0; }
+.workspace .tab-pane:compact .tab-label { -fx-content-display: graphic-only; }
+.workspace .tab-pane:compact .tab .ikonli-font-icon { -fx-icon-size: 15; }
+.workspace .tab-header-area .tab-down-button { -fx-background-color: transparent; -fx-padding: 8; -fx-cursor: hand; }
+.workspace .tab-header-area .tab-down-button:hover { -fx-background-color: -qs-selected; -fx-background-radius: 6; }
+.workspace .tab-down-button .arrow {
+    -fx-shape: "M0 1.5 L1.5 0 L6 4.5 L10.5 0 L12 1.5 L6 7.5 Z";
+    -fx-background-color: -qs-muted; -fx-background-insets: 0; -fx-padding: 4 6;
+}
+.workspace .code-area, .workspace .mono { -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 15; }
 .workspace .code-area { -fx-background-color: -qs-paper; -fx-padding: 12 0; }
 .workspace .code-area .text { -fx-fill: -qs-code; }
 .workspace .code-area .keyword { -fx-fill: -qs-keyword; -fx-font-weight: bold; }
 .workspace .code-area .number { -fx-fill: -qs-number; }
 .workspace .code-area .comment { -fx-fill: -qs-comment; }
 .workspace .code-area .lineno { -fx-background-color: -qs-shell; -fx-text-fill: -qs-muted;
-    -fx-font-family: "Monospaced"; -fx-font-size: 13px; -fx-font-style: normal;
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-font-style: normal;
     -fx-font-weight: normal; -fx-padding: 0 12; -fx-alignment: center-right; }
 .workspace .code-area .paragraph-box:has-caret { -fx-background-color: -qs-caret; }
 .workspace .list-view, .workspace .table-view, .workspace .text-area, .workspace .tree-view {
     -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-padding: 0;
 }
-.workspace .list-cell { -fx-padding: 7 12; -fx-text-fill: -qs-ink; -fx-background-color: -qs-paper; }
+.workspace .list-cell { -fx-padding: 6 12; -fx-text-fill: -qs-ink; -fx-background-color: -qs-paper; }
 .workspace .list-cell:selected, .workspace .list-cell:filled:hover { -fx-background-color: -qs-hover; }
-#program .list-cell:current {
-    -fx-background-color: -qs-warn-line, -qs-warn-bg; -fx-background-insets: 0, 0 0 0 3;
-    -fx-text-fill: -qs-warn; -fx-font-weight: bold;
-}
-#memory .list-cell:current {
-    -fx-background-color: -qs-pass-bg; -fx-text-fill: -qs-pass; -fx-font-weight: bold;
-}
 .workspace .code-area .executing { -fx-background-color: -qs-warn-bg; }
-.workspace .code-area .lineno.executing-line {
-    -fx-background-color: -qs-warn-line, -qs-warn-bg;
-    -fx-background-insets: 0, 0 0 0 3;
-    -fx-text-fill: -qs-warn;
+/* Keep source text, breakpoints and execution pointers in separate columns. */
+.workspace #editor .paragraph-text, .workspace #regexRules .paragraph-text { -fx-line-spacing: 2; }
+.workspace .source-gutter { -fx-padding: 2 0 0 0; -fx-background-color: -qs-paper; }
+.workspace .source-gutter .marker-slot { -fx-pref-width: 24; }
+.workspace .source-gutter .execution-slot { -fx-pref-width: 20; }
+.workspace .source-gutter.compact-gutter .marker-slot { -fx-pref-width: 20; }
+.workspace .source-gutter.compact-gutter .execution-slot { -fx-pref-width: 16; }
+.workspace .source-gutter .lineno { -fx-padding: 0; -fx-background-color: transparent; }
+.workspace .source-gutter .lineno .text { -fx-fill: -qs-muted; }
+.workspace .paragraph-box:has-caret .source-gutter { -fx-background-color: -qs-caret; }
+.workspace .paragraph-box:has-caret .source-gutter .lineno .text { -fx-fill: -qs-accent; }
+.workspace .source-gutter.breakable, .workspace .source-gutter.error-line { -fx-cursor: hand; }
+.workspace .source-gutter .breakpoint-dot {
+    -fx-max-width: 10; -fx-max-height: 10; -fx-background-radius: 6;
+    -fx-background-color: -qs-underline; -fx-opacity: 0;
 }
+.workspace .source-gutter.breakable:hover .breakpoint-dot { -fx-opacity: 0.4; }
+.workspace .source-gutter.breakpoint .breakpoint-dot,
+.workspace .source-gutter.breakpoint:hover .breakpoint-dot { -fx-opacity: 1; }
+.workspace .source-gutter.error-line .marker-slot .ikonli-font-icon { -fx-icon-color: -qs-underline; -fx-icon-size: 12; }
+.workspace .source-gutter.error-line .lineno .text { -fx-fill: -qs-error; }
+.workspace .code-area .source-gutter.executing-line { -fx-background-color: -qs-warn-bg; }
+.workspace .source-gutter.executing-line .execution-slot .ikonli-font-icon { -fx-icon-color: -qs-warn-line; -fx-icon-size: 16; }
+.workspace .code-area .source-gutter.executing-line .lineno .text { -fx-fill: -qs-warn; -fx-font-weight: bold; }
 .workspace .code-area .selection { -fx-fill: -qs-selected; }
-.workspace .table-cell { -fx-padding: 7 9; -fx-text-fill: -qs-ink; -fx-border-color: transparent; }
-.workspace .column-header, .workspace .filler { -fx-background-color: -qs-shell; -fx-padding: 6; }
-.workspace .column-header .label { -fx-alignment: center-left; -fx-text-fill: -qs-muted; }
+/* Analysis tables share a baseline and padding across headers and data. */
+.workspace .table-view { -fx-fixed-cell-size: 32; }
+/* Keep column names on the data surface, below the navigation strip. */
+.workspace .table-view .column-header-background, .workspace .table-view .filler {
+    -fx-background-color: -qs-line, -qs-paper; -fx-background-insets: 0, 0 0 1 0;
+}
+.workspace .table-view .column-header {
+    -fx-background-color: transparent; -fx-padding: 0 8; -fx-pref-height: 28;
+    -fx-border-color: transparent -qs-line transparent transparent;
+    -fx-border-width: 0 1 0 0; -fx-border-insets: 8 0;
+}
+.workspace .table-view .column-header:hover {
+    -fx-background-color: -qs-hover; -fx-background-radius: 4; -fx-background-insets: 2;
+}
+.workspace .table-view .column-header .label {
+    -fx-alignment: center-left; -fx-font-size: 12px; -fx-font-weight: normal; -fx-text-fill: -qs-muted;
+}
+.workspace .table-view .column-header:hover .label { -fx-text-fill: -qs-ink; }
+.workspace .table-view .column-header .arrow { -fx-background-color: -qs-accent; }
+.workspace .table-row-cell { -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-padding: 0; }
+.workspace .table-row-cell:filled:odd { -fx-background-color: -qs-alternate; }
+.workspace .table-row-cell:filled:hover { -fx-background-color: -qs-hover; }
+.workspace .table-row-cell:filled:selected {
+    -fx-background-color: -qs-selected; -fx-background-radius: 6; -fx-background-insets: 0 2;
+}
+.workspace .table-cell {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-alignment: center-left;
+    -fx-padding: 0 8; -fx-text-fill: -qs-code; -fx-border-width: 0;
+}
+.workspace .table-cell.position-column { -fx-text-fill: -qs-muted; }
+.workspace .table-cell.type-column { -fx-text-fill: -qs-accent; }
+/* The instruction pointer and source arrow use the same amber highlight. */
+.workspace #program .column-header.sequence .label { -fx-alignment: center; }
+.workspace #program .instruction-index {
+    -fx-text-fill: -qs-muted; -fx-alignment: center-right; -fx-graphic-text-gap: 6; -fx-padding: 0 6 0 2;
+}
+.workspace #program .instruction-index .ikonli-font-icon {
+    -fx-icon-color: -qs-warn-line; -fx-icon-size: 16; -fx-opacity: 0;
+}
+.workspace #program .opcode { -fx-text-fill: -qs-accent; -fx-font-weight: bold; }
+.workspace #program .table-cell:unused { -fx-text-fill: -qs-muted; }
+.workspace #program .table-cell:temporary, .workspace #memory .table-cell:temporary { -fx-text-fill: -qs-type; }
+.workspace #program .table-row-cell:current {
+    -fx-background-color: -qs-warn-bg; -fx-background-insets: 0 2; -fx-background-radius: 6;
+}
+.workspace #program .table-row-cell:current .instruction-index .ikonli-font-icon { -fx-opacity: 1; }
+.workspace #program .table-row-cell:current .table-cell { -fx-text-fill: -qs-warn; -fx-font-weight: bold; }
+.workspace #memory .memory-value { -fx-text-overrun: leading-ellipsis; }
+.workspace #memory .table-row-cell:current {
+    -fx-background-color: -qs-pass-bg; -fx-background-insets: 0 2; -fx-background-radius: 6;
+}
+.workspace #memory .table-row-cell:current .table-cell { -fx-text-fill: -qs-pass; -fx-font-weight: bold; }
+.workspace #program .table-row-cell:current:selected, .workspace #memory .table-row-cell:current:selected {
+    -fx-border-color: -qs-focus; -fx-border-radius: 6; -fx-border-insets: 0 2;
+}
+.workspace #execution #copyOutput { -fx-pref-width: 28; -fx-pref-height: 28; -fx-padding: 4; }
+.workspace #execution #copyOutput:disabled { -fx-opacity: 0.32; }
+.workspace #execution .runtime-empty { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.workspace #output { -fx-font-size: 14px; -fx-highlight-fill: -qs-selected; -fx-highlight-text-fill: -qs-ink; }
+.workspace #output .content { -fx-padding: 8 12; }
+.tooltip.code-tooltip { -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-padding: 6 8; }
 .workspace .text-area .content { -fx-background-color: -qs-paper; -fx-padding: 12; }
 .workspace .text-area { -fx-text-fill: -qs-ink; }
-.workspace .footer { -fx-border-width: 1 0 0 0; -fx-padding: 3 13; -fx-font-size: 12px; }
-.workspace #status { -fx-text-fill: -qs-ink; -fx-font-weight: bold; }
-.workspace #status:success { -fx-text-fill: -qs-pass; }
+.workspace .footer { -fx-border-width: 1 0 0 0; -fx-padding: 4 12; -fx-font-size: 12px; }
+.workspace #footer { -fx-background-color: -qs-footer; -fx-padding: 2 12; }
+.workspace #status { -fx-text-fill: -qs-ink; -fx-graphic-text-gap: 8; }
+.workspace #status:success .ikonli-font-icon { -fx-icon-color: -qs-pass; }
 .workspace #status:failed { -fx-text-fill: -qs-error; }
+.workspace #status:failed .ikonli-font-icon { -fx-icon-color: -qs-error; }
+
+.workspace #status .running { -fx-icon-color: -qs-pass; }
+.workspace #status .paused { -fx-icon-color: -qs-warn; }
+.workspace #status .breakpoint { -fx-icon-color: -qs-underline; -fx-icon-size: 10; }
+.workspace #status .busy { -fx-icon-color: -qs-accent; }
+.workspace .activity { -fx-padding: 16 24; }
+.workspace .activity .label { -fx-text-fill: -qs-muted; -fx-font-size: 13px; -fx-graphic-text-gap: 8; }
+.workspace .analysis-activity .label { -fx-font-family: "JetBrains Mono NL"; }
+.workspace .activity .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.workspace .activity .progress-bar { -fx-pref-height: 4; -fx-max-height: 4; -fx-pref-width: 144; }
+.workspace .activity .progress-bar > .track {
+    -fx-background-color: -qs-line; -fx-background-insets: 0; -fx-background-radius: 4;
+}
+.workspace .activity .progress-bar > .bar {
+    -fx-background-color: -qs-accent; -fx-background-insets: 0; -fx-background-radius: 4; -fx-padding: 2 0;
+}
+.workspace .activity .progress-bar:indeterminate {
+    -fx-indeterminate-bar-length: 48; -fx-indeterminate-bar-flip: false; -fx-indeterminate-bar-escape: false;
+    -fx-indeterminate-bar-animation-time: 1.4;
+}
+.workspace #projectName:disabled, .workspace #projectName:disabled > .label,
+.workspace #sourceTabs:disabled, .workspace #sourceTabs:disabled .tab { -fx-opacity: 1; }
+.workspace #projectName:disabled .arrow { -fx-opacity: 0.4; }
 
 .workspace .launch { -fx-background-color: -qs-canvas; -fx-padding: 16 32; }
-.launch .launch-title { -fx-font-size: 27px; -fx-font-weight: bold; }
+.launch .launch-brand { -fx-font-size: 26px; -fx-font-weight: bold; }
+.launch .launch-hint, .launch .example-description { -fx-text-fill: -qs-muted; -fx-line-spacing: 2; }
+.launch .launch-project .button, .launch #recent {
+    -fx-alignment: center-left; -fx-padding: 0 16; -fx-graphic-text-gap: 12;
+    -fx-min-height: 40; -fx-pref-height: 40;
+}
+.launch .launch-project .primary { -fx-font-weight: bold; }
+.workspace .button.primary:focus-visible {
+    -fx-border-color: -qs-focus, transparent; -fx-border-insets: -3, 0; -fx-border-radius: 8, 6;
+}
+.launch #recent {
+    -fx-background-color: transparent; -fx-background-radius: 6; -fx-border-radius: 6;
+    -fx-border-color: transparent; -fx-cursor: hand;
+}
+.launch #recent > .label { -fx-padding: 0; -fx-graphic-text-gap: 12; }
+.launch #recent .arrow-button { -fx-padding: 0; }
+.launch #recent .arrow { -fx-background-color: -qs-muted; }
+.launch #recent:hover, .launch #recent:showing { -fx-background-color: -qs-hover; }
+.launch #recent:focused, .launch #recent:showing { -fx-border-color: -qs-focus; }
+.context-menu .recent-project { -fx-pref-width: 238; -fx-padding: 2 0; }
+.context-menu .menu-item .recent-project .recent-path { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.context-menu .recent-project .ikonli-font-icon { -fx-icon-color: -qs-muted; -fx-icon-size: 14; }
+.launch .launch-title { -fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 0 0 8 0; }
 .launch .example {
-    -fx-padding: 21 23;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-alignment: center-left;
+    -fx-content-display: graphic-only; -fx-alignment: center-left;
+    -fx-padding: 10 16; -fx-min-width: 0; -fx-max-width: infinity; -fx-pref-height: 76;
+    -fx-background-radius: 8; -fx-border-radius: 8;
 }
-.launch .example:hover, .launch .example:focused { -fx-border-color: -qs-focus; }
-.launch .example-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 18; }
-.launch .example-title { -fx-font-size: 19; -fx-font-weight: bold; }
-.launch .example-description, .launch .launch-hint { -fx-text-fill: -qs-muted; -fx-line-spacing: 2; }
+.launch .example:hover { -fx-border-color: -qs-hint-edge; }
+.launch .example:focused { -fx-border-color: -qs-focus; }
+.launch .example:pressed { -fx-background-color: -qs-selected; }
+.launch .example-icon {
+    -fx-min-width: 36; -fx-pref-width: 36; -fx-max-height: 36; -fx-min-height: 36;
+    -fx-background-color: -qs-hint-bg; -fx-background-radius: 8;
+}
+.launch .example-icon .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 16; }
+.launch .example-title { -fx-font-size: 16px; -fx-font-weight: bold; }
+.launch .example-description { -fx-font-size: 13px; }
 .launch .snippet {
-    -fx-font-family: "Monospaced";
-    -fx-background-color: -qs-hint-bg;
-    -fx-background-radius: 5;
-    -fx-text-fill: -qs-accent;
-    -fx-padding: 5 10;
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 12px;
+    -fx-background-color: -qs-inline-code; -fx-background-radius: 4;
+    -fx-text-fill: -qs-code; -fx-padding: 2 6;
 }
-.launch .custom-title { -fx-font-size: 16; -fx-font-weight: bold; -fx-padding: 7 0 0 0; }
-.launch .launch-hint { -fx-font-size: 13; }
 
 /* Only spans reported by the active compiler receive a token color. */
 .workspace .code-area .identifier, .workspace .code-area .category-0 { -fx-fill: -qs-identifier; }
@@ -160,22 +395,25 @@
     -rtfx-underline-color: -qs-underline;
     -rtfx-underline-width: 1.4;
     -rtfx-underline-wave-radius: 1.5;
-    -rtfx-background-color: -qs-error-bg;
 }
-.workspace .code-area .lineno.error-line {
-    -fx-background-color: -qs-underline, -qs-error-bg;
-    -fx-background-insets: 0, 0 0 0 3;
-    -fx-text-fill: -qs-error;
+/* Shared title bar for project selection, compilation and execution. */
+.workspace #header {
+    -fx-min-height: 52; -fx-pref-height: 52; -fx-padding: 0 12;
+    -fx-background-color: -qs-header; -fx-border-color: -qs-header-edge;
 }
-.workspace .tab-pane { -fx-open-tab-animation: none; -fx-close-tab-animation: none; }
-/* One compact menu row and one task toolbar. */
+.workspace .header-rule {
+    -fx-background-color: -qs-header-edge;
+    -fx-min-width: 1; -fx-max-width: 1; -fx-min-height: 20; -fx-max-height: 20;
+}
+.workspace .menu-bar:compact > .container > .menu > .label { -fx-content-display: graphic-only; }
+.workspace .menu-bar:compact .ikonli-font-icon { -fx-icon-size: 16; -fx-icon-color: -qs-ink; }
 .workspace .menu-bar, .workspace .menu-bar > .container { -fx-background-color: transparent; -fx-padding: 0; }
-.workspace .menu-bar .menu { -fx-padding: 5 9; -fx-background-radius: 5; }
+.workspace .menu-bar .menu { -fx-padding: 4 8; -fx-background-radius: 6; }
 .workspace .menu-bar .menu:hover, .workspace .menu-bar .menu:showing,
 .workspace .menu-bar .menu:focused { -fx-background-color: -qs-hover; }
 .workspace .menu-bar .menu > .label { -fx-text-fill: -qs-ink; -fx-font-size: 13px; }
 .context-menu {
-    -fx-background-color: -qs-paper; -fx-padding: 5; -fx-background-radius: 7; -fx-border-radius: 7;
+    -fx-background-color: -qs-paper; -fx-padding: 4; -fx-background-radius: 8; -fx-border-radius: 8;
     -fx-border-color: -qs-line; -fx-effect: dropshadow(gaussian, rgba(20,39,70,0.15), 12, 0, 0, 3);
 }
 .context-menu .menu-item { -fx-padding: 6 12; -fx-background-radius: 4; }
@@ -184,42 +422,82 @@
     -fx-text-fill: -qs-ink; -fx-font-size: 13px;
 }
 .context-menu .menu-item:checked > .left-container > .check { -fx-background-color: -qs-accent; }
-.workspace .actions { -fx-spacing: 5; -fx-padding: 8 12; }
-.workspace .actions .button, .workspace .actions .menu-button, .workspace .section .button,
-.workspace .footer .button, .workspace .footer .choice-box, .workspace .find-bar .button {
-    -fx-background-color: transparent; -fx-background-radius: 5; -fx-border-radius: 5;
-    -fx-border-color: transparent; -fx-padding: 6 9; -fx-font-size: 13px; -fx-cursor: hand;
+.workspace .options .studio-select, .workspace .settings-actions .button,
+.workspace #startActions .studio-select, .workspace #startActions .button {
+    -fx-min-height: 36; -fx-pref-height: 36;
 }
-.workspace .actions .menu-button { -fx-padding: 2 4; -fx-font-weight: bold; -fx-font-size: 14px; }
-.workspace .actions .menu-button > .label { -fx-graphic-text-gap: 9; }
-.workspace .actions .menu-button .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 16; }
-.workspace .actions .menu-button .arrow { -fx-background-color: -qs-muted; }
-.workspace .actions .button:hover, .workspace .actions .menu-button:hover,
-.workspace .actions .menu-button:showing, .workspace .section .button:hover,
-.workspace .footer .button:hover, .workspace .footer .choice-box:hover,
-.workspace .find-bar .button:hover, .workspace .tab:hover { -fx-background-color: -qs-hover; }
-.workspace .actions .button:focused, .workspace .actions .menu-button:focused,
-.workspace .section .button:focused, .workspace .footer .choice-box:focused,
-.workspace .find-bar .button:focused { -fx-border-color: -qs-focus; }
-.workspace .actions .primary { -fx-background-color: #254faa; -fx-text-fill: white; -fx-padding: 7 14; -fx-font-weight: bold; }
-.workspace .actions .primary:hover { -fx-background-color: #173e93; }
-.workspace .section .button, .workspace .find-bar .button { -fx-padding: 4 7; }
-.workspace .footer .choice-box { -fx-padding: 0 3; -fx-font-size: 12px; }
-.workspace .footer .button { -fx-padding: 3 6; -fx-font-size: 12px; }
+.workspace .actions { -fx-padding: 0 8 0 0; }
+.workspace .actions .button, .workspace .actions .studio-select, .workspace #projectName {
+    -fx-min-height: 32; -fx-pref-height: 32;
+}
+.workspace .actions .studio-select { -fx-border-color: -qs-header-edge; }
+.workspace .actions .button, .workspace #projectName, .workspace .section .button,
+.workspace .footer .button, .workspace .find-bar .button {
+    -fx-background-color: transparent; -fx-background-radius: 6; -fx-border-radius: 6;
+    -fx-border-color: transparent; -fx-padding: 4 8; -fx-font-size: 13px; -fx-cursor: hand;
+}
+.workspace #projectName { -fx-padding: 0; -fx-font-weight: bold; }
+.workspace #projectName > .label { -fx-padding: 2 6; -fx-graphic-text-gap: 8; }
+.workspace #projectName .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 15; }
+.workspace #projectName .arrow-button { -fx-padding: 0 4 0 0; }
+.workspace #projectName .arrow { -fx-background-color: -qs-muted; }
+.workspace .actions .button:hover, .workspace #projectName:hover,
+.workspace #projectName:showing, .workspace .section .button:hover,
+.workspace .footer .button:hover, .workspace .footer .studio-select:hover,
+.workspace .find-bar .button:hover { -fx-background-color: -qs-hover; }
+.workspace .actions .button:focused, .workspace #projectName:focused,
+.workspace .section .button:focused, .workspace .footer .studio-select:focused,
+.workspace .find-bar .button:focused, .workspace .actions .studio-select:focused,
+.workspace .actions .studio-select:showing { -fx-border-color: -qs-focus; }
+.workspace .actions .primary { -fx-background-color: -qs-primary; -fx-text-fill: white; -fx-padding: 4 12; -fx-font-weight: bold; }
+.workspace .actions .primary:hover { -fx-background-color: -qs-primary-hover; }
+.workspace .button:armed, .workspace .actions .button:armed, .workspace .section .button:armed,
+.workspace .footer .button:armed, .workspace .find-bar .button:armed { -fx-background-color: -qs-selected; }
+.workspace .button.primary:armed, .workspace .actions .button.primary:armed {
+    -fx-background-color: -qs-primary-pressed; -fx-border-color: -qs-primary-pressed;
+}
+.workspace .section .button, .workspace .find-bar .button { -fx-padding: 4 8; }
+.workspace .footer .studio-select { -fx-background-color: transparent; -fx-border-color: transparent; }
+.workspace .footer .studio-select:showing { -fx-border-color: -qs-focus; }
+.workspace .footer .studio-select > .list-cell { -fx-padding: 2 4; -fx-font-size: 12px; }
+.workspace .footer .button { -fx-padding: 2 6; -fx-font-size: 12px; }
 .workspace #diagnostics:disabled { -fx-opacity: 1; -fx-text-fill: -qs-muted; -fx-cursor: default; }
 .workspace #diagnostics:failed { -fx-text-fill: -qs-error; }
 .workspace #diagnostics:failed .ikonli-font-icon { -fx-icon-color: -qs-error; }
-.workspace .find-bar { -fx-spacing: 2; -fx-background-color: -qs-shell; -fx-padding: 4 6; }
-.workspace .find-bar .text-field:failed { -fx-background-color: -qs-error-bg; }
-.workspace .titled-pane > .title { -fx-background-color: -qs-shell; -fx-font-size: 13px; -fx-padding: 8 13; }
+.workspace .find-bar {
+    -fx-spacing: 4; -fx-background-color: -qs-shell; -fx-padding: 6 8;
+    -fx-border-color: -qs-line; -fx-border-width: 0 0 1 0;
+}
+.workspace .find-field {
+    -fx-spacing: 8; -fx-padding: 0 8; -fx-min-height: 32; -fx-pref-height: 32;
+    -fx-border-color: -qs-line; -fx-background-color: -qs-paper;
+    -fx-background-radius: 6; -fx-border-radius: 6;
+}
+.workspace .find-field:focus-within { -fx-border-color: -qs-focus; }
+.workspace .find-bar .find-field .text-field {
+    -fx-padding: 0; -fx-background-insets: 0; -fx-background-color: transparent;
+    -fx-font-size: 13px; -fx-highlight-fill: -qs-selected; -fx-highlight-text-fill: -qs-ink;
+}
+.workspace .find-bar .ikonli-font-icon { -fx-icon-size: 12; }
+.workspace .find-bar .button {
+    -fx-min-width: 28; -fx-pref-width: 28; -fx-min-height: 28; -fx-pref-height: 28; -fx-padding: 0;
+}
+.workspace .find-bar #matchCount { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.workspace .find-bar:failed .find-field { -fx-border-color: -qs-error-edge; -fx-background-color: -qs-error-bg; }
+.workspace .find-bar:failed #matchCount { -fx-text-fill: -qs-error; }
+.workspace .find-bar:failed .find-icon { -fx-icon-color: -qs-error; }
+.workspace .find-bar:compact { -fx-spacing: 2; -fx-padding: 4; }
+.workspace .find-bar:compact .button { -fx-min-width: 24; -fx-pref-width: 24; }
+.workspace .find-bar:compact .find-field { -fx-spacing: 4; -fx-padding: 0 6; }
+.workspace .titled-pane > .title { -fx-background-color: -qs-shell; -fx-font-size: 13px; -fx-padding: 8 12; }
 .workspace .titled-pane > .content { -fx-border-color: -qs-line; }
-.tooltip { -fx-background-color: #263850; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 12px; }
+.tooltip { -fx-background-color: #263850; -fx-text-fill: white; -fx-background-radius: 6; -fx-font-size: 12px; }
 
 .workspace .source-hint {
     -fx-font-size: 13px; -fx-font-weight: normal;
     -fx-background-color: -qs-hint-bg; -fx-background-radius: 6;
     -fx-border-color: -qs-hint-edge; -fx-border-radius: 6;
-    -fx-text-fill: -qs-hint-ink; -fx-padding: 8 11;
+    -fx-text-fill: -qs-hint-ink; -fx-padding: 8 12;
     -fx-effect: dropshadow(gaussian, rgba(24,43,77,0.12), 8, 0, 0, 2);
 }
 .workspace .source-hint:failed {
@@ -228,48 +506,183 @@
 .workspace .project-guide {
     -fx-background-color: -qs-hint-bg;
     -fx-text-fill: -qs-hint-ink;
-    -fx-padding: 10 18;
+    -fx-padding: 8 16;
     -fx-line-spacing: 2;
     -fx-font-size: 13px;
 }
-.workspace .preview-path {
-    -fx-background-color: -qs-shell; -fx-background-radius: 0;
-    -fx-border-width: 0 0 1 0; -fx-border-color: -qs-line;
-    -fx-text-fill: -qs-muted; -fx-padding: 8 14; -fx-font-family: "Monospaced"; -fx-font-size: 12;
+/* Read-only inspector. The selected file's full path shares the status strip. */
+.inspector .masthead.actions {
+    -fx-background-color: -qs-header; -fx-border-color: -qs-header-edge; -fx-padding: 8 12 8 16;
 }
-.workspace #projectFilesPreview, .workspace #runFilesPreview, .workspace #invocation { -fx-font-size: 13px; }
-.workspace #projectFilesPreview .lineno, .workspace #runFilesPreview .lineno { -fx-font-size: 11px; }
+.inspector .masthead .brand { -fx-font-size: 15px; -fx-graphic-text-gap: 8; }
+.inspector .masthead .brand .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 15; }
+.inspector .masthead .project { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.inspector .footer { -fx-background-color: -qs-footer; -fx-padding: 4 12 4 16; }
+.inspector .footer .sub { -fx-graphic-text-gap: 8; }
+.inspector .footer .sub .ikonli-font-icon { -fx-icon-size: 11; }
+.inspector .footer .preview-path {
+    -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-radius: 4;
+    -fx-text-fill: -qs-muted; -fx-padding: 2 4; -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 12px;
+}
+.inspector .footer .preview-path:focused { -fx-border-color: -qs-focus; }
+.inspector .list-view { -fx-background-color: -qs-shell; -fx-padding: 6 0; }
+.inspector .list-cell {
+    -fx-background-color: transparent; -fx-cell-size: 34; -fx-padding: 0 16; -fx-font-size: 13px;
+    -fx-background-radius: 6; -fx-background-insets: 1 6; -fx-graphic-text-gap: 8;
+}
+.inspector .list-cell:filled { -fx-cursor: hand; }
+.inspector .list-cell:filled:hover { -fx-background-color: -qs-hover; }
+.inspector .list-cell:filled:selected { -fx-background-color: -qs-selected; -fx-text-fill: -qs-accent; }
+.inspector .list-cell:filled:selected .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.inspector .list-view:focused .list-cell:focused:filled {
+    -fx-border-color: -qs-focus; -fx-border-radius: 6; -fx-border-insets: 1 6;
+}
+.inspector .titled-pane { -fx-font-size: 13px; -fx-font-weight: normal; -fx-graphic-text-gap: 16; }
+.inspector .titled-pane > .title .sub { -fx-font-weight: normal; }
+.inspector .titled-pane > .title {
+    -fx-background-color: -qs-line, -qs-canvas; -fx-background-insets: 0, 0 0 1 0; -fx-padding: 8 16;
+}
+.inspector .titled-pane > .title:hover { -fx-background-color: -qs-line, -qs-hover; }
+.inspector .titled-pane > .title .arrow { -fx-background-color: -qs-muted; -fx-effect: null; }
+.inspector .titled-pane > .content { -fx-border-width: 0 0 1 0; }
+.inspector .code-area, .workspace #invocation { -fx-font-size: 13px; }
+.inspector .code-area .lineno {
+    -fx-font-size: 12px; -fx-background-color: transparent; -fx-padding: 0 16 0 12;
+}
+.inspector .code-area .lineno .text { -fx-fill: -qs-muted; }
+.inspector .code-area .paragraph-box:has-caret .lineno .text { -fx-fill: -qs-accent; -fx-font-weight: bold; }
+.inspector .code-area .paragraph-text { -fx-padding: 0 0 2 0; }
 
 .workspace { -fx-background-color: -qs-paper; }
-.workspace .header-bar, .workspace #header {
-    -fx-min-height: 44; -fx-pref-height: 44; -fx-padding: 0 12;
-    -fx-background-color: -qs-shell;
-}
-.workspace #preferences {
-    -fx-padding: 7 9; -fx-background-color: transparent; -fx-border-color: transparent;
-}
 .workspace #preferences:hover { -fx-background-color: -qs-hover; }
 .workspace #preferences:focused { -fx-border-color: -qs-focus; }
 .workspace #preferences .ikonli-font-icon { -fx-icon-size: 16; }
-.workspace .tab .tab-label, .workspace .check-box, .workspace .titled-pane { -fx-text-fill: -qs-ink; }
-.workspace .tab:selected .tab-label { -fx-text-fill: -qs-accent; }
+.workspace .check-box, .workspace .titled-pane { -fx-text-fill: -qs-ink; }
 .workspace .code-area .caret { -fx-stroke: -qs-ink; }
-.workspace .options { -fx-padding: 24 26; -fx-spacing: 17; -fx-background-color: -qs-paper; }
-.workspace .options .snippet {
-    -fx-font-family: "Monospaced"; -fx-text-fill: -qs-code; -fx-padding: 8 12;
-    -fx-background-color: -qs-shell; -fx-background-radius: 5;
+/* Settings share the workspace tab and select styles. */
+.settings #preferencesTabs .tab-header-background { -fx-background-color: -qs-header-edge, -qs-header; }
+.settings #preferencesTabs .tab-header-area { -fx-padding: 4 14 0; }
+.settings #preferencesTabs .tab:selected { -fx-background-color: -qs-paper; }
+.settings #preferencesTabs .tab .ikonli-font-icon:failed { -fx-icon-color: -qs-error; }
+.settings .options { -fx-padding: 20 24; -fx-spacing: 12; -fx-background-color: -qs-paper; }
+.settings .editor-options { -fx-padding: 16 24; -fx-spacing: 10; }
+.settings .options .separator { -fx-padding: 4 0; }
+.settings .options .separator .line { -fx-border-color: -qs-line; -fx-border-width: 1 0 0 0; }
+.settings .options .toggle-row { -fx-min-height: 32; -fx-pref-height: 32; }
+.settings .toggle-row .label, .settings .toggle-row .check-box { -fx-cursor: hand; }
+.settings .toggle-row .check-box { -fx-padding: 0; -fx-label-padding: 0; }
+.settings .toggle-row .check-box .box {
+    -fx-background-color: -qs-switch-off; -fx-background-insets: 0; -fx-background-radius: 12;
+    -fx-padding: 2 18 2 2;
 }
-.workspace .validation { -fx-text-fill: -qs-error; -fx-font-size: 12; }
-.workspace .settings-actions {
-    -fx-padding: 12 16; -fx-border-width: 1 0 0 0; -fx-border-color: -qs-line;
-    -fx-background-color: -qs-shell;
+.settings .toggle-row .check-box .mark {
+    -fx-background-color: white; -fx-background-insets: 0; -fx-background-radius: 8; -fx-padding: 8;
+    -fx-shape: null; -fx-effect: null;
 }
+.settings .toggle-row .check-box:selected .box { -fx-background-color: -qs-accent; -fx-padding: 2 2 2 18; }
+.settings .toggle-row .check-box:selected .mark { -fx-background-color: -qs-paper; }
+.settings .toggle-row:hover .box { -fx-opacity: 0.84; }
+.settings .toggle-row .check-box:focused .box {
+    -fx-border-color: -qs-focus; -fx-border-insets: -3; -fx-border-radius: 14;
+}
+.settings .options .spinner, .settings .options #python, .settings .options .button {
+    -fx-min-height: 36; -fx-pref-height: 36; -fx-background-color: -qs-paper;
+    -fx-background-insets: 0; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: -qs-line;
+}
+.settings .options .spinner { -fx-pref-width: 160; -fx-padding: 0; }
+.settings .options .spinner:hover, .settings .options #python:hover { -fx-border-color: -qs-hint-edge; }
+.settings .options .spinner:focused, .settings .options #python:focused, .settings .options .button:focused {
+    -fx-border-color: -qs-focus;
+}
+.settings .options .spinner .text-field {
+    -fx-alignment: center; -fx-background-color: transparent; -fx-padding: 0;
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 14px;
+}
+.settings .spinner .increment-arrow-button, .settings .spinner .decrement-arrow-button {
+    -fx-background-color: -qs-shell; -fx-background-insets: 0; -fx-padding: 0 11; -fx-cursor: hand;
+    -fx-border-color: -qs-line; -fx-border-width: 0 0 0 1; -fx-background-radius: 0 5 5 0;
+}
+.settings .spinner .decrement-arrow-button { -fx-border-width: 0 1 0 0; -fx-background-radius: 5 0 0 5; }
+.settings .spinner .increment-arrow-button:hover, .settings .spinner .decrement-arrow-button:hover,
+.settings .options .button:hover { -fx-background-color: -qs-hover; }
+.settings .spinner .increment-arrow-button:pressed, .settings .spinner .decrement-arrow-button:pressed {
+    -fx-background-color: -qs-selected;
+}
+.settings .spinner .increment-arrow, .settings .spinner .decrement-arrow {
+    -fx-shape: "M5 0H7V5H12V7H7V12H5V7H0V5H5Z"; -fx-padding: 6;
+    -fx-background-color: -qs-ink; -fx-background-insets: 0; -fx-rotate: 0;
+}
+.settings .spinner .decrement-arrow { -fx-shape: "M0 0H12V2H0Z"; -fx-padding: 1 6; }
+.settings .options .snippet {
+    -fx-font-family: "JetBrains Mono NL"; -fx-background-color: -qs-shell;
+    -fx-padding: 4 16; -fx-background-radius: 6; -fx-max-height: 128;
+}
+.settings #sampleNumbers { -fx-text-fill: -qs-muted; }
+.settings #sampleCode { -fx-text-fill: -qs-code; }
+.settings .options #python { -fx-padding: 0 10; -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; }
+.settings .options #python:failed { -fx-background-color: -qs-error-bg; -fx-border-color: -qs-error-edge; }
+.settings .validation { -fx-text-fill: -qs-error; -fx-font-size: 12px; }
+.settings .settings-actions {
+    -fx-padding: 12 24; -fx-border-width: 1 0 0 0; -fx-border-color: -qs-line;
+    -fx-background-color: -qs-footer;
+}
+.settings .settings-actions .button { -fx-min-width: 88; }
+.settings .settings-actions .restore { -fx-padding: 6 8; -fx-background-color: transparent; -fx-border-color: transparent; }
+.settings .settings-actions .restore:hover { -fx-background-color: -qs-hover; }
+.settings .settings-actions .restore:focused { -fx-border-color: -qs-focus; }
+.settings .settings-actions .primary { -fx-font-weight: bold; }
 .workspace .text-field { -fx-text-fill: -qs-ink; -fx-prompt-text-fill: -qs-muted; }
 .workspace .text-field:failed { -fx-background-color: -qs-error-bg; }
 .workspace .check-box:selected .mark { -fx-background-color: -qs-accent; }
-.dialog-pane.workspace > .header-panel, .dialog-pane.workspace > .button-bar { -fx-background-color: -qs-shell; }
+/* Shared confirmation, error and help windows. */
+.dialog-pane.studio-dialog { -fx-padding: 0; -fx-background-color: -qs-paper; }
+.studio-dialog > .content { -fx-padding: 0; }
+.studio-dialog .dialog-heading {
+    -fx-padding: 20 24 16 24; -fx-background-color: -qs-shell;
+    -fx-border-color: -qs-line; -fx-border-width: 0 0 1 0;
+}
+.studio-dialog .dialog-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.studio-dialog .dialog-subtitle { -fx-text-fill: -qs-muted; -fx-font-size: 13px; }
+.studio-dialog .dialog-icon {
+    -fx-min-width: 36; -fx-pref-width: 36; -fx-min-height: 36; -fx-max-height: 36;
+    -fx-background-color: -qs-selected; -fx-background-radius: 8;
+}
+.studio-dialog .dialog-icon .ikonli-font-icon { -fx-icon-size: 17; -fx-icon-color: -qs-accent; }
+.studio-dialog .warning { -fx-background-color: -qs-warn-bg; }
+.studio-dialog .warning .ikonli-font-icon { -fx-icon-color: -qs-warn; }
+.studio-dialog .error { -fx-background-color: -qs-error-bg; }
+.studio-dialog .error .ikonli-font-icon { -fx-icon-color: -qs-error; }
+.studio-dialog .dialog-body { -fx-padding: 20 24; }
+.studio-dialog .dialog-scroll, .studio-dialog .dialog-scroll > .viewport {
+    -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-padding: 0;
+}
+.studio-dialog .dialog-message { -fx-line-spacing: 3; }
+.studio-dialog .dialog-detail {
+    -fx-background-color: -qs-inline-code; -fx-background-radius: 6;
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-text-fill: -qs-code;
+    -fx-padding: 10 12; -fx-line-spacing: 2;
+}
+.studio-dialog .help-title { -fx-font-weight: bold; }
+.studio-dialog .help-text { -fx-line-spacing: 4; }
+.studio-dialog .help-text > Text { -fx-fill: -qs-ink; }
+.studio-dialog .exercise-index {
+    -fx-font-size: 12px; -fx-font-weight: bold; -fx-alignment: center;
+    -fx-min-width: 22; -fx-pref-width: 22; -fx-min-height: 22;
+    -fx-text-fill: -qs-accent; -fx-background-color: -qs-selected; -fx-background-radius: 6;
+}
+.studio-dialog > .button-bar > .container {
+    -fx-padding: 12 24; -fx-background-color: -qs-footer;
+    -fx-border-color: -qs-line; -fx-border-width: 1 0 0 0;
+}
+.studio-dialog .button { -fx-min-width: 88; -fx-min-height: 36; }
+.studio-dialog .primary { -fx-font-weight: bold; }
+.studio-dialog .discard { -fx-text-fill: -qs-error; }
+.studio-dialog .discard, .studio-dialog .copy-detail { -fx-background-color: transparent; -fx-border-color: transparent; }
+.studio-dialog .discard:hover { -fx-background-color: -qs-error-bg; }
+.studio-dialog .copy-detail:hover { -fx-background-color: -qs-hover; }
+.studio-dialog .button:focused { -fx-border-color: -qs-focus; }
+
 .workspace .spinner { -fx-background-color: -qs-line; }
-.workspace .tab-header-background { -fx-background-color: -qs-shell; }
 
 /* RichTextFX owns the TextFlow for each virtualized paragraph. */
 #editor.tab-width-1 .paragraph-text { -fx-tab-size: 1; }
@@ -280,27 +693,204 @@
 #editor.tab-width-6 .paragraph-text { -fx-tab-size: 6; }
 #editor.tab-width-7 .paragraph-text { -fx-tab-size: 7; }
 #editor.tab-width-8 .paragraph-text { -fx-tab-size: 8; }
-.workspace .footer #preferences { -fx-padding: 3 6; }
+.workspace .footer #preferences { -fx-padding: 2; }
 .workspace .actions #run, .workspace .actions #pause, .workspace .actions #step,
-.workspace .actions #sourceStep, .workspace .actions #restart { -fx-min-width: 32; }
+.workspace .actions #sourceStep, .workspace .actions #restart { -fx-min-width: 32; -fx-pref-width: 32; -fx-padding: 4 6; }
 .workspace .actions #run .ikonli-font-icon { -fx-icon-color: -qs-pass; }
-.workspace .actions #executionDivider { -fx-padding: 4 6; }
-.workspace .code-area .lineno.breakable { -fx-cursor: hand; }
-.workspace .code-area .lineno.breakable:hover { -fx-text-fill: -qs-error; }
-.workspace .code-area .lineno.breakpoint {
-    -fx-background-color: -qs-underline, -qs-error-bg;
-    -fx-background-insets: 0, 0 0 0 6;
-    -fx-text-fill: -qs-error;
-    -fx-font-weight: bold;
+.workspace .empty-state {
+    -fx-font-family: "Inter"; -fx-font-size: 13px; -fx-text-fill: -qs-muted;
+    -fx-content-display: top; -fx-graphic-text-gap: 12; -fx-padding: 16;
+    -fx-alignment: center; -fx-text-alignment: center;
 }
-.workspace .empty-results { -fx-text-fill: -qs-muted; -fx-padding: 20; -fx-text-alignment: center; }
-.workspace #program .list-cell:selected { -fx-background-color: -qs-selected; }
-.workspace .code-area .lineno.compact-gutter { -fx-padding: 0 6; }
+.workspace .empty-state .ikonli-font-icon { -fx-icon-size: 24; -fx-opacity: 0.65; }
 
-.workspace .worksheet-label {
-    -fx-background-color: -qs-shell;
-    -fx-text-fill: -qs-muted;
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-    -fx-padding: 6 14;
+.workspace .worksheet-header {
+    -fx-min-height: 32; -fx-pref-height: 32; -fx-padding: 0 16;
+    -fx-background-color: -qs-shell; -fx-border-color: -qs-line; -fx-border-width: 0 0 1 0;
 }
+.workspace .worksheet-header .label {
+    -fx-font-size: 12px; -fx-font-weight: bold; -fx-graphic-text-gap: 8; -fx-text-fill: -qs-muted;
+}
+.workspace .worksheet-header:active .label { -fx-text-fill: -qs-ink; }
+.workspace .worksheet-header:active .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.workspace .worksheet-header .worksheet-count { -fx-font-weight: normal; -fx-text-fill: -qs-muted; }
+.workspace .worksheet .rule-name { -fx-font-weight: bold; -fx-fill: -qs-accent; }
+.workspace .worksheet .rule-hit { -rtfx-background-color: -qs-warn-bg; }
+.workspace .worksheet #regexRules .rule-hit { -rtfx-background-color: -qs-selected; }
+.workspace .worksheet .code-area:inactive .paragraph-box:has-caret,
+.workspace .worksheet .code-area:inactive .paragraph-box:has-caret .source-gutter { -fx-background-color: -qs-paper; }
+.workspace .worksheet .code-area:inactive .paragraph-box:has-caret .lineno .text { -fx-fill: -qs-muted; }
+
+/* Syntax tree. Branches and edges convey structure, blue follows the selection. */
+.workspace .syntax-tree, .workspace .syntax-diagram, .workspace .syntax-diagram > .viewport {
+    -fx-padding: 0; -fx-background-color: -qs-paper; -fx-background-insets: 0;
+}
+.workspace .tree-tools { -fx-padding: 8 12 0 16; }
+.workspace .tree-tools .label { -fx-text-fill: -qs-muted; -fx-font-size: 12px; }
+.workspace .tree-tools .tree-location {
+    -fx-border-color: transparent transparent transparent -qs-line;
+    -fx-border-width: 0 0 0 1; -fx-padding: 0 0 0 12;
+}
+.workspace .tree-modes {
+    -fx-background-color: -qs-shell; -fx-background-radius: 8;
+    -fx-border-color: -qs-line; -fx-border-radius: 8; -fx-padding: 2;
+}
+.workspace .tree-modes .toggle-button {
+    -fx-pref-width: 32; -fx-pref-height: 26; -fx-padding: 4 8; -fx-cursor: hand;
+    -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 6;
+    -fx-border-color: transparent; -fx-border-radius: 6;
+}
+.workspace .tree-modes .toggle-button:hover { -fx-background-color: -qs-hover; }
+.workspace .tree-modes .toggle-button:selected { -fx-background-color: -qs-selected; }
+.workspace .tree-modes .toggle-button:selected .ikonli-font-icon { -fx-icon-color: -qs-accent; }
+.workspace .tree-modes .toggle-button:focus-visible { -fx-border-color: -qs-focus; }
+.workspace .syntax-diagram .tree-edge {
+    -fx-fill: transparent; -fx-stroke: -qs-hint-edge; -fx-stroke-width: 2; -fx-stroke-line-cap: round;
+}
+.workspace .syntax-diagram .tree-edge:ancestor { -fx-stroke: -qs-accent; -fx-stroke-width: 3; }
+.workspace .syntax-diagram .syntax-node {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 15px; -fx-padding: 0 8;
+    -fx-background-color: -qs-paper; -fx-background-radius: 8; -fx-border-radius: 8;
+    -fx-border-color: -qs-header-edge; -fx-text-fill: -qs-code;
+}
+.workspace .syntax-diagram .syntax-node.branch {
+    -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-color: -qs-document;
+    -fx-border-color: -qs-hint-edge; -fx-text-fill: -qs-accent;
+}
+.workspace .syntax-diagram:compact .syntax-node, .workspace .syntax-diagram:compact .syntax-node.branch {
+    -fx-font-size: 14px; -fx-padding: 0 4;
+}
+.workspace .syntax-diagram .syntax-node.branch:hover, .workspace .syntax-diagram .syntax-node:hover { -fx-background-color: -qs-hover; -fx-border-color: -qs-focus; }
+.workspace .syntax-diagram .syntax-node.branch:ancestor, .workspace .syntax-diagram .syntax-node:ancestor {
+    -fx-background-color: -qs-selected; -fx-border-color: -qs-accent; -fx-text-fill: -qs-accent;
+}
+.workspace .syntax-diagram .syntax-node.branch:selected, .workspace .syntax-diagram .syntax-node:selected {
+    -fx-background-color: -qs-accent; -fx-border-color: -qs-accent; -fx-text-fill: -qs-paper; -fx-font-weight: bold;
+}
+.workspace .syntax-diagram:focus-visible { -fx-background-color: -qs-focus, -qs-paper; -fx-background-insets: 0, 1; -fx-padding: 1; }
+.workspace .syntax-tree .tree-view { -fx-fixed-cell-size: 28; -fx-padding: 8; }
+.workspace .syntax-tree .tree-cell {
+    -fx-background-color: transparent; -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 14px;
+    -fx-text-fill: -qs-code; -fx-graphic-text-gap: 0; -fx-background-radius: 6; -fx-padding: 0 4;
+}
+.workspace .syntax-tree .tree-cell:filled:hover { -fx-background-color: -qs-hover; }
+.workspace .syntax-tree .tree-cell:filled:selected { -fx-background-color: -qs-selected; -fx-text-fill: -qs-accent; }
+.workspace .syntax-tree .tree-cell:branch {
+    -fx-font-weight: bold; -fx-text-fill: -qs-accent;
+}
+.workspace .syntax-tree .outline-guides { -fx-fill: transparent; -fx-stroke: -qs-line; -fx-stroke-width: 1; }
+.workspace .syntax-tree .tree-cell:selected .outline-guides { -fx-stroke: -qs-hint-edge; }
+.workspace .syntax-tree .outline-stem { -fx-opacity: 0; }
+.workspace .syntax-tree .tree-cell:branch:expanded .outline-stem { -fx-opacity: 1; }
+.workspace .syntax-tree .outline-chevron, .workspace .syntax-tree .outline-tag {
+    -fx-fill: transparent; -fx-stroke: -qs-muted; -fx-stroke-line-join: round; -fx-stroke-line-cap: round;
+    -fx-stroke-width: 1.4;
+}
+.workspace .syntax-tree .outline-chevron { -fx-stroke: -qs-accent; -fx-stroke-width: 2; }
+.workspace .syntax-tree .tree-cell:expanded .outline-chevron { -fx-rotate: 90; }
+.workspace .syntax-tree .tree-cell:selected .outline-tag { -fx-stroke: -qs-accent; }
+
+/* The parser controls the order of the trace. Align the grammar and value arrows separately. */
+.workspace #reductionTrace .column-header.trace-step .label, .workspace #reductionTrace .table-cell.trace-step {
+    -fx-alignment: center; -fx-text-fill: -qs-muted;
+}
+.workspace #reductionTrace .trace-rule, .workspace #reductionTrace .trace-value { -fx-graphic-text-gap: 8; }
+.workspace #reductionTrace .trace-left { -fx-text-fill: -qs-accent; -fx-font-weight: bold; }
+.workspace #reductionTrace .trace-arrow { -fx-text-fill: -qs-muted; }
+.workspace #reductionTrace .trace-value { -fx-text-fill: -qs-pass; -fx-font-weight: bold; }
+.workspace #reductionTrace .trace-expression {
+    -fx-text-fill: -qs-code; -fx-font-weight: normal; -fx-alignment: center-right;
+}
+
+.workspace #diagnosticList { -fx-padding: 4 0; }
+.workspace #diagnosticList .list-cell {
+    -fx-padding: 10 14; -fx-background-radius: 6; -fx-background-insets: 0 4;
+}
+.workspace #diagnosticList .list-cell:filled:selected { -fx-background-color: -qs-selected; }
+.workspace #diagnosticList .ikonli-font-icon { -fx-icon-color: -qs-underline; -fx-icon-size: 13; }
+.workspace .diagnostic-message { -fx-min-height: 20; -fx-line-spacing: 2; }
+.workspace .diagnostic-message > Text { -fx-fill: -qs-ink; }
+.workspace .inline-code {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-text-fill: -qs-code;
+    -fx-background-color: -qs-inline-code; -fx-background-radius: 4; -fx-padding: 0 4; -fx-min-height: 20;
+}
+.workspace #diagnosticList .diagnostic-context { -fx-font-size: 12px; -fx-text-fill: -qs-muted; }
+.workspace #diagnosticList .diagnostic-detail {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px; -fx-text-fill: -qs-code;
+    -fx-background-color: -qs-inline-code; -fx-background-radius: 6; -fx-padding: 6 8;
+}
+.workspace #compilerLog { -fx-font-size: 13px; -fx-padding: 12 16; }
+.workspace #compilerLog .paragraph-box:has-caret { -fx-background-color: transparent; }
+.workspace #compilerLog .paragraph-text { -fx-padding: 0 0 2 0; }
+.workspace #compilerLog .log-muted { -fx-fill: -qs-muted; }
+.workspace #compilerLog .log-location { -fx-fill: -qs-code; }
+.workspace #compilerLog .log-link { -fx-fill: -qs-accent; -fx-font-weight: bold; -fx-cursor: hand; }
+.workspace #compilerLog .log-link:hover { -fx-underline: true; }
+.tooltip.frame-tip .text { -fx-fill: white; }
+.workspace #compilerLog .log-error { -fx-fill: -qs-error; -fx-font-weight: bold; }
+
+/* Keep the 14px hit area while the visible thumb expands from 6px to 8px on hover. */
+.workspace .scroll-bar, .studio-select .scroll-bar {
+    -fx-background-color: -qs-paper; -fx-background-insets: 0; -fx-padding: 0;
+}
+.workspace .scroll-bar:horizontal, .studio-select .scroll-bar:horizontal {
+    -fx-pref-height: 14; -fx-min-height: 14;
+}
+.workspace .scroll-bar:vertical, .studio-select .scroll-bar:vertical {
+    -fx-pref-width: 14; -fx-min-width: 14;
+}
+.workspace .scroll-bar .track, .workspace .scroll-bar .track-background,
+.studio-select .scroll-bar .track, .studio-select .scroll-bar .track-background {
+    -fx-background-color: transparent; -fx-background-insets: 0;
+}
+.workspace .scroll-bar .thumb, .studio-select .scroll-bar .thumb {
+    -fx-background-color: -qs-muted; -fx-background-insets: 4; -fx-background-radius: 6;
+    -fx-opacity: 0.44;
+}
+.workspace .scroll-bar .thumb:hover, .studio-select .scroll-bar .thumb:hover { -fx-background-insets: 3; -fx-opacity: 0.72; }
+.workspace .scroll-bar .thumb:pressed, .studio-select .scroll-bar .thumb:pressed {
+    -fx-background-color: -qs-accent; -fx-background-insets: 3; -fx-opacity: 0.88;
+}
+.workspace .scroll-bar .increment-button, .workspace .scroll-bar .decrement-button,
+.workspace .scroll-bar .increment-arrow, .workspace .scroll-bar .decrement-arrow,
+.studio-select .scroll-bar .increment-button, .studio-select .scroll-bar .decrement-button,
+.studio-select .scroll-bar .increment-arrow, .studio-select .scroll-bar .decrement-arrow {
+    -fx-padding: 0; -fx-background-color: transparent; -fx-shape: null;
+}
+.workspace .corner { -fx-background-color: -qs-paper; }
+
+/* Project test results stay selectable, including mismatches that span several lines. */
+.project-tests .masthead {
+    -fx-background-color: -qs-header; -fx-border-color: -qs-header-edge; -fx-padding: 12 16;
+}
+.project-tests .brand { -fx-font-size: 15px; -fx-graphic-text-gap: 8; }
+.project-tests .brand .ikonli-font-icon { -fx-icon-color: -qs-accent; -fx-icon-size: 15; }
+.project-tests .footer { -fx-background-color: -qs-footer; -fx-padding: 6 12; }
+.project-tests .test-count { -fx-font-size: 13px; -fx-text-fill: -qs-muted; -fx-graphic-text-gap: 8; }
+.project-tests .test-count .label { -fx-font-size: 13px; -fx-font-weight: bold; }
+.project-tests .test-count .all-passed { -fx-text-fill: -qs-pass; }
+.project-tests .test-count .has-failures { -fx-text-fill: -qs-ink; }
+.project-tests #testReport { -fx-background-color: -qs-paper; -fx-padding: 8 16; }
+.project-tests #testReport .paragraph-text { -fx-padding: 6 0; -fx-line-spacing: 2; }
+.project-tests #testReport .text { -fx-fill: -qs-ink; -fx-font-family: "Inter"; -fx-font-size: 14px; }
+.project-tests #testReport .test-pass, .project-tests #testReport .test-fail {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-weight: bold; -fx-font-size: 14px;
+}
+.project-tests #testReport .test-pass { -fx-fill: -qs-pass; }
+.project-tests #testReport .test-fail { -fx-fill: -qs-error; }
+.project-tests #testReport .test-field { -fx-fill: -qs-muted; -fx-font-size: 13px; }
+.project-tests #testReport .test-caption, .project-tests #testReport .test-detail, .project-tests #testReport .test-actual {
+    -fx-font-family: "JetBrains Mono NL"; -fx-font-size: 13px;
+}
+.project-tests #testReport .test-caption { -fx-fill: -qs-muted; }
+.project-tests #testReport .selection { -fx-fill: -qs-selected; }
+
+.project-tests #testReport .paragraph-text.expected-line {
+    -fx-background-color: -qs-shell; -fx-background-radius: 6 6 0 0; -fx-background-insets: 0 0 0 16;
+    -fx-padding: 6 8 2 24;
+}
+.project-tests #testReport .paragraph-text.actual-line {
+    -fx-background-color: -qs-shell; -fx-background-radius: 0 0 6 6; -fx-background-insets: 0 0 0 16;
+    -fx-padding: 2 8 6 24;
+}
+.project-tests #testReport .test-actual { -fx-fill: -qs-error; }

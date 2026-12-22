@@ -19,7 +19,7 @@
     "TIMES": "operator"
   },
   "guide": {
-    "en": "Each operator comes before two operands. Compile + 3 * 4 5 and compare the tree with the reductions. Why does 4 × 5 happen first?",
-    "es": "Cada operador precede a sus dos operandos. Compila + 3 * 4 5 y compara el árbol con las reducciones. ¿Por qué se calcula primero 4 × 5?"
+    "en": "Each operator precedes two operands. Compile `+ 3 * 4 5` with `F7`.\n\nCompare the syntax tree with the reductions. Why does `4 × 5` happen first?",
+    "es": "Cada operador precede a dos operandos. Compila `+ 3 * 4 5` con `F7`.\n\nCompara el árbol sintáctico con las reducciones. ¿Por qué se calcula primero `4 × 5`?"
   }
 }

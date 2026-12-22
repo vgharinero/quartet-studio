@@ -3,118 +3,102 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import vgh.quartet.studio.ui.StudioSelect?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="vgh.quartet.studio.ui.MainController"
       styleClass="workspace">
     <HeaderBar fx:id="header" styleClass="masthead">
         <leading>
-            <HBox alignment="CENTER_LEFT" spacing="8">
-                <ImageView fx:id="logo" fitWidth="21" fitHeight="21">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <ImageView fx:id="logo" fitWidth="20" fitHeight="20">
                     <image><Image url="@../quartet.png"/></image>
                 </ImageView>
                 <MenuBar fx:id="menuBar" minWidth="-Infinity"/>
+                <HBox fx:id="projectSlot" alignment="CENTER_LEFT" spacing="10">
+                    <Region styleClass="header-rule"/>
+                    <MenuButton fx:id="projectName" maxWidth="208"><graphic><FontIcon iconLiteral="fas-folder-open"/></graphic></MenuButton>
+                </HBox>
             </HBox>
         </leading>
         <trailing>
-            <HBox alignment="CENTER_RIGHT" spacing="8">
-                <Button fx:id="back" onAction="#resumeWorkspace" visible="false" managed="false"><graphic><FontIcon iconLiteral="fas-arrow-left"/></graphic></Button>
-                <HBox fx:id="languageSlot" alignment="CENTER_RIGHT"><ChoiceBox fx:id="language" prefWidth="108"/></HBox>
-            </HBox>
+            <StackPane alignment="CENTER_RIGHT">
+                <HBox fx:id="startActions" alignment="CENTER_RIGHT" spacing="8">
+                    <Button fx:id="back" onAction="#resumeWorkspace" visible="false" managed="false"><graphic><FontIcon iconLiteral="fas-arrow-left"/></graphic></Button>
+                    <HBox fx:id="languageSlot" alignment="CENTER_RIGHT"><StudioSelect fx:id="language" prefWidth="140"/></HBox>
+                </HBox>
+                <HBox fx:id="workspaceActions" styleClass="actions" alignment="CENTER_RIGHT" spacing="6">
+                    <StudioSelect fx:id="calcStage" visible="false" managed="false"
+                              minWidth="164" prefWidth="164" visibleRowCount="4"/>
+                    <Button fx:id="scan" onAction="#scan"><graphic><FontIcon iconLiteral="fas-highlighter"/></graphic></Button>
+                    <Button fx:id="compile" onAction="#compile" styleClass="primary"><graphic><FontIcon iconLiteral="fas-cogs"/></graphic></Button>
+                    <Region fx:id="executionDivider" styleClass="header-rule"/>
+                    <Button fx:id="run" contentDisplay="GRAPHIC_ONLY" onAction="#run"><graphic><FontIcon iconLiteral="fas-play"/></graphic></Button>
+                    <Button fx:id="pause" contentDisplay="GRAPHIC_ONLY" onAction="#pause"><graphic><FontIcon iconLiteral="fas-pause"/></graphic></Button>
+                    <Button fx:id="sourceStep" contentDisplay="GRAPHIC_ONLY" onAction="#sourceStep"><graphic><FontIcon iconLiteral="fas-level-down-alt"/></graphic></Button>
+                    <Button fx:id="step" contentDisplay="GRAPHIC_ONLY" onAction="#step"><graphic><FontIcon iconLiteral="fas-step-forward"/></graphic></Button>
+                    <Button fx:id="restart" contentDisplay="GRAPHIC_ONLY" onAction="#restart"><graphic><FontIcon iconLiteral="fas-redo"/></graphic></Button>
+                </HBox>
+            </StackPane>
         </trailing>
     </HeaderBar>
     <StackPane fx:id="start" VBox.vgrow="ALWAYS" styleClass="launch">
-        <VBox alignment="CENTER_LEFT" maxWidth="860" maxHeight="-Infinity" spacing="18">
-            <HBox alignment="CENTER_LEFT" spacing="12">
+        <HBox maxWidth="912" maxHeight="-Infinity" spacing="64" alignment="CENTER_LEFT">
+            <VBox styleClass="launch-project" minWidth="272" prefWidth="272" maxHeight="-Infinity" spacing="24">
+                <VBox spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <ImageView fitWidth="36" fitHeight="36">
+                            <image><Image url="@../quartet.png"/></image>
+                        </ImageView>
+                        <Label text="Quartet Studio" styleClass="launch-brand"/>
+                    </HBox>
+                    <Label fx:id="startHint" wrapText="true" styleClass="launch-hint"/>
+                </VBox>
+                <VBox spacing="8">
+                    <Button fx:id="browse" onAction="#browseProject" styleClass="primary" maxWidth="Infinity">
+                        <graphic><StackPane prefWidth="16"><FontIcon iconLiteral="fas-folder-open"/></StackPane></graphic>
+                    </Button>
+                    <Button fx:id="openIr" onAction="#openQuartets" maxWidth="Infinity">
+                        <graphic><StackPane prefWidth="16"><FontIcon iconLiteral="fas-file-code"/></StackPane></graphic>
+                    </Button>
+                    <Button fx:id="importStart" onAction="#importResults" maxWidth="Infinity">
+                        <graphic><StackPane prefWidth="16"><FontIcon iconLiteral="fas-file-import"/></StackPane></graphic>
+                    </Button>
+                </VBox>
+                <MenuButton fx:id="recent" maxWidth="Infinity">
+                    <graphic><StackPane prefWidth="16"><FontIcon iconLiteral="fas-history"/></StackPane></graphic>
+                </MenuButton>
+            </VBox>
+            <VBox spacing="8" HBox.hgrow="ALWAYS" minWidth="0">
                 <Label fx:id="chooseTitle" styleClass="launch-title"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="regex" onAction="#openRegex">
-                    <graphic><FontIcon iconLiteral="fas-flask"/></graphic>
-                </Button>
-            </HBox>
-            <HBox spacing="15" prefHeight="194">
-                <Button fx:id="lexer" onAction="#openLexer" contentDisplay="GRAPHIC_ONLY" styleClass="example" HBox.hgrow="ALWAYS" prefWidth="270" maxWidth="Infinity">
-                    <graphic>
-                        <VBox spacing="10" alignment="CENTER_LEFT" mouseTransparent="true">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <FontIcon iconLiteral="fas-highlighter" styleClass="example-icon"/>
-                                <Label fx:id="lexerTitle" styleClass="example-title"/>
-                            </HBox>
-                            <Label fx:id="lexerDescription" wrapText="true" minHeight="68" prefHeight="68" styleClass="example-description"/>
-                            <Label text="score2 = score + 1" styleClass="snippet"/>
-                        </VBox>
-                    </graphic>
-                </Button>
-                <Button fx:id="prefix" onAction="#openPrefix" contentDisplay="GRAPHIC_ONLY" styleClass="example" HBox.hgrow="ALWAYS" prefWidth="270" maxWidth="Infinity">
-                    <graphic>
-                        <VBox spacing="10" alignment="CENTER_LEFT" mouseTransparent="true">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <FontIcon iconLiteral="fas-sitemap" styleClass="example-icon"/>
-                                <Label text="Prefix" styleClass="example-title"/>
-                            </HBox>
-                            <Label fx:id="prefixDescription" wrapText="true" minHeight="68" prefHeight="68" styleClass="example-description"/>
-                            <Label text="+ 3 * 4 5" styleClass="snippet"/>
-                        </VBox>
-                    </graphic>
-                </Button>
-                <Button fx:id="lava" onAction="#openLava" contentDisplay="GRAPHIC_ONLY" styleClass="example" HBox.hgrow="ALWAYS" prefWidth="270" maxWidth="Infinity">
-                    <graphic>
-                        <VBox spacing="10" alignment="CENTER_LEFT" mouseTransparent="true">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <FontIcon iconLiteral="fas-code" styleClass="example-icon"/>
-                                <Label text="Lava" styleClass="example-title"/>
-                            </HBox>
-                            <Label fx:id="lavaDescription" wrapText="true" minHeight="68" prefHeight="68" styleClass="example-description"/>
-                            <Label text="while (x &lt; 3) { … }" styleClass="snippet"/>
-                        </VBox>
-                    </graphic>
-                </Button>
-            </HBox>
-            <Label fx:id="customTitle" styleClass="custom-title"/>
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <Button fx:id="browse" onAction="#browseProject" styleClass="primary">
-                    <graphic><FontIcon iconLiteral="fas-folder-open"/></graphic>
-                </Button>
-                <Button fx:id="openIr" onAction="#openQuartets">
-                    <graphic><FontIcon iconLiteral="fas-file-code"/></graphic>
-                </Button>
-                <Button fx:id="importStart" onAction="#importResults">
-                    <graphic><FontIcon iconLiteral="fas-file-import"/></graphic>
-                </Button>
-            </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="14">
-                <MenuButton fx:id="recent"><graphic><FontIcon iconLiteral="fas-history"/></graphic></MenuButton>
-                <Label fx:id="startHint" wrapText="true" styleClass="launch-hint"/>
-            </HBox>
-        </VBox>
+                <Button fx:id="lexer" onAction="#openLexer" styleClass="example"/>
+                <Button fx:id="prefix" onAction="#openPrefix" styleClass="example"/>
+                <Button fx:id="lava" onAction="#openLava" styleClass="example"/>
+                <Button fx:id="regex" onAction="#openRegex" styleClass="example"/>
+            </VBox>
+        </HBox>
     </StackPane>
     <VBox fx:id="workbench" visible="false" managed="false" VBox.vgrow="ALWAYS">
-        <HBox styleClass="actions" spacing="8" alignment="CENTER_LEFT">
-            <MenuButton fx:id="projectName" minWidth="105" maxWidth="345"><graphic><FontIcon iconLiteral="fas-folder-open"/></graphic></MenuButton>
-            <Region minWidth="14"/>
-            <ChoiceBox fx:id="calcStage" visible="false" managed="false" minWidth="148"/>
-            <Button fx:id="scan" onAction="#scan"><graphic><FontIcon iconLiteral="fas-highlighter"/></graphic></Button>
-            <Button fx:id="compile" onAction="#compile" styleClass="primary"><graphic><FontIcon iconLiteral="fas-cogs"/></graphic></Button>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Separator fx:id="executionDivider" orientation="VERTICAL"/>
-            <Button fx:id="run" contentDisplay="GRAPHIC_ONLY" onAction="#run"><graphic><FontIcon iconLiteral="fas-play"/></graphic></Button>
-            <Button fx:id="pause" contentDisplay="GRAPHIC_ONLY" onAction="#pause"><graphic><FontIcon iconLiteral="fas-pause"/></graphic></Button>
-            <Button fx:id="sourceStep" contentDisplay="GRAPHIC_ONLY" onAction="#sourceStep"><graphic><FontIcon iconLiteral="fas-level-down-alt"/></graphic></Button>
-            <Button fx:id="step" contentDisplay="GRAPHIC_ONLY" onAction="#step"><graphic><FontIcon iconLiteral="fas-step-forward"/></graphic></Button>
-            <Button fx:id="restart" contentDisplay="GRAPHIC_ONLY" onAction="#restart"><graphic><FontIcon iconLiteral="fas-redo"/></graphic></Button>
-        </HBox>
-
         <SplitPane fx:id="panels" dividerPositions="0.35,0.76" VBox.vgrow="ALWAYS">
             <VBox minWidth="180">
-                <HBox styleClass="section" alignment="CENTER_LEFT" spacing="8">
-                    <FontIcon iconLiteral="fas-file-code"/>
-                    <Label fx:id="filename" styleClass="title"/>
-                    <Region HBox.hgrow="ALWAYS"/>
+                <HBox styleClass="section,documents" alignment="CENTER_LEFT" spacing="4">
+                    <TabPane fx:id="sourceTabs" tabClosingPolicy="SELECTED_TAB" tabMaxWidth="184"
+                             HBox.hgrow="ALWAYS" minWidth="0" maxHeight="32" />
+                    <HBox fx:id="singleSource" styleClass="current-doc" alignment="CENTER_LEFT" spacing="8">
+                        <FontIcon iconLiteral="fas-file-code"/>
+                        <Label fx:id="filename"/>
+                        <FontIcon fx:id="modified" iconLiteral="fas-circle"/>
+                    </HBox>
+                    <Region HBox.hgrow="SOMETIMES"/>
                     <Button fx:id="guide" onAction="#showGuide" contentDisplay="GRAPHIC_ONLY" minWidth="-Infinity"><graphic><FontIcon iconLiteral="fas-book-open"/></graphic></Button>
                 </HBox>
                 <HBox fx:id="findBar" visible="false" managed="false" alignment="CENTER_LEFT" styleClass="find-bar">
-                    <TextField fx:id="query" HBox.hgrow="ALWAYS" minWidth="65" onAction="#findNext"/>
-                    <Button fx:id="previous" onAction="#findPrevious"><graphic><FontIcon iconLiteral="fas-angle-up"/></graphic></Button>
-                    <Button fx:id="following" onAction="#findNext"><graphic><FontIcon iconLiteral="fas-angle-down"/></graphic></Button>
-                    <Button fx:id="hideFind" onAction="#hideFind"><graphic><FontIcon iconLiteral="fas-times"/></graphic></Button>
+                    <HBox alignment="CENTER_LEFT" styleClass="find-field" HBox.hgrow="ALWAYS" minWidth="0">
+                        <FontIcon iconLiteral="fas-search" styleClass="find-icon"/>
+                        <TextField fx:id="query" HBox.hgrow="ALWAYS" minWidth="0"/>
+                        <Label fx:id="matchCount" minWidth="-Infinity"/>
+                    </HBox>
+                    <Button fx:id="previous"><graphic><FontIcon iconLiteral="fas-chevron-up"/></graphic></Button>
+                    <Button fx:id="following"><graphic><FontIcon iconLiteral="fas-chevron-down"/></graphic></Button>
+                    <Button fx:id="hideFind"><graphic><FontIcon iconLiteral="fas-times"/></graphic></Button>
                 </HBox>
                 <StackPane fx:id="editorPane" VBox.vgrow="ALWAYS"/>
             </VBox>
@@ -124,26 +108,33 @@
             <SplitPane fx:id="execution" orientation="VERTICAL" dividerPositions="0.58" minWidth="175">
                 <VBox>
                     <HBox styleClass="section" alignment="CENTER_LEFT" spacing="8">
-                        <Label fx:id="memoryTitle" styleClass="title"/>
+                        <Label fx:id="memoryTitle" styleClass="title"><graphic><FontIcon iconLiteral="fas-memory"/></graphic></Label>
                     </HBox>
-                    <ListView fx:id="memory" VBox.vgrow="ALWAYS" styleClass="mono"/>
+                    <TableView fx:id="memory" VBox.vgrow="ALWAYS" minHeight="0"/>
                 </VBox>
                 <VBox>
                     <HBox styleClass="section" alignment="CENTER_LEFT" spacing="8">
-                        <Label fx:id="outputTitle" styleClass="title"/>
+                        <Label fx:id="outputTitle" styleClass="title"><graphic><FontIcon iconLiteral="fas-terminal"/></graphic></Label>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="copyOutput" onAction="#copyOutput" contentDisplay="GRAPHIC_ONLY" minWidth="-Infinity">
+                            <graphic><FontIcon iconLiteral="far-copy"/></graphic>
+                        </Button>
                     </HBox>
-                    <TextArea fx:id="output" editable="false" wrapText="true" VBox.vgrow="ALWAYS" styleClass="mono"/>
+                    <StackPane VBox.vgrow="ALWAYS" minHeight="0">
+                        <TextArea fx:id="output" editable="false" wrapText="true" styleClass="mono" minHeight="0"/>
+                        <Label fx:id="outputEmpty" styleClass="runtime-empty" mouseTransparent="true"/>
+                    </StackPane>
                 </VBox>
             </SplitPane>
         </SplitPane>
     </VBox>
-    <HBox fx:id="footer" styleClass="footer" alignment="CENTER_LEFT" spacing="14">
-        <Button fx:id="preferences" onAction="#showSettings" contentDisplay="GRAPHIC_ONLY"><graphic><FontIcon iconLiteral="fas-cog"/></graphic></Button>
+    <HBox fx:id="footer" styleClass="footer" alignment="CENTER_LEFT" spacing="16">
         <Label fx:id="status" minWidth="40" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
         <Label fx:id="counter" styleClass="sub" minWidth="-Infinity"/>
         <Button fx:id="diagnostics" onAction="#showErrors" minWidth="-Infinity"><graphic><FontIcon iconLiteral="fas-exclamation-circle"/></graphic></Button>
         <Label fx:id="position" styleClass="sub" minWidth="-Infinity"/>
         <Label fx:id="dialect" styleClass="sub" maxWidth="135"/>
         <HBox fx:id="footerLanguage" alignment="CENTER_RIGHT"/>
+        <Button fx:id="preferences" onAction="#showSettings" contentDisplay="GRAPHIC_ONLY"><graphic><FontIcon iconLiteral="fas-cog"/></graphic></Button>
     </HBox>
 </VBox>

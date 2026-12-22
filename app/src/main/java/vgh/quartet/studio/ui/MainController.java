@@ -1,19 +1,25 @@
 package vgh.quartet.studio.ui;
 
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.concurrent.Task;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.event.MouseOverTextEvent;
-import org.fxmisc.richtext.LineNumberFactory;
+import org.kordamp.ikonli.javafx.FontIcon;
+import vgh.quartet.studio.QuartetStudioApp;
+import vgh.quartet.studio.ir.Quad;
 import vgh.quartet.studio.model.CompilerMetadata;
 import vgh.quartet.studio.model.RunResult;
 import vgh.quartet.studio.runtime.ExecutionContext;
@@ -30,12 +36,23 @@ import java.util.prefs.Preferences;
 public class MainController {
     @FXML private Button compile, run, pause, step, sourceStep, restart, scan, lexer, guide, diagnostics;
     @FXML private Button previous, following, hideFind;
-    @FXML private Label filename, memoryTitle, outputTitle, status, counter, position, dialect, lexerTitle, lexerDescription;
+    @FXML private Label filename, memoryTitle, outputTitle, status, counter, position, dialect;
     @FXML private StackPane editorPane, start;
     @FXML private VBox workbench;
     @FXML private HBox languageSlot, footerLanguage, findBar;
     @FXML private TextField query;
-    @FXML private Separator executionDivider;
+    @FXML private Label matchCount;
+    private EditorFind search;
+    @FXML private Region header, executionDivider;
+    @FXML private HBox startActions, workspaceActions, projectSlot;
+    @FXML private FontIcon modified;
+    private final FontIcon successIcon = new FontIcon("fas-check-circle");
+    private final FontIcon failureIcon = new FontIcon("fas-exclamation-circle");
+    private final FontIcon runningIcon = statusIcon("fas-play", "running");
+    private final FontIcon pauseIcon = statusIcon("fas-pause", "paused");
+    private final FontIcon breakpointIcon = statusIcon("fas-circle", "breakpoint");
+    private final FontIcon limitIcon = statusIcon("fas-exclamation-triangle", "paused");
+    private final FontIcon busyIcon = statusIcon("fas-hourglass-half", "busy");
     @FXML private SplitPane panels, execution;
     @FXML private MenuBar menuBar;
     @FXML private javafx.scene.image.ImageView logo;
@@ -48,87 +65,79 @@ public class MainController {
     @FXML private MenuButton projectName, recent;
     private WorkspaceLayout layout;
     private AnalysisTabs analysis;
-    private DebugMap mapping = DebugMap.EMPTY;
-    private final Set<Integer> breakpoints = new HashSet<>();
-    private int stoppedAt = -1;
     private StudioMenus menus;
+    private StudioDialog exerciseGuide;
     private Menu runMenu;
     private CheckMenuItem runtimePanel;
     private final StudioMotion motion = new StudioMotion();
-    private RunEngine.Invocation lastRun;
-    private SourceHighlights highlights;
     private final Label hover = new Label();
-    @FXML private Label chooseTitle, prefixDescription, lavaDescription, customTitle, startHint;
+    @FXML private Label chooseTitle, startHint;
     @FXML private Button back, regex, prefix, lava, browse, openIr, importStart;
-    @FXML private TabPane tabs;
-    @FXML private ChoiceBox<String> language;
-    @FXML private ChoiceBox<String> calcStage;
+    @FXML private TabPane tabs, sourceTabs;
+    @FXML private HBox singleSource;
+    private SourceDocument current = new SourceDocument();
+    private MenuItem undo, redo;
+    private int untitledCount;
+    private boolean switchingSource;
+    @FXML private StudioSelect<String> language, calcStage;
     private static final List<String> CALC_STAGES = List.of("lexer", "parser", "semantics", "codegen");
-    @FXML private ListView<String> memory;
+    @FXML private TableView<RuntimeTables.MemoryEntry> memory;
     @FXML private TextArea output;
 
-    private final WorksheetEditor document = new WorksheetEditor();
-    private final CodeArea editor = document.input;
-    private final ExecutionMarker marker = new ExecutionMarker(editor);
-    private final ListView<String> program = new ListView<>();
+    private final TableView<Quad> program = new TableView<>();
+    private RuntimeTables runtimeTables;
+    @FXML private Label outputEmpty;
+    @FXML private Button copyOutput;
+    private final PauseTransition copied = new PauseTransition(Duration.seconds(1.2));
     private final StarterProjects starters = new StarterProjects();
     private final CompilerRegistry registry = new CompilerRegistry();
     private final Timeline clock = new Timeline(new KeyFrame(Duration.millis(90), e -> tick()));
     private final Preferences settings = Preferences.userNodeForPackage(MainController.class);
-    private final Set<String> changed = new HashSet<>();
     private StudioSettings options = StudioSettings.load(settings);
     private static final PseudoClass SUCCESS = PseudoClass.getPseudoClass("success");
-    private static final PseudoClass CURRENT = PseudoClass.getPseudoClass("current");
     private static final PseudoClass FAILED = PseudoClass.getPseudoClass("failed");
     private ResourceBundle labels;
     private CompilerMetadata compiler;
-    private RunResult result;
-    private ExecutionContext ctx;
-    private String message = "welcome", detail = "", saved = "";
-    private Path source;
-    private boolean busy, fault, bundledProject, projectTests;
-    private ExecutionFault executionFault;
-    private int steps;
-    private int last = -1;
+    private boolean busy, bundledProject, projectTests;
 
     @FXML public void initialize() {
-        editor.setId("editor");
+
         layout = new WorkspaceLayout(settings, panels, execution);
         configureMenus();
         menuBar.setUseSystemMenuBar(System.getProperty("os.name").startsWith("Mac"));
+        header.widthProperty().addListener(o -> updateHeader());
+        var projectHint = new Tooltip();
+        projectHint.textProperty().bind(projectName.textProperty());
+        projectName.setTooltip(projectHint);
         start.sceneProperty().addListener((o, old, scene) -> StudioTheme.apply(scene, options.theme()));
         javafx.application.Platform.getPreferences().colorSchemeProperty().addListener((o, old, value) -> {
             if (options.theme() == StudioSettings.Theme.SYSTEM) StudioTheme.apply(start.getScene(), options.theme());
         });
         motion.tabs(tabs);
-        for (var card : List.of(lexer, prefix, lava)) motion.lift(card);
-        query.textProperty().addListener(o -> query.pseudoClassStateChanged(FAILED, false));
-        findBar.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
-                hideFind();
-                event.consume();
-            } else if (event.isShiftDown() && event.getCode() == javafx.scene.input.KeyCode.ENTER) {
-                findPrevious();
-                event.consume();
-            }
+        tabs.widthProperty().addListener(o -> {
+            if (analysis != null) analysis.updateDensity();
         });
+        for (var card : List.of(lexer, prefix, lava, regex)) motion.lift(card);
+        search = new EditorFind(findBar, query, matchCount, previous, following, hideFind);
         applyPreferences(options);
         hover.setVisible(false);
         hover.setManaged(false);
         hover.setMouseTransparent(true);
         hover.setWrapText(true);
         hover.getStyleClass().add("source-hint");
-        editorPane.getChildren().addAll(document.view(), hover);
-        for (var area : List.of(editor, document.rules)) {
-            area.setMouseOverTextDelay(java.time.Duration.ofMillis(300));
-            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_BEGIN, e -> {
-                if (highlights == null) return;
-                int index = document.offset(area) + e.getCharacterIndex();
-                var point = e.getScreenPosition();
-                showHint(highlights.hint(index), highlights.isError(index), point.getX(), point.getY());
-            });
-            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_END, e -> hover.setVisible(false));
-        }
+        editorPane.getChildren().addAll(current.document.view(), hover);
+        setupDocument(current);
+        sourceTabs.getTabs().add(current);
+        updateSourceStrip();
+        sourceTabs.getSelectionModel().selectedItemProperty().addListener((o, old, selected) -> {
+            if (selected instanceof SourceDocument next && next != current) activate(next);
+        });
+        editorPane.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (findBar.isVisible() && event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                search.hide();
+                event.consume();
+            }
+        });
         editorPane.setOnMouseExited(e -> hover.setVisible(false));
         editorPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             hover.setVisible(false);
@@ -142,78 +151,120 @@ public class MainController {
         editorPane.widthProperty().addListener(o -> hover.setVisible(false));
         editorPane.heightProperty().addListener(o -> hover.setVisible(false));
         clock.setCycleCount(Timeline.INDEFINITE);
-        program.setId("program");
+        runtimeTables = new RuntimeTables(program, memory);
+        outputEmpty.visibleProperty().bind(output.textProperty().isEmpty());
+        copyOutput.disableProperty().bind(output.textProperty().isEmpty());
+        copied.setOnFinished(e -> ((FontIcon) copyOutput.getGraphic()).setIconLiteral("far-copy"));
+        execution.widthProperty().addListener(o -> updateOutputTitle());
         program.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         program.getSelectionModel().selectedIndexProperty().addListener((o, old, index) -> {
             if (analysis == null || analysis.linking()) return;
-            int row = mapping.line(index.intValue()) - 1;
+            int row = current.mapping.line(index.intValue()) - 1;
             if (row < 0) return;
-            editor.selectRange(row, 0, row, editor.getParagraph(row).length());
-            editor.requestFollowCaret();
+            current.editor.selectRange(row, 0, row, current.editor.getParagraph(row).length());
+            current.editor.requestFollowCaret();
         });
+        calcStage.getItems().setAll(CALC_STAGES);
+        calcStage.getSelectionModel().selectFirst();
+        calcStage.valueProperty().addListener((o, previous, next) -> {
+            if (!switchingSource && next != null && "example:first-lexer".equals(activeProject)) {
+                current.breakpoints.clear();
+                clearResult();
+                showStatus("ready");
+            }
+        });
+        StudioSelect.configureLanguages(language);
+        language.valueProperty().addListener((o, prev, code) -> {
+            if (code == null) return;
+            settings.put("language", code);
+            options = StudioSettings.load(settings);
+            localize(code);
+        });
+        String locale = settings.get("language", Locale.getDefault().getLanguage());
+        language.setValue("es".equals(locale) ? "es" : "en");
+        showStart(true);
+    }
+
+    private void setupDocument(SourceDocument file) {
+        var document = file.document;
+        var editor = file.editor;
+        file.setOnCloseRequest(event -> {
+            if (busy || playing() || !canDiscard(file)) event.consume();
+        });
+        file.setOnClosed(event -> {
+            file.dispose();
+            updateSourceStrip();
+        });
+        for (var area : List.of(editor, document.rules)) {
+            area.setMouseOverTextDelay(java.time.Duration.ofMillis(300));
+            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_BEGIN, e -> {
+                if (current != file || file.highlights == null) return;
+                int index = document.offset(area) + e.getCharacterIndex();
+                var point = e.getScreenPosition();
+                showHint(file.highlights.hint(index), file.highlights.isError(index), point.getX(), point.getY());
+            });
+            area.addEventHandler(MouseOverTextEvent.MOUSE_OVER_TEXT_END, e -> hover.setVisible(false));
+        }
         editor.setOnMouseClicked(e -> {
-            if (analysis == null || highlights == null || !e.isStillSincePress()
+            if (current != file || analysis == null || file.highlights == null || !e.isStillSincePress()
                     || e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
             var point = editor.sceneToLocal(e.getSceneX(), e.getSceneY());
             editor.hit(point.getX(), point.getY()).getCharacterIndex().ifPresent(index -> {
                 int row = editor.offsetToPosition(index, org.fxmisc.richtext.model.TwoDimensional.Bias.Forward).getMajor();
                 int offset = index - editor.getAbsolutePosition(row, 0);
                 int col = editor.getParagraph(row).getText().codePointCount(0, offset);
-                analysis.selectSource(document.linesBefore(editor) + row + 1, col, mapping, program);
+                if (document.isSplit()) {
+                    document.linkToken(file.highlights.tokenAt(document.offset(editor) + index), file.highlights);
+                }
+                analysis.selectSource(document.linesBefore(editor) + row + 1, col, file.mapping, program);
             });
         });
-        program.getStyleClass().add("mono");
-        program.setCellFactory(list -> new ListCell<>() {
-            @Override protected void updateItem(String text, boolean empty) {
-                super.updateItem(text, empty);
-                boolean active = !empty && getIndex() == (stoppedAt >= 0 ? stoppedAt : last);
-                pseudoClassStateChanged(CURRENT, active);
-                setText(empty ? null : (active ? "▶ " : "  ") + String.format("%2d   ", getIndex() + 1) + text);
+        document.rules.setOnMouseClicked(e -> {
+            if (current != file || analysis == null || file.highlights == null || !e.isStillSincePress()
+                    || e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
+            var point = document.rules.sceneToLocal(e.getSceneX(), e.getSceneY());
+            document.rules.hit(point.getX(), point.getY()).getCharacterIndex().ifPresent(index -> {
+                int row = document.rules.offsetToPosition(index, org.fxmisc.richtext.model.TwoDimensional.Bias.Forward).getMajor();
+                selectRule(file, row);
+            });
+        });
+        document.rules.setOnKeyReleased(e -> {
+            switch (e.getCode()) {
+                case UP, DOWN, PAGE_UP, PAGE_DOWN -> selectRule(file, document.rules.getCurrentParagraph());
+                default -> { }
             }
         });
-        memory.setCellFactory(list -> new ListCell<>() {
-            @Override protected void updateItem(String text, boolean empty) {
-                super.updateItem(text, empty);
-                setText(empty ? null : text);
-                pseudoClassStateChanged(CURRENT, !empty && changed.contains(text));
-            }
+        document.active.addListener((o, old, area) -> {
+            if (current != file) return;
+            search.targetChanged(area);
+            updatePosition();
         });
-        calcStage.getItems().setAll(CALC_STAGES);
-        calcStage.getSelectionModel().selectFirst();
-        calcStage.valueProperty().addListener((o, previous, next) -> {
-            if (next != null && "example:first-lexer".equals(activeProject)) {
-                breakpoints.clear();
-                clearResult();
-                showStatus("ready");
-            }
-        });
-        language.getItems().setAll("English", "Español");
-        language.getSelectionModel().selectedIndexProperty().addListener((o, prev, index) -> {
-            String code = index.intValue() == 1 ? "es" : "en";
-            settings.put("language", code);
-            options = StudioSettings.load(settings);
-            localize(code);
-        });
-        String locale = settings.get("language", Locale.getDefault().getLanguage());
-        language.getSelectionModel().select("es".equals(locale) ? 1 : 0);
-        document.active.addListener(o -> updatePosition());
         for (var area : List.of(editor, document.rules)) {
-            area.caretPositionProperty().addListener(o -> updatePosition());
+            area.caretPositionProperty().addListener(o -> { if (current == file) updatePosition(); });
             area.textProperty().addListener((o, old, text) -> {
-                breakpoints.clear();
-                marker.invalidate();
+                if (current != file) return;
+                file.breakpoints.clear();
+                file.marker.invalidate();
                 clearResult();
                 if (area == document.rules) resetGutter();
                 showStatus(compiler == null ? "welcome" : "ready");
             });
         }
-        showStart(true);
+    }
+
+    private void selectRule(SourceDocument file, int row) {
+        if (current != file || analysis == null || file.highlights == null) return;
+        var document = file.document;
+        var first = document.linkRule(row, file.highlights);
+        analysis.selectRule(first);
+        if (first != null) document.input.showParagraphInViewport(first.line() - 1 - document.linesBefore(document.input));
     }
 
     private void configureMenus() {
         menus = new StudioMenus(menuBar);
         Menu file = menus.add("fileMenu");
         menus.action(file, "project", "Shortcut+Shift+O", this::openProject);
+        menus.action(file, "newSource", "Shortcut+N", this::newSource);
         menus.action(file, "open", "Shortcut+O", this::openSource);
         menus.action(file, "openIr", null, this::openQuartets);
         menus.action(file, "importFolder", null, this::importResults);
@@ -221,25 +272,31 @@ public class MainController {
         menus.action(file, "saveNow", "Shortcut+S", this::saveCurrent);
         menus.action(file, "save", "Shortcut+Shift+S", this::saveSource);
         file.getItems().add(new SeparatorMenuItem());
+        menus.action(file, "closeSource", "Shortcut+W", this::closeSource);
         menus.action(file, "closeProject", "Shortcut+Shift+W", this::closeProject);
         menus.action(file, "quit", "Shortcut+Q", () -> {
             if (canDiscard()) start.getScene().getWindow().hide();
         });
 
         Menu editMenu = menus.add("editMenu");
-        menus.action(editMenu, "undo", "Shortcut+Z", () -> document.active.get().undo())
-                .disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> !document.active.get().isUndoAvailable() || !editor.isEditable(), document.active,
-                        editor.undoAvailableProperty(), document.rules.undoAvailableProperty(), editor.editableProperty()));
-        menus.action(editMenu, "redo", "Shortcut+Shift+Z", () -> document.active.get().redo())
-                .disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> !document.active.get().isRedoAvailable() || !editor.isEditable(), document.active,
-                        editor.redoAvailableProperty(), document.rules.redoAvailableProperty(), editor.editableProperty()));
+        undo = menus.action(editMenu, "undo", "Shortcut+Z", () -> current.document.active.get().undo());
+        redo = menus.action(editMenu, "redo", "Shortcut+Shift+Z", () -> current.document.active.get().redo());
+        bindHistory();
         editMenu.getItems().add(new SeparatorMenuItem());
-        menus.action(editMenu, "cut", "Shortcut+X", () -> document.active.get().cut());
-        menus.action(editMenu, "copy", "Shortcut+C", () -> document.active.get().copy());
-        menus.action(editMenu, "paste", "Shortcut+V", () -> document.active.get().paste());
-        menus.action(editMenu, "selectAll", "Shortcut+A", () -> document.active.get().selectAll());
+        menus.action(editMenu, "cut", "Shortcut+X", () -> current.document.active.get().cut());
+        menus.action(editMenu, "copy", "Shortcut+C", () -> {
+            if (tabs.getScene().getFocusOwner() instanceof ReductionTable trace) trace.copySelection();
+            else if (tabs.getScene().getFocusOwner() instanceof DiagnosticList list) list.copySelection();
+            else if (tabs.getScene().getFocusOwner() instanceof CompilerLog log) log.copy();
+            else current.document.active.get().copy();
+        });
+        menus.action(editMenu, "paste", "Shortcut+V", () -> current.document.active.get().paste());
+        menus.action(editMenu, "selectAll", "Shortcut+A", () -> {
+            if (tabs.getScene().getFocusOwner() instanceof ReductionTable trace) trace.getSelectionModel().selectAll();
+            else if (tabs.getScene().getFocusOwner() instanceof DiagnosticList list) list.getSelectionModel().selectAll();
+            else if (tabs.getScene().getFocusOwner() instanceof CompilerLog log) log.selectAll();
+            else current.document.active.get().selectAll();
+        });
         menus.action(editMenu, "find", "Shortcut+F", this::showFind);
 
         editMenu.getItems().add(new SeparatorMenuItem());
@@ -258,6 +315,7 @@ public class MainController {
             motion.setReduced(value);
             settings.putBoolean("reduceMotion", value);
             options = StudioSettings.load(settings);
+            if (analyzing()) populateAnalysis();
         });
 
         Menu project = menus.add("projectMenu");
@@ -276,26 +334,35 @@ public class MainController {
         menus.tool(runMenu, step, "F10");
         menus.tool(runMenu, restart, "Shift+F5");
         runMenu.getItems().add(new SeparatorMenuItem());
-        menus.action(runMenu, "toggleBreakpoint", "F9", () -> toggleBreakpoint(editor.getCurrentParagraph() + 1));
+        menus.action(runMenu, "toggleBreakpoint", "F9", () -> toggleBreakpoint(current.editor.getCurrentParagraph() + 1));
         menus.action(runMenu, "clearBreakpoints", null, () -> {
-            breakpoints.clear();
+            current.breakpoints.clear();
             resetGutter();
             refresh();
         });
 
         Menu help = menus.add("helpMenu");
         menus.action(help, "exercise", "F1", this::showGuide);
-        menus.action(help, "docs", null, () -> information("docs", tr("quickStart")));
-        menus.action(help, "about", null, () -> information("about", tr("aboutText")));
+        menus.action(help, "docs", null, () -> StudioHelp.gettingStarted(start.getScene().getWindow(), labels));
+        menus.action(help, "about", null, () -> StudioHelp.about(start.getScene().getWindow(), labels));
     }
 
     @SuppressWarnings("deprecation") // JavaFX 25 exposes extended headers as a preview API.
     public void prepareWindow(javafx.stage.Stage stage) {
+        stage.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.TAB && event.isControlDown()
+                    && workbench.isVisible() && sourceTabs.isVisible() && !sourceTabs.isDisabled()) {
+                var selection = sourceTabs.getSelectionModel();
+                int index = selection.getSelectedIndex() + (event.isShiftDown() ? -1 : 1);
+                selection.select(Math.floorMod(index, sourceTabs.getTabs().size()));
+                event.consume();
+            }
+        });
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> layout.save());
         boolean nativeFrame = options.nativeFrame() || Boolean.getBoolean("quartet.nativeFrame");
         if (!nativeFrame) {
             stage.initStyle(javafx.stage.StageStyle.EXTENDED);
-            javafx.scene.layout.HeaderBar.setPrefButtonHeight(stage, 44);
+            javafx.scene.layout.HeaderBar.setPrefButtonHeight(stage, 52);
             javafx.scene.layout.HeaderBar.setDragType(logo, javafx.scene.layout.HeaderDragType.DRAGGABLE);
         }
         logo.setManaged(!nativeFrame);
@@ -341,14 +408,7 @@ public class MainController {
         for (String path : paths) {
             if (i == 5) break;
             if (opened != null || removed != null) settings.put("recent." + i, path);
-            String name = switch (path) {
-                case "example:first-lexer" -> tr("lexerTitle") + " · Calc";
-                case "example:regex" -> tr("regex");
-                case "example:prefix" -> "Prefix";
-                case "example:lava" -> "Lava";
-                default -> path;
-            };
-            var item = new MenuItem(name);
+            var item = recentItem(path);
             item.setMnemonicParsing(false);
             item.setOnAction(e -> openRecent(path));
             recent.getItems().add(item);
@@ -359,6 +419,34 @@ public class MainController {
         recent.setVisible(!paths.isEmpty());
     }
 
+    private MenuItem recentItem(String path) {
+        String example = switch (path) {
+            case "example:first-lexer" -> tr("lexerTitle") + " · Calc";
+            case "example:regex" -> tr("regex");
+            case "example:prefix" -> "Prefix";
+            case "example:lava" -> "Lava";
+            default -> null;
+        };
+        var folder = new File(path);
+        String name = example != null ? example : folder.getName();
+        var text = new VBox(2, new Label(name.isBlank() ? path : name));
+        text.setMinWidth(0);
+        if (example == null && folder.getParent() != null) {
+            var parent = new Label(folder.getParent());
+            parent.setTextOverrun(OverrunStyle.LEADING_ELLIPSIS);
+            parent.getStyleClass().add("recent-path");
+            text.getChildren().add(parent);
+        }
+        var icon = new FontIcon(example != null ? "fas-book-open" : "fas-folder-open");
+        var row = new HBox(12, icon, text);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("recent-project");
+        if (example == null) Tooltip.install(row, new Tooltip(path));
+        var item = new CustomMenuItem(row);
+        item.setText(example != null ? example : path);
+        return item;
+    }
+
     private void rememberProject() {
         if (options.reopen() && activeProject != null) settings.put("recentProject", activeProject);
         else settings.remove("recentProject");
@@ -366,10 +454,15 @@ public class MainController {
 
     private void preview(StudioSettings next) {
         StudioTheme.apply(start.getScene(), next.theme());
+        if (exerciseGuide != null) StudioTheme.apply(exerciseGuide.getDialogPane().getScene(), next.theme());
         motion.setReduced(next.reduced());
+        applyEditorPreferences(next);
+    }
+
+    private void applyEditorPreferences(StudioSettings next) {
         displayNumbers = next.numbers();
         currentFont = next.font();
-        for (var area : List.of(editor, document.rules)) {
+        for (var area : List.of(current.editor, current.document.rules)) {
             area.setWrapText(next.wrap());
             area.setStyle("-fx-font-size: " + currentFont + "px;");
             area.getStyleClass().removeIf(name -> name.startsWith("tab-width-"));
@@ -392,7 +485,7 @@ public class MainController {
             if (value != null) {
                 value.save(settings);
                 options = value;
-                language.getSelectionModel().select("es".equals(value.language()) ? 1 : 0);
+                language.setValue(value.language());
                 rememberProject();
             }
         } catch (IOException e) {
@@ -403,73 +496,53 @@ public class MainController {
         }
     }
 
-    private void information(String title, String text) {
-        var alert = new Alert(Alert.AlertType.INFORMATION, text, ButtonType.OK);
-        StudioTheme.own(alert, start.getScene().getWindow());
-        alert.setTitle("Quartet Studio");
-        alert.setHeaderText(tr(title));
-        alert.getDialogPane().setPrefWidth(510);
-        alert.showAndWait();
-    }
-
     @FXML private void showGuide() {
-        if (compiler != null) information("exercise", compiler.guideFor(labels.getLocale()));
+        if (compiler == null) return;
+        if (exerciseGuide != null) {
+            exerciseGuide.getDialogPane().getScene().getWindow().requestFocus();
+            return;
+        }
+        exerciseGuide = StudioHelp.exercise(start.getScene().getWindow(), labels, compiler.name(),
+                compiler.guideFor(labels.getLocale()), bundledProject);
+        exerciseGuide.setOnHidden(event -> exerciseGuide = null);
+        exerciseGuide.show();
     }
 
     private void showFind() {
-        findBar.setManaged(true);
-        findBar.setVisible(true);
-        String selected = document.active.get().getSelectedText();
-        if (!selected.isEmpty() && !selected.contains("\n")) query.setText(selected);
-        query.requestFocus();
-        query.selectAll();
-    }
-
-    @FXML private void hideFind() {
-        findBar.setVisible(false);
-        findBar.setManaged(false);
-        query.clear();
-        document.active.get().requestFocus();
-    }
-
-    @FXML private void findNext() { find(false); }
-    @FXML private void findPrevious() { find(true); }
-
-    private void find(boolean backwards) {
-        var area = document.active.get();
-        String term = query.getText();
-        if (term.isEmpty()) return;
-        String text = area.getText();
-        int start = backwards ? text.lastIndexOf(term, area.getSelection().getStart() - 1)
-                : text.indexOf(term, area.getSelection().getEnd());
-        if (start < 0) start = backwards ? text.lastIndexOf(term) : text.indexOf(term);
-        query.pseudoClassStateChanged(FAILED, start < 0);
-        if (start < 0) return;
-        area.selectRange(start, start + term.length());
-        area.requestFollowCaret();
+        var document = current.document;
+        if (document.isSplit() && current.highlights != null) {
+            document.linkToken(null, current.highlights);
+            analysis.selectRule(null);
+        }
+        search.show(document.active.get());
     }
 
     private void closeProject() {
         if (busy || playing() || !canDiscard()) return;
+        resetSources();
         clearResult();
         compiler = null;
-        source = null;
-        lastRun = null;
+        current.source = null;
+        current.lastRun = null;
         projectTests = bundledProject = false;
         activeProject = null;
         rememberProject();
-        saved = "";
-        document.load("", false);
-        hideFind();
+        current.saved = "";
+        current.document.load("", false);
+        search.hide();
         showStart(true);
         back.setManaged(false);
         back.setVisible(false);
         showStatus("welcome");
     }
 
-    private void saveCurrent() {
-        if (source == null || bundledProject && source.startsWith(compiler.rootDir().toPath())) saveSource();
-        else writeSource(source);
+    @FXML private void copyOutput() {
+        var content = new javafx.scene.input.ClipboardContent();
+        content.putString(output.getText());
+        if (javafx.scene.input.Clipboard.getSystemClipboard().setContent(content)) {
+            ((FontIcon) copyOutput.getGraphic()).setIconLiteral("fas-check");
+            copied.playFromStart();
+        }
     }
 
     @FXML private void showErrors() {
@@ -478,48 +551,81 @@ public class MainController {
     }
 
     private void updatePosition() {
-        var area = document.active.get();
+        var area = current.document.active.get();
         int row = area.getCurrentParagraph();
         int offset = area.getCaretColumn();
         String line = area.getParagraph(row).getText();
-        position.setText(tr("ln") + " " + (document.linesBefore(area) + row + 1) + "   " + tr("col") + " "
+        position.setText(tr("ln") + " " + (current.document.linesBefore(area) + row + 1) + "   " + tr("col") + " "
                 + line.codePointCount(0, Math.min(offset, line.length())));
     }
 
     private String tr(String key) { return labels.getString(key); }
 
+    private void updateOutputTitle() {
+        outputTitle.setText(tr(execution.getWidth() < 232 ? "outputShort" : "outputTitle"));
+    }
+
+    private static void example(Button button, String icon, String name, String description, String code) {
+        var symbol = new StackPane(new FontIcon(icon));
+        symbol.getStyleClass().add("example-icon");
+        var title = new Label(name);
+        title.getStyleClass().add("example-title");
+        var gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        var snippet = new Label(code);
+        snippet.getStyleClass().add("snippet");
+        var heading = new HBox(8, title, gap, snippet);
+        heading.setAlignment(Pos.CENTER_LEFT);
+        var detail = new Label(description);
+        detail.getStyleClass().add("example-description");
+        detail.setWrapText(true);
+        var text = new VBox(4, heading, detail);
+        text.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        var row = new HBox(12, symbol, text);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMouseTransparent(true);
+        button.setGraphic(row);
+        button.setAccessibleText(name + " · " + description);
+    }
+
     private void localize(String code) {
+        if (exerciseGuide != null) exerciseGuide.close();
         labels = ResourceBundle.getBundle("vgh.quartet.studio.ui.Messages", Locale.forLanguageTag(code),
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
         menus.localize(labels);
-        document.localize(labels);
+        for (var tab : sourceTabs.getTabs()) ((SourceDocument) tab).updateTitle(labels);
+        current.document.localize(labels);
         calcStage.setAccessibleText(tr("calcStage"));
-        calcStage.setConverter(new javafx.util.StringConverter<>() {
-            public String toString(String stage) {
-                return stage == null ? "" : (CALC_STAGES.indexOf(stage) + 1) + " · " + tr("stage." + stage);
-            }
-            public String fromString(String text) { throw new UnsupportedOperationException(); }
-        });
-        for (var node : List.of(compile, run, pause, step, sourceStep, restart, memoryTitle, outputTitle, chooseTitle,
-                prefixDescription, lavaDescription, customTitle, startHint, browse, openIr, back, scan, lexerTitle, lexerDescription, regex))
+        calcStage.setBadges(stage -> Integer.toString(CALC_STAGES.indexOf(stage) + 1),
+                stage -> tr("stage." + stage));
+        for (var node : List.of(compile, run, pause, step, sourceStep, restart, memoryTitle, chooseTitle,
+                startHint, browse, openIr, back, scan))
             node.setText(tr(node.getId()));
-        query.setPromptText(tr("find"));
+        search.localize(labels);
         iconHint(preferences, "preferences");
         iconHint(guide, "exercise");
         iconHint(previous, "prevMatch");
+        previous.getTooltip().setText(tr("prevMatch") + "  ·  ⇧↵");
         iconHint(following, "nextMatch");
+        following.getTooltip().setText(tr("nextMatch") + "  ·  ↵");
         iconHint(hideFind, "close");
         updateRecents(null, null);
         resetGutter();
         updatePosition();
-        lexer.setAccessibleText(tr("lexerTitle") + " · " + tr("lexerDescription"));
+        example(lexer, "fas-highlighter", tr("lexerTitle"), tr("lexerDescription"), "score2 = score + 1");
+        example(prefix, "fas-sitemap", "Prefix", tr("prefixDescription"), "+ 3 * 4 5");
+        example(lava, "fas-code", "Lava", tr("lavaDescription"), "while (x < 3) { … }");
+        example(regex, "fas-flask", tr("regex"), tr("regexDescription"), "NUMBER = [0-9]+");
         regex.setTooltip(new Tooltip(tr("regexHint")));
-        prefix.setAccessibleText("Prefix · " + tr("prefixDescription"));
-        lava.setAccessibleText("Lava · " + tr("lavaDescription"));
         importStart.setText(tr("importFolder"));
         browse.setTooltip(new Tooltip(tr("trust")));
         language.setAccessibleText(tr("language"));
-        memory.setPlaceholder(new Label(tr("noValues")));
+        runtimeTables.localize(labels);
+        updateOutputTitle();
+        output.setAccessibleText(tr("outputTitle"));
+        outputEmpty.setText(tr("noOutput"));
+        iconHint(copyOutput, "copyOutput");
         Tab selected = tabs.getSelectionModel().getSelectedItem();
         populateAnalysis();
         if (selected != null) tabs.getTabs().stream().filter(t -> t.getId().equals(selected.getId()))
@@ -532,11 +638,15 @@ public class MainController {
         button.setTooltip(new Tooltip(tr(key)));
     }
 
-    private void inspectProject(boolean last) {
+    private void inspectProject(boolean showLast) {
+        inspectProject(showLast, null);
+    }
+
+    private void inspectProject(boolean showLast, ProjectInspector.Location target) {
         if (compiler == null || isQuartets()) return;
         hover.setVisible(false);
         try {
-            new ProjectInspector(labels, motion).show(start.getScene().getWindow(), compiler, bundledProject, lastRun, last);
+            new ProjectInspector(labels, motion).show(start.getScene().getWindow(), compiler, bundledProject, current.lastRun, showLast, target);
         } catch (IOException e) {
             pickerError("fileError", e.getMessage());
         }
@@ -551,6 +661,16 @@ public class MainController {
         showStart(false);
     }
 
+    private void updateHeader() {
+        // Reserve space for the execution controls, window buttons and a draggable gap.
+        // Keep the menu stable when running a compiler adds/removes the debugger buttons.
+        double width = header.getWidth();
+        boolean compact = workbench.isVisible() && width < 1240;
+        menus.compact(compact);
+        double reserved = compact || menuBar.isUseSystemMenuBar() ? 800 : 1072;
+        projectName.setMaxWidth(Math.clamp(width - reserved, 160, 344));
+    }
+
     private void showStart(boolean choosing) {
         boolean returning = choosing && (workbench.isVisible() || back.isVisible());
         if (choosing == workbench.isVisible()) motion.reveal(choosing ? start : workbench);
@@ -559,8 +679,13 @@ public class MainController {
             ((HBox) language.getParent()).getChildren().remove(language);
             slot.getChildren().add(language);
         }
-        workbench.setVisible(!choosing);
-        workbench.setManaged(!choosing);
+        for (var node : List.of(workbench, projectSlot, workspaceActions)) {
+            node.setVisible(!choosing);
+            node.setManaged(!choosing);
+        }
+        startActions.setVisible(choosing);
+        startActions.setManaged(choosing);
+        updateHeader();
         for (var node : List.of(position, dialect, counter)) {
             node.setVisible(!choosing);
             node.setManaged(!choosing);
@@ -607,15 +732,8 @@ public class MainController {
     }
 
     private void switchProject(CompilerMetadata next, boolean bundled, String identifier) {
-        if (!bundled) {
-            var accept = new ButtonType(tr("project"), ButtonBar.ButtonData.OK_DONE);
-            var cancel = new ButtonType(tr("cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
-            var confirm = new Alert(Alert.AlertType.CONFIRMATION, tr("trust"), accept, cancel);
-            confirm.setTitle(tr("project"));
-            confirm.setHeaderText(next.getAbsoluteEntryPoint().toString());
-            StudioTheme.own(confirm, start.getScene().getWindow());
-            if (confirm.showAndWait().orElse(cancel) != accept) return;
-        }
+        if (!bundled && !StudioDialog.trust(start.getScene().getWindow(), labels,
+                next.getAbsoluteEntryPoint().toString())) return;
         if (!canDiscard()) return;
         Path folder = next.rootDir().toPath();
         Path sample = folder.resolve("example." + next.extensions().getFirst());
@@ -623,6 +741,7 @@ public class MainController {
             // Read before changing the active project. A failed open leaves the old editor intact.
             boolean example = Files.isRegularFile(sample) && !Files.isSymbolicLink(sample);
             String input = example ? Files.readString(sample) : "";
+            if (exerciseGuide != null) exerciseGuide.close();
             compiler = next;
             activeProject = identifier;
             calcStage.getSelectionModel().selectFirst();
@@ -646,7 +765,12 @@ public class MainController {
         if (standalone) {
             ProjectFiles.startIn(chooser, new File("core/src/main/resources/examples"));
         } else {
-            ProjectFiles.startIn(chooser, sourceDirectory());
+            ProjectFiles.startIn(chooser, sourceDirectory(current.source));
+        }
+        if (!standalone && compiler != null) {
+            var files = chooser.showOpenMultipleDialog(start.getScene().getWindow());
+            if (files != null) for (File file : files) openSource(file.toPath());
+            return;
         }
         File file = chooser.showOpenDialog(start.getScene().getWindow());
         if (file == null || !canDiscard()) return;
@@ -663,9 +787,9 @@ public class MainController {
         } catch (IOException e) { pickerError("fileError", e.getMessage()); }
     }
 
-    private File sourceDirectory() {
-        if (source != null && (!bundledProject || !source.getParent().equals(compiler.rootDir().toPath())))
-            return source.getParent().toFile();
+    private File sourceDirectory(Path path) {
+        if (path != null && (!bundledProject || !path.getParent().equals(compiler.rootDir().toPath())))
+            return path.getParent().toFile();
         if (compiler == null) return null;
         if (!bundledProject) return compiler.rootDir();
         // Never offer to save a student's work in the temporary example directory.
@@ -674,71 +798,216 @@ public class MainController {
     }
 
     private void pickerError(String key, String reason) {
-        var alert = new Alert(Alert.AlertType.ERROR);
-        StudioTheme.own(alert, start.getScene().getWindow());
-        alert.setTitle("Quartet Studio");
-        alert.setHeaderText(tr(key));
-        alert.setContentText(reason);
-        alert.showAndWait();
+        StudioDialog.error(start.getScene().getWindow(), labels, key, reason);
+    }
+
+    private void bindHistory() {
+        var document = current.document;
+        var editor = current.editor;
+        undo.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> !document.active.get().isUndoAvailable() || !editor.isEditable(), document.active,
+                editor.undoAvailableProperty(), document.rules.undoAvailableProperty(), editor.editableProperty()));
+        redo.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> !document.active.get().isRedoAvailable() || !editor.isEditable(), document.active,
+                editor.redoAvailableProperty(), document.rules.redoAvailableProperty(), editor.editableProperty()));
+    }
+
+    private void updateSourceStrip() {
+        boolean multiple = sourceTabs.getTabs().size() > 1;
+        sourceTabs.setManaged(multiple);
+        sourceTabs.setVisible(multiple);
+        singleSource.setManaged(!multiple);
+        singleSource.setVisible(!multiple);
+    }
+
+    private void resetSources() {
+        for (var tab : List.copyOf(sourceTabs.getTabs())) {
+            if (tab != current) {
+                sourceTabs.getTabs().remove(tab);
+                ((SourceDocument) tab).dispose();
+            }
+        }
+        current.breakpoints.clear();
+        current.untitledNumber = untitledCount = 0;
+        updateSourceStrip();
+    }
+
+    private String blankSource() {
+        // Keep both editable regions visible on a new regex worksheet.
+        return "example:regex".equals(activeProject) ? "---\n" : "";
+    }
+
+    private void newSource() {
+        addSource(null, blankSource());
+    }
+
+    private SourceDocument findOpen(Path path) {
+        for (var tab : sourceTabs.getTabs()) {
+            if (tab instanceof SourceDocument file && file.matches(path)) return file;
+        }
+        return null;
+    }
+
+    private void openSource(Path path) {
+        if (busy || playing() || compiler == null) return;
+        path = path.toAbsolutePath().normalize();
+        var open = findOpen(path);
+        if (open != null) {
+            sourceTabs.getSelectionModel().select(open);
+            return;
+        }
+        try {
+            addSource(path, Files.readString(path));
+        } catch (IOException e) { pickerError("fileError", e.getMessage()); }
+    }
+
+    private void addSource(Path path, String input) {
+        var file = new SourceDocument();
+        file.source = path;
+        if (path == null) file.untitledNumber = ++untitledCount;
+        file.stage = calcStage.getValue();
+        file.message = "ready";
+        file.document.load(input, "example:regex".equals(activeProject) && !file.isQuartets());
+        file.saved = file.document.text();
+        setupDocument(file);
+        file.updateTitle(labels);
+        sourceTabs.getTabs().add(file);
+        updateSourceStrip();
+        sourceTabs.getSelectionModel().select(file);
+        if (file.isQuartets()) compile();
+    }
+
+    private void activate(SourceDocument next) {
+        var selected = tabs.getSelectionModel().getSelectedItem();
+        current.selectedAnalysis = selected == null ? null : selected.getId();
+        current.stage = calcStage.getValue();
+        current.output = output.getText();
+        current.memory = List.copyOf(memory.getItems());
+        search.hide();
+        hover.setVisible(false);
+        analysis = null;
+        current = next;
+        editorPane.getChildren().set(0, next.document.view());
+        next.document.localize(labels);
+        bindHistory();
+        switchingSource = true;
+        try {
+            calcStage.setValue(next.stage);
+        } finally { switchingSource = false; }
+        applyEditorPreferences(options);
+        output.setText(next.output);
+        memory.getItems().setAll(next.memory);
+        program.getSelectionModel().clearSelection();
+        program.getItems().clear();
+        if (next.result != null)
+            runtimeTables.showProgram(next.result.quads());
+        populateAnalysis();
+        int instruction = next.stoppedAt >= 0 ? next.stoppedAt : next.last;
+        runtimeTables.mark(instruction);
+        if (instruction >= 0) program.scrollTo(instruction);
+        tabs.getTabs().stream().filter(tab -> tab.getId().equals(next.selectedAnalysis))
+                .findFirst().ifPresent(tabs.getSelectionModel()::select);
+        refresh();
+        updatePosition();
+        next.document.active.get().requestFocus();
+    }
+
+    private void closeSource() {
+        if (busy || playing()) return;
+        if (sourceTabs.getTabs().size() == 1) {
+            if (compiler == null) closeProject();
+            else if (canDiscard(current)) setSource(null, blankSource());
+            return;
+        }
+        var closing = current;
+        if (!canDiscard(closing)) return;
+        sourceTabs.getTabs().remove(closing);
+        closing.dispose();
+        updateSourceStrip();
     }
 
     public boolean canDiscard() {
-        if (!saved.equals(document.text())) {
-            var save = new ButtonType(tr("saveNow"), ButtonBar.ButtonData.YES);
-            var discard = new ButtonType(tr("discard"), ButtonBar.ButtonData.OK_DONE);
-            var cancel = new ButtonType(tr("cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
-            var alert = new Alert(Alert.AlertType.CONFIRMATION, tr("replace"), save, discard, cancel);
-            alert.setTitle("Quartet Studio");
-            alert.setHeaderText(filename.getText());
-            StudioTheme.own(alert, start.getScene().getWindow());
-            var choice = alert.showAndWait().orElse(cancel);
-            if (choice == save) {
-                saveCurrent();
-                return saved.equals(document.text());
-            }
-            return choice == discard;
-        }
+        // Keep every tab intact until the last prompt is accepted.
+        for (var tab : List.copyOf(sourceTabs.getTabs()))
+            if (!canDiscard((SourceDocument) tab)) return false;
         return true;
     }
 
+    private boolean canDiscard(SourceDocument file) {
+        if (!file.dirty()) return true;
+        String path = needsSaveAs(file) ? file.getText() : file.source.toString();
+        return switch (StudioDialog.unsaved(start.getScene().getWindow(), labels, path)) {
+            case SAVE -> {
+                saveCurrent(file);
+                yield !file.dirty();
+            }
+            case DISCARD -> true;
+            case CANCEL -> false;
+        };
+    }
+
+    private void saveCurrent() { saveCurrent(current); }
+
+    private boolean needsSaveAs(SourceDocument file) {
+        return file.source == null || bundledProject && file.source.startsWith(compiler.rootDir().toPath());
+    }
+
+    private void saveCurrent(SourceDocument file) {
+        if (needsSaveAs(file))
+            saveSource(file);
+        else writeSource(file, file.source);
+    }
+
+    private void saveSource() { saveSource(current); }
+
+    private void saveSource(SourceDocument file) {
+        var chooser = ProjectFiles.source(labels, compiler, file.isQuartets());
+        chooser.setTitle(tr("save"));
+        ProjectFiles.startIn(chooser, sourceDirectory(file.source));
+        if (file.source != null) chooser.setInitialFileName(file.source.getFileName().toString());
+        else if (compiler != null) chooser.setInitialFileName("example." + compiler.extensions().getFirst());
+        File target = chooser.showSaveDialog(start.getScene().getWindow());
+        if (target != null) writeSource(file, target.toPath());
+    }
+
+    private void writeSource(SourceDocument file, Path path) {
+        var open = findOpen(path);
+        if (open != null && open != file) {
+            pickerError("alreadyOpen", path.toString());
+            return;
+        }
+        try {
+            boolean oldMode = file.isQuartets();
+            String text = file.document.text();
+            file.source = Files.writeString(path, text);
+            file.saved = text;
+            if (oldMode != file.isQuartets()) {
+                if (file == current) clearResult();
+                else file.clearAnalysis();
+                file.lastRun = null;
+                file.message = "ready";
+                file.detail = "";
+                file.failed = false;
+            }
+            file.updateTitle(labels);
+            refresh();
+        } catch (IOException e) { pickerError("fileError", e.getMessage()); }
+    }
+
     private void setSource(Path path, String input) {
-        breakpoints.clear();
+        resetSources();
         clearResult();
-        lastRun = null;
-        hideFind();
-        source = path;
-        document.load(input, "example:regex".equals(activeProject) && !isQuartets());
-        document.localize(labels);
+        current.lastRun = null;
+        search.hide();
+        current.source = path;
+        current.document.load(input, "example:regex".equals(activeProject) && !isQuartets());
+        current.document.localize(labels);
         resetGutter();
-        saved = document.text();
+        current.saved = current.document.text();
         resumeWorkspace();
         if (isQuartets()) compile();
         else showStatus(compiler == null ? "welcome" : "ready");
-        editor.requestFocus();
-    }
-
-    private void saveSource() {
-        var chooser = ProjectFiles.source(labels, compiler, isQuartets());
-        chooser.setTitle(tr("save"));
-        ProjectFiles.startIn(chooser, sourceDirectory());
-        if (source != null) chooser.setInitialFileName(source.getFileName().toString());
-        else if (compiler != null) chooser.setInitialFileName("example." + compiler.extensions().getFirst());
-        File file = chooser.showSaveDialog(start.getScene().getWindow());
-        if (file != null) writeSource(file.toPath());
-    }
-
-    private void writeSource(Path path) {
-        try {
-            boolean oldMode = isQuartets();
-            source = Files.writeString(path, document.text());
-            if (oldMode != isQuartets()) {
-                clearResult();
-                lastRun = null;
-                showStatus("ready");
-            }
-            saved = document.text();
-            refresh();
-        } catch (IOException e) { error("fileError", e.getMessage()); }
+        current.editor.requestFocus();
     }
 
     @FXML private void importResults() {
@@ -753,14 +1022,12 @@ public class MainController {
             var imported = ResultLoader.load(file.toPath().getParent(), null, 0);
             clearResult();
             resumeWorkspace();
-            lastRun = null;
+            current.lastRun = null;
             display(imported);
         } catch (IOException | RuntimeException e) { pickerError("importError", e.getMessage()); }
     }
 
-    private boolean isQuartets() {
-        return source != null && source.toString().toLowerCase(Locale.ROOT).endsWith(".quartets");
-    }
+    private boolean isQuartets() { return current.isQuartets(); }
 
     private void runTests() {
         if (busy || compiler == null || playing()) return;
@@ -773,33 +1040,14 @@ public class MainController {
         };
         busy = true;
         refresh();
-        var dialog = new Alert(Alert.AlertType.INFORMATION, "", ButtonType.CANCEL);
-        dialog.setTitle(tr("tests"));
-        dialog.setHeaderText(tr("testing"));
-        StudioTheme.own(dialog, start.getScene().getWindow());
+        var dialog = new ProjectTestDialog(start.getScene().getWindow(), selected.name(), labels, motion);
         dialog.setOnHidden(e -> {
             task.cancel();
             busy = false;
             refresh();
         });
-        task.setOnSucceeded(e -> {
-            var results = task.getValue();
-            long passed = results.stream().filter(ProjectTests.Result::passed).count();
-            dialog.setHeaderText(tr("passed") + "  " + passed + " / " + results.size());
-            var report = new TextArea(String.join("\n", results.stream().map(r ->
-                    r.passed() ? "✓  " + r.name() : "✗  " + r.name() + "  ·  " + r.mismatch()).toList()));
-            report.setEditable(false);
-            report.setWrapText(true);
-            report.setPrefRowCount(Math.min(14, results.size() + 3));
-            dialog.getDialogPane().setContent(report);
-            dialog.getButtonTypes().setAll(ButtonType.CLOSE);
-            dialog.getDialogPane().getScene().getWindow().sizeToScene();
-        });
-        task.setOnFailed(e -> {
-            dialog.setHeaderText(tr("failed"));
-            dialog.setContentText(task.getException().getMessage());
-            dialog.getButtonTypes().setAll(ButtonType.CLOSE);
-        });
+        task.setOnSucceeded(e -> dialog.results(task.getValue()));
+        task.setOnFailed(e -> dialog.failed(task.getException()));
         dialog.show();
         Thread.startVirtualThread(task);
     }
@@ -811,105 +1059,121 @@ public class MainController {
         if (busy) return;
         clearResult();
         if (isQuartets()) {
-            display(ResultLoader.fromQuartets(document.text()));
+            display(ResultLoader.fromQuartets(current.document.text()));
             return;
         }
         if (compiler == null) return;
         busy = true;
-        showStatus("busy");
+        String activity = switch (activeProject == null ? "" : activeProject) {
+            case "example:regex" -> "testingRules";
+            case "example:first-lexer" -> "lexer".equals(calcStage.getValue()) ? "scanning" : "busy";
+            default -> lexerOnly ? "scanning" : "busy";
+        };
+        showStatus(activity);
+        populateAnalysis();
         var selected = compiler;
-        String text = document.text();
+        String text = current.document.text();
         List<String> arguments = "example:first-lexer".equals(activeProject)
                 ? List.of("--stage", calcStage.getValue()) : List.of();
         var engine = options.engine();
-        Task<RunResult> task = new Task<>() {
-            @Override protected RunResult call() throws IOException {
-                return engine.run(selected, text, lexerOnly, arguments);
+        // Resolve files once on the compiler thread, never while rendering or hovering over a log.
+        record AnalysisResult(RunResult result, Map<Path, Path> targets) {}
+        Task<AnalysisResult> task = new Task<>() {
+            @Override protected AnalysisResult call() throws IOException {
+                var result = engine.run(selected, text, lexerOnly, arguments);
+                return new AnalysisResult(result, CompilerLog.hasTrace(result.rawOutput())
+                        ? ProjectInspector.linkTargets(selected) : Map.of());
             }
         };
         task.setOnSucceeded(e -> {
             busy = false;
-            lastRun = engine.invocation();
-            try { display(task.getValue()); }
-            catch (RuntimeException ex) { error("failed", ex.getMessage()); }
+            current.lastRun = engine.invocation();
+            current.traceTargets = task.getValue().targets();
+            try { display(task.getValue().result()); }
+            catch (RuntimeException ex) {
+                current.clearAnalysis();
+                current.compilerFailure = new DiagnosticList.Failure("invalidOutput",
+                        Objects.toString(ex.getMessage(), ""), options.timeout());
+                populateAnalysis();
+                error("failed", "");
+            }
         });
         task.setOnFailed(e -> {
             busy = false;
-            lastRun = engine.invocation();
-            String reason = task.getException().getMessage();
-            if (task.getException() instanceof RunEngine.CompileTimeout) error("timeout", "");
-            else if (task.getException() instanceof RunEngine.LaunchFailure) error("launchFailed", reason);
-            else error("invalidOutput", reason);
+            current.lastRun = engine.invocation();
+            var cause = task.getException();
+            String key = cause instanceof RunEngine.CompileTimeout ? "timeout"
+                    : cause instanceof RunEngine.LaunchFailure ? "launchFailed" : "invalidOutput";
+            String reason = cause instanceof RunEngine.CompileTimeout ? "" : Objects.toString(cause.getMessage(), "");
+            current.compilerFailure = new DiagnosticList.Failure(key, reason, options.timeout());
+            populateAnalysis();
+            error("failed", "");
         });
         Thread.startVirtualThread(task);
     }
 
     private void clearResult() {
         clock.stop();
-        marker.clear();
-        mapping = DebugMap.EMPTY;
-        stoppedAt = -1;
+        boolean hadResult = current.result != null || current.compilerFailure != null;
+        current.clearAnalysis();
+        runtimeTables.mark(-1);
         hover.setVisible(false);
-        if (highlights != null) {
-            highlights = null;
-            editor.clearStyle(0, editor.getLength());
-            document.rules.clearStyle(0, document.rules.getLength());
-            resetGutter();
-        }
-        ctx = null;
-        fault = false;
-        steps = 0;
-        last = -1;
         output.clear();
         memory.getItems().clear();
-        changed.clear();
-        if (result != null) {
-            result = null;
+        if (hadResult) {
+            resetGutter();
             program.getItems().clear();
             populateAnalysis();
         }
     }
 
+    private boolean analyzing() {
+        return busy && switch (current.message) {
+            case "busy", "scanning", "testingRules" -> true;
+            default -> false;
+        };
+    }
+
     private void populateAnalysis() {
         analysis = new AnalysisTabs(tabs, labels, this::showDiagnostic, this::showToken);
-        analysis.populate(result, program);
+        // Imported reports have no verified connection to this compiler's files.
+        var log = current.result == null || current.result.rawOutput().isBlank() ? null
+                : new CompilerLog(current.result.rawOutput(), labels, current.traceTargets,
+                        target -> inspectProject(false, target));
+        var activity = analyzing() ? motion.analysisActivity(current.getText()) : null;
+        analysis.populate(current.result, program, current.compilerFailure, log, activity);
     }
 
     private void display(RunResult next) {
-        result = next;
-        if (next.sourceCode() != null && next.sourceCode().equals(document.text())) {
-            mapping = DebugMap.of(next);
-            if (mapping.mapped()) breakpoints.removeIf(line -> !mapping.executable(line));
-            highlights = new SourceHighlights(next, compiler);
-            document.highlight(highlights);
+        current.result = next;
+        if (next.sourceCode() != null && next.sourceCode().equals(current.document.text())) {
+            current.mapping = DebugMap.of(next);
+            if (current.mapping.mapped()) current.breakpoints.removeIf(line -> !current.mapping.executable(line));
+            current.highlights = new SourceHighlights(next, compiler);
+            current.document.highlight(current.highlights, next);
             resetGutter();
         }
-        program.getItems().setAll(next.quads().stream().map(Object::toString).toList());
+        runtimeTables.showProgram(next.quads());
         populateAnalysis();
-        if (next.hasErrors()) {
-            var first = next.errors().getFirst();
-            if ("exit".equals(first.phase()) && next.rawOutput().contains("No module named 'ply'"))
-                error("missingPly", "");
-            else error("exit".equals(first.phase()) ? "processFailed" : "failed", first.message());
-        } else if (!next.quads().isEmpty()) restart();
+        if (next.hasErrors()) error("failed", "");
+        else if (!next.quads().isEmpty()) restart();
         else showStatus("partial");
     }
 
     @FXML private void restart() {
         clock.stop();
-        ctx = null;
-        steps = 0;
-        last = stoppedAt = -1;
-        fault = false;
+        current.ctx = null;
+        current.steps = 0;
+        current.last = current.stoppedAt = -1;
+        current.fault = false;
         output.clear();
-        changed.clear();
         memory.getItems().clear();
-        program.refresh();
+        runtimeTables.mark(-1);
         program.scrollTo(0);
-        marker.clear();
+        current.marker.clear();
         try {
-            ctx = new ExecutionContext(result.quads());
-            ctx.setOut(output::appendText);
+            current.ctx = new ExecutionContext(current.result.quads());
+            current.ctx.setOut(output::appendText);
             showStatus("compiled");
         } catch (RuntimeException e) { executionError(e); }
     }
@@ -918,65 +1182,54 @@ public class MainController {
     @FXML private void pause() { clock.stop(); showStatus("paused"); }
 
     private void toggleBreakpoint(int line) {
-        if (!mapping.executable(line)) return;
-        if (!breakpoints.add(line)) breakpoints.remove(line);
-        editor.recreateParagraphGraphic(line - 1);
+        if (!current.mapping.executable(line)) return;
+        if (!current.breakpoints.add(line)) current.breakpoints.remove(line);
+        current.editor.recreateParagraphGraphic(line - 1);
         refresh();
     }
 
     private void tick() {
-        if (ctx == null || !ctx.hasNext()) { clock.stop(); return; }
-        int pc = ctx.getPc();
-        if (stoppedAt != pc && mapping.entersLine(last, pc) && breakpoints.contains(mapping.line(pc))) {
+        if (current.ctx == null || !current.ctx.hasNext()) { clock.stop(); return; }
+        int pc = current.ctx.getPc();
+        if (current.stoppedAt != pc && current.mapping.entersLine(current.last, pc) && current.breakpoints.contains(current.mapping.line(pc))) {
             clock.stop();
-            stoppedAt = pc;
-            markInstruction(pc, mapping.line(pc));
+            current.stoppedAt = pc;
+            markInstruction(pc, current.mapping.line(pc));
             showStatus("breakpoint");
         } else step();
     }
 
     private void markInstruction(int pc, int sourceLine) {
-        program.refresh();
-        if (options.follow() && program.getItems().size() * 36 > program.getHeight())
+        runtimeTables.mark(pc);
+        if (options.follow() && program.getItems().size() * program.getFixedCellSize() > program.getHeight() - 28)
             program.scrollTo(Math.max(0, pc - 3));
-        marker.show(sourceLine, options.follow());
+        current.marker.show(sourceLine, options.follow());
     }
 
     @FXML private void step() { advance(false); }
     @FXML private void sourceStep() { advance(true); }
 
     private void advance(boolean bySource) {
-        if (ctx == null || !ctx.hasNext() || fault || steps >= options.limit()) return;
+        if (current.ctx == null || !current.ctx.hasNext() || current.fault || current.steps >= options.limit()) return;
         try {
-            stoppedAt = -1;
-            int group = mapping.group(ctx.getPc());
-            int sourceLine = mapping.line(ctx.getPc());
-            var before = new HashMap<>(ctx.getMemory());
+            current.stoppedAt = -1;
+            int group = current.mapping.group(current.ctx.getPc());
+            int sourceLine = current.mapping.line(current.ctx.getPc());
+            var before = new HashMap<>(current.ctx.getMemory());
             do {
-                int pc = ctx.getPc();
-                ctx.step();
-                last = pc;
-                steps++;
-            } while (bySource && ctx.hasNext() && steps < options.limit()
-                    && mapping.sameStep(group, last, ctx.getPc())
-                    && !(mapping.entersLine(last, ctx.getPc()) && breakpoints.contains(mapping.line(ctx.getPc()))));
+                int pc = current.ctx.getPc();
+                current.ctx.step();
+                current.last = pc;
+                current.steps++;
+            } while (bySource && current.ctx.hasNext() && current.steps < options.limit()
+                    && current.mapping.sameStep(group, current.last, current.ctx.getPc())
+                    && !(current.mapping.entersLine(current.last, current.ctx.getPc()) && current.breakpoints.contains(current.mapping.line(current.ctx.getPc()))));
             // An implicit loop back-edge can be the last quartet of a source step.
-            markInstruction(last, bySource ? sourceLine : mapping.line(last));
-            changed.clear();
-            var rows = new ArrayList<String>();
-            ctx.getMemory().forEach((ref, value) -> {
-                boolean updated = !Objects.equals(before.get(ref), value);
-                String old = updated && before.containsKey(ref) ? before.get(ref) + " → " : "";
-                String row = ref + "    " + old + value;
-                if (updated) changed.add(row);
-                rows.add(row);
-            });
-            Collections.sort(rows);
-            memory.getItems().setAll(rows);
-            memory.refresh();
-            if (!ctx.hasNext() || steps >= options.limit()) {
+            markInstruction(current.last, bySource ? sourceLine : current.mapping.line(current.last));
+            memory.getItems().setAll(RuntimeTables.MemoryEntry.snapshot(before, current.ctx.getMemory()));
+            if (!current.ctx.hasNext() || current.steps >= options.limit()) {
                 clock.stop();
-                showStatus(ctx.hasNext() ? "limit" : "finished");
+                showStatus(current.ctx.hasNext() ? "limit" : "finished");
             } else showStatus(playing() ? "running" : "paused");
         } catch (RuntimeException e) {
             clock.stop();
@@ -1001,67 +1254,72 @@ public class MainController {
     }
 
     private void resetGutter() {
-        resetGutter(editor);
-        resetGutter(document.rules);
+        resetGutter(current.editor);
+        resetGutter(current.document.rules);
     }
 
     private void resetGutter(CodeArea area) {
-        if (!displayNumbers && !mapping.mapped()) {
-            area.setParagraphGraphicFactory(null);
-            return;
-        }
-        var lines = LineNumberFactory.get(area);
+        var file = current;
+        int offset = file.document.linesBefore(area);
         area.setParagraphGraphicFactory(row -> {
-            int line = row + document.linesBefore(area) + 1;
-            var number = displayNumbers ? lines.apply(row) : new Label();
-            if (displayNumbers && line != row + 1) {
-                var label = (Label) number;
-                label.textProperty().unbind();
-                label.setText(Integer.toString(line));
+            int line = offset + row + 1;
+            String hint = file.highlights == null ? null : file.highlights.gutter(line);
+            boolean executable = area == file.editor && file.mapping.executable(line);
+            var gutter = new SourceGutter(area, row, offset, currentFont, displayNumbers);
+            if (area == file.editor && file.marker.marks(row)) gutter.markExecution();
+            if (hint != null) {
+                gutter.markError(hint);
+                gutter.setOnMouseEntered(e -> showHint(hint, true, e.getScreenX(), e.getScreenY()));
+                gutter.setOnMouseExited(e -> hover.setVisible(false));
+            } else if (executable) {
+                gutter.enableBreakpoint(file.breakpoints.contains(line));
+                String action = tr("toggleBreakpoint") + "  ·  F9";
+                gutter.setAccessibleText(file.breakpoints.contains(line)
+                        ? tr("breakpoint").replace("{line}", Integer.toString(line)) : action);
+                Tooltip.install(gutter, new Tooltip(action));
             }
-            if (!displayNumbers) number.getStyleClass().addAll("lineno", "compact-gutter");
-            number.setStyle("-fx-font-size: " + Math.max(10, currentFont - 2) + "px;");
-            if (mapping.executable(row + 1)) {
-                number.getStyleClass().add("breakable");
-                if (breakpoints.contains(row + 1)) number.getStyleClass().add("breakpoint");
-                Tooltip.install(number, new Tooltip(tr("toggleBreakpoint") + "  ·  F9"));
-                number.setOnMouseClicked(e -> {
-                    if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) toggleBreakpoint(row + 1);
+            if (hint != null || executable) {
+                gutter.setOnMouseClicked(e -> {
+                    if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
+                    hover.setVisible(false);
+                    if (hint != null) analysis.selectDiagnostic(line);
+                    else toggleBreakpoint(line);
                     e.consume();
                 });
             }
-            if (marker.marks(row)) number.getStyleClass().add("executing-line");
-            String message = highlights == null ? null : highlights.gutter(line);
-            if (message != null) {
-                number.getStyleClass().add("error-line");
-                number.setOnMouseEntered(e -> showHint(message, true, e.getScreenX(), e.getScreenY()));
-                number.setOnMouseExited(e -> hover.setVisible(false));
-            }
-            return number;
+            return gutter;
         });
     }
 
     private void showDiagnostic(RunResult.ErrorRecord error) {
-        if (highlights == null) return;
-        IndexRange range = highlights.range(error);
+        if (current.highlights == null) return;
+        IndexRange range = current.highlights.range(error);
         if (range == null) return;
-        document.select(range.getStart(), range.getEnd());
+        current.document.select(range.getStart(), range.getEnd());
     }
 
     private void showToken(RunResult.TokenRecord token) {
-        int row = token.line() - 1 - document.linesBefore(editor);
-        if (result == null || result.sourceCode() == null) return;
-        if (row < 0 || row >= editor.getParagraphs().size()) {
-            editor.deselect();
+        if (current.result == null || current.result.sourceCode() == null) return;
+        if (token == null) {
+            current.editor.deselect();
             return;
         }
-        IndexRange range = tokenRange(editor.getParagraph(row).getText(), token);
+        int row = token.line() - 1 - current.document.linesBefore(current.editor);
+        if (row < 0 || row >= current.editor.getParagraphs().size()) {
+            current.editor.deselect();
+            return;
+        }
+        IndexRange range = tokenRange(current.editor.getParagraph(row).getText(), token);
         if (range == null) {
-            editor.deselect();
+            current.editor.deselect();
             return;
         }
-        editor.selectRange(row, range.getStart(), row, range.getEnd());
-        editor.requestFollowCaret();
+        if (current.document.isSplit() && current.highlights != null) {
+            current.document.active.set(current.editor);
+            current.document.linkToken(token, current.highlights);
+        }
+        current.editor.selectRange(row, range.getStart(), row, range.getEnd());
+        current.editor.requestFollowCaret();
     }
 
     static IndexRange tokenRange(String text, RunResult.TokenRecord token) {
@@ -1072,23 +1330,29 @@ public class MainController {
     }
 
     private void executionError(RuntimeException e) {
-        fault = true;
-        executionFault = e instanceof ExecutionFault f ? f : null;
-        String position = ctx == null ? "" : "#" + (ctx.getPc() + 1);
-        error("runtime", executionFault == null ? position + " " + e.getMessage() : position);
+        current.fault = true;
+        current.executionFault = e instanceof ExecutionFault f ? f : null;
+        String position = current.ctx == null ? "" : "#" + (current.ctx.getPc() + 1);
+        error("runtime", current.executionFault == null ? position + " " + e.getMessage() : position);
+    }
+
+    private static FontIcon statusIcon(String glyph, String style) {
+        var icon = new FontIcon(glyph);
+        icon.getStyleClass().add(style);
+        return icon;
     }
 
     private void showStatus(String key) {
-        message = key;
-        detail = "";
-        status.pseudoClassStateChanged(FAILED, false);
+        current.message = key;
+        current.detail = "";
+        current.failed = false;
         refresh();
     }
 
     private void error(String key, String reason) {
-        message = key;
-        detail = reason == null || reason.isBlank() ? "" : " · " + reason;
-        status.pseudoClassStateChanged(FAILED, true);
+        current.message = key;
+        current.detail = reason == null || reason.isBlank() ? "" : " · " + reason;
+        current.failed = true;
         refresh();
     }
 
@@ -1108,53 +1372,77 @@ public class MainController {
         compile.setText(tr(isQuartets() ? "validate" : action));
         boolean hasProject = workbench.isVisible() && compiler != null && !isQuartets();
         boolean hasGuide = hasProject && !compiler.guideFor(labels.getLocale()).isBlank();
+        if (!hasGuide && exerciseGuide != null) exerciseGuide.close();
         guide.setVisible(hasGuide);
         guide.setManaged(hasGuide);
         dialect.setText(isQuartets() ? tr("ir") : compiler == null ? "" : compiler.language());
-        int errors = result == null ? 0 : result.errors().size();
-        diagnostics.setVisible(result != null && workbench.isVisible());
+        int errors = current.compilerFailure != null ? 1 : current.result == null ? 0 : current.result.errors().size();
+        diagnostics.setVisible((current.result != null || current.compilerFailure != null) && workbench.isVisible());
         diagnostics.setManaged(diagnostics.isVisible());
         diagnostics.setText(errors + " " + tr(errors == 1 ? "errorOne" : "errorMany"));
         diagnostics.pseudoClassStateChanged(FAILED, errors > 0);
         diagnostics.setDisable(errors == 0);
-        ((org.kordamp.ikonli.javafx.FontIcon) diagnostics.getGraphic()).setIconLiteral(
+        ((FontIcon) diagnostics.getGraphic()).setIconLiteral(
                 errors == 0 ? "fas-check-circle" : "fas-exclamation-circle");
         boolean canScan = compiler != null && compiler.supportsLexer() && !isQuartets();
         scan.setVisible(canScan);
         scan.setManaged(canScan);
-        boolean executable = isQuartets() || result != null && !result.quads().isEmpty();
+        boolean executable = isQuartets() || current.result != null && !current.result.quads().isEmpty();
         boolean showRuntime = executable && runtimePanel.isSelected();
         runtimePanel.setDisable(!executable || !workbench.isVisible());
         layout.showRuntime(showRuntime);
-        sourceStep.setText(tr(mapping.hasStatements() ? "sourceStep" : "lineStep"));
+        sourceStep.setText(tr(current.mapping.hasStatements() ? "sourceStep" : "lineStep"));
         for (var node : List.of(run, pause, step, sourceStep, restart, executionDivider)) {
-            boolean show = executable && (node != sourceStep || mapping.mapped() && !isQuartets());
+            boolean show = executable && (node != sourceStep || current.mapping.mapped() && !isQuartets());
             node.setVisible(show);
             node.setManaged(show);
         }
-        filename.setText((saved.equals(document.text()) ? "" : "• ") +
-                (source == null ? tr("untitled") : source.getFileName().toString()));
-        String explanation = "runtime".equals(message) && executionFault != null
-                ? " · " + executionFault.describe(labels.getLocale()) : "";
-        String summary = tr(message);
-        if ("limit".equals(message)) summary = summary.replace("{limit}", Integer.toString(options.limit()));
-        if ("timeout".equals(message)) summary = summary.replace("{timeout}", Integer.toString(options.timeout()));
-        if ("breakpoint".equals(message)) summary = summary.replace("{line}", Integer.toString(mapping.line(stoppedAt)));
-        status.setText(start.isVisible() ? "Quartet Studio 0.1.1" : summary + detail + explanation);
-        if (status.getTooltip() == null) status.setTooltip(new Tooltip());
-        status.getTooltip().setText(status.getText());
-        status.pseudoClassStateChanged(SUCCESS, "compiled".equals(message) || "partial".equals(message) || "finished".equals(message));
-        counter.setText(ctx == null ? "" : tr("steps") + "  " + steps +
-                (ctx.hasNext() ? "     " + tr("next") + "  " + (ctx.getPc() + 1) : ""));
+        current.updateTitle(labels);
+        filename.setText(current.getText());
+        boolean dirty = current.dirty();
+        modified.setVisible(dirty);
+        modified.setManaged(dirty);
+        filename.setAccessibleText(filename.getText() + (dirty ? " · " + tr("modified") : ""));
+        String explanation = "runtime".equals(current.message) && current.executionFault != null
+                ? " · " + current.executionFault.describe(labels.getLocale()) : "";
+        String summary = tr(current.message);
+        if ("limit".equals(current.message)) summary = summary.replace("{limit}", Integer.toString(options.limit()));
+        if ("breakpoint".equals(current.message)) summary = summary.replace("{line}", Integer.toString(current.mapping.line(current.stoppedAt)));
+        status.setText(start.isVisible() ? "Quartet Studio " + QuartetStudioApp.VERSION : summary + current.detail + explanation);
+        if (status.getTooltip() == null) {
+            var tip = new Tooltip();
+            tip.setWrapText(true);
+            tip.setMaxWidth(480);
+            status.setTooltip(tip);
+        }
+        status.getTooltip().setText(errors > 0 && analysis != null && workbench.isVisible()
+                ? analysis.firstDiagnostic() : status.getText());
+        boolean success = "compiled".equals(current.message) || "partial".equals(current.message) || "finished".equals(current.message);
+        boolean failed = current.failed;
+        status.pseudoClassStateChanged(FAILED, failed);
+        status.pseudoClassStateChanged(SUCCESS, success);
+        var icon = failed ? failureIcon : success ? successIcon : switch (current.message) {
+            case "running" -> runningIcon;
+            case "paused" -> pauseIcon;
+            case "limit" -> limitIcon;
+            case "breakpoint" -> breakpointIcon;
+            case "busy", "scanning", "testingRules" -> busyIcon;
+            default -> null;
+        };
+        status.setGraphic(workbench.isVisible() ? icon : null);
+        counter.setText(current.ctx == null ? "" : tr("steps") + "  " + current.steps +
+                (current.ctx.hasNext() ? "     " + tr("next") + "  " + (current.ctx.getPc() + 1) : ""));
         boolean locked = busy || playing();
-        editor.setEditable(!locked && workbench.isVisible());
-        document.rules.setEditable(editor.isEditable());
+        current.editor.setEditable(!locked && workbench.isVisible());
+        current.document.rules.setEditable(current.editor.isEditable());
         boolean active = workbench.isVisible();
         menus.enable(!locked, "project", "openIr", "importFolder");
-        menus.enable(!locked && active, "open", "save", "saveNow", "cut", "paste");
+        sourceTabs.setDisable(locked);
+        menus.enable(!locked && active && compiler != null, "newSource");
+        menus.enable(!locked && active, "closeSource", "open", "save", "saveNow", "cut", "paste");
         menus.enable(!locked && (active || back.isVisible()), "closeProject");
         menus.enable(!locked && hasProject, "inspect");
-        menus.enable(!locked && hasProject && lastRun != null, "lastRun");
+        menus.enable(!locked && hasProject && current.lastRun != null, "lastRun");
         menus.enable(!locked && hasProject && projectTests, "tests");
         menus.enable(hasGuide, "exercise");
         menus.enable(active, "resetLayout", "copy", "selectAll", "find");
@@ -1164,13 +1452,13 @@ public class MainController {
         projectName.setDisable(locked);
         scan.setDisable(!active || locked || !canScan);
         compile.setDisable(!active || locked || (compiler == null && !isQuartets()));
-        boolean ready = active && !locked && ctx != null && ctx.hasNext() && !fault && steps < options.limit();
+        boolean ready = active && !locked && current.ctx != null && current.ctx.hasNext() && !current.fault && current.steps < options.limit();
         run.setDisable(!ready);
         step.setDisable(!ready);
         sourceStep.setDisable(!ready || !sourceStep.isVisible());
-        menus.enable(active && mapping.mapped(), "toggleBreakpoint");
-        menus.enable(active && !breakpoints.isEmpty(), "clearBreakpoints");
+        menus.enable(active && current.mapping.mapped(), "toggleBreakpoint");
+        menus.enable(active && !current.breakpoints.isEmpty(), "clearBreakpoints");
         pause.setDisable(!playing());
-        restart.setDisable(!active || ctx == null);
+        restart.setDisable(!active || current.ctx == null);
     }
 }

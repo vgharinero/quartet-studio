@@ -10,12 +10,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProjectWorkflowTest {
     private final ResourceBundle labels = ResourceBundle.getBundle("vgh.quartet.studio.ui.Messages", Locale.ENGLISH);
+
+    @Test void bothLanguagesDefineTheSameLabelsAndPlaceholders() throws IOException {
+        // Load both files directly so fallback to the English bundle cannot mask missing translations.
+        try (var en = getClass().getResourceAsStream("Messages.properties");
+             var es = getClass().getResourceAsStream("Messages_es.properties")) {
+            var english = new PropertyResourceBundle(en);
+            var spanish = new PropertyResourceBundle(es);
+            assertEquals(english.keySet(), spanish.keySet());
+            var placeholder = Pattern.compile("\\{\\w+}");
+            for (String key : english.keySet()) {
+                var source = english.getString(key);
+                var translation = spanish.getString(key);
+                assertFalse(source.isBlank() || translation.isBlank(), key);
+                assertEquals(placeholder.matcher(source).results().map(MatchResult::group).sorted().toList(),
+                        placeholder.matcher(translation).results().map(MatchResult::group).sorted().toList(), key);
+            }
+        }
+    }
 
     @Test void startersIncludeTheirOwnCompilerAndSource() throws IOException {
         var starters = new StarterProjects();

@@ -1,9 +1,14 @@
 package vgh.quartet.studio.ui;
 
 import javafx.animation.*;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TabPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 /** Short, interruptible transitions. Never delay an action or animate a debugger step. */
 final class StudioMotion {
@@ -11,6 +16,37 @@ final class StudioMotion {
     private static final Object ACTIVE = new Object();
 
     void setReduced(boolean reduced) { this.reduced = reduced; }
+
+    VBox analysisActivity(String filename) {
+        var box = activity(filename);
+        box.getStyleClass().add("analysis-activity");
+        // Clear the idle prompt at once, but avoid flashing progress for fast compilers.
+        var delay = new PauseTransition(Duration.millis(200));
+        box.setVisible(false);
+        delay.setOnFinished(event -> box.setVisible(true));
+        box.sceneProperty().addListener((o, old, scene) -> {
+            if (scene == null) delay.stop();
+            else if (!box.isVisible()) delay.playFromStart();
+        });
+        return box;
+    }
+
+    VBox activity(String message) {
+        var label = new Label(message);
+        label.setAccessibleText(message);
+        var box = new VBox(12, label);
+        box.setAlignment(Pos.CENTER);
+        box.getStyleClass().add("activity");
+        if (reduced) {
+            label.setGraphic(new FontIcon("fas-hourglass-half"));
+        } else {
+            var progress = new ProgressBar();
+            progress.setAccessibleText(message);
+            progress.setMaxWidth(ProgressBar.USE_PREF_SIZE);
+            box.getChildren().add(progress);
+        }
+        return box;
+    }
 
     void reveal(Node node) {
         if (reduced) return;

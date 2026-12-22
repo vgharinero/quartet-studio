@@ -74,7 +74,7 @@
     "RECORD": "keyword"
   },
   "guide": {
-    "en": "Run the lexer to inspect tokens, or compile and step through the loop. Compare the highlighted source line, the current quartet and the value of x.",
-    "es": "Ejecuta el análisis léxico para ver los tokens o compila y recorre el bucle paso a paso. Compara la línea resaltada, el cuarteto actual y el valor de x."
+    "en": "Run the lexer to inspect the tokens, then press `F7` to compile the loop.\n\nPress `F10` to step through the quartets. Compare the highlighted source line, the current quartet and the value of `x`.",
+    "es": "Ejecuta el análisis léxico para ver los tokens y pulsa `F7` para compilar el bucle.\n\nPulsa `F10` para recorrer los cuartetos. Compara la línea resaltada, el cuarteto actual y el valor de `x`."
   }
 }

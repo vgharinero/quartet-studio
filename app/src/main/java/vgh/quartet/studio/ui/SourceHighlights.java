@@ -88,7 +88,14 @@ final class SourceHighlights {
         return String.join("\n", messages);
     }
 
-    StyleSpans<Collection<String>> spans() {
+    TokenRecord tokenAt(int index) {
+        var entry = tokens.floorEntry(index);
+        return entry == null ? null : entry.getValue();
+    }
+
+    StyleSpans<Collection<String>> spans() { return spans(null); }
+
+    StyleSpans<Collection<String>> spans(String linkedType) {
         // Splitting at both kinds of boundary preserves token colors under overlapping errors.
         var edges = new TreeSet<>(colors.keySet());
         edges.addAll(errors.keySet());
@@ -101,6 +108,10 @@ final class SourceHighlights {
                 var styles = new ArrayList<String>(2);
                 if (!color.isEmpty()) styles.add(color);
                 if (count > 0) styles.add("source-error");
+                if (linkedType != null) {
+                    var token = tokenAt(from);
+                    if (token != null && linkedType.equals(token.type())) styles.add("rule-hit");
+                }
                 spans.add(styles, edge - from);
             }
             color = colors.getOrDefault(edge, color);

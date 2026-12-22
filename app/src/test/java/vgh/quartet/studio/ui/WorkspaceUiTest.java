@@ -72,6 +72,56 @@ class WorkspaceUiTest {
         });
     }
 
+    @Test void switchingSourcesPreservesEditsAndCalcStageAndClosesFind() throws Exception {
+        onFxThread(() -> {
+            var loader = new FXMLLoader(getClass().getResource("MainView.fxml"));
+            Parent root = loader.load();
+            var window = new Stage();
+            try {
+                window.setScene(new Scene(root, 1280, 720));
+                window.show();
+                var nodes = loader.getNamespace();
+                var menus = (MenuBar) nodes.get("menuBar");
+                var commands = new java.util.HashMap<String, MenuItem>();
+                menus.getMenus().forEach(menu -> menu.getItems().forEach(item -> commands.put(item.getId(), item)));
+                ((Button) nodes.get("lexer")).fire();
+                var sources = (TabPane) nodes.get("sourceTabs");
+                var stage = (ComboBox<?>) nodes.get("calcStage");
+                var first = (SourceDocument) sources.getSelectionModel().getSelectedItem();
+                String original = first.editor.getText();
+                assertFalse(sources.isVisible());
+                commands.get("newSource").fire();
+                assertTrue(sources.isVisible());
+                var second = (SourceDocument) sources.getSelectionModel().getSelectedItem();
+                assertNotSame(first, second);
+                assertTrue(second.editor.getText().isEmpty());
+                stage.getSelectionModel().selectLast();
+                second.editor.replaceText("answer = 42");
+                commands.get("find").fire();
+                ((TextField) nodes.get("query")).setText("answer");
+                assertEquals("answer", second.editor.getSelectedText());
+                sources.getSelectionModel().select(first);
+                assertFalse(root.lookup("#findBar").isVisible());
+                assertEquals("lexer", stage.getValue());
+                assertEquals(original, first.editor.getText());
+                assertFalse(first.dirty());
+                sources.getSelectionModel().select(second);
+                assertEquals("codegen", stage.getValue());
+                assertTrue(second.dirty());
+                assertEquals("answer = 42", second.editor.getText());
+                commands.get("undo").fire();
+                assertFalse(second.dirty());
+                commands.get("closeSource").fire();
+                assertSame(first, sources.getSelectionModel().getSelectedItem());
+                assertFalse(sources.isVisible());
+                assertEquals(original, first.editor.getText());
+            } finally {
+                window.close();
+            }
+            return null;
+        });
+    }
+
     @Test void launcherAndMenusFollowTheActiveDocument() throws Exception {
         onFxThread(() -> {
             var loader = new FXMLLoader(getClass().getResource("MainView.fxml"));
@@ -94,10 +144,23 @@ class WorkspaceUiTest {
                 assertFalse(editor.getText().contains("---"));
                 assertTrue(((Label) nodes.get("filename")).getText().endsWith(".calc"));
                 assertFalse(((Button) nodes.get("scan")).isVisible());
-                var stage = (ChoiceBox<?>) nodes.get("calcStage");
+                var stage = (ComboBox<?>) nodes.get("calcStage");
                 assertTrue(stage.isVisible());
+                assertEquals("lexer", stage.getValue());
+                assertEquals(4, stage.getItems().size());
                 stage.getSelectionModel().selectLast();
                 assertEquals("codegen", stage.getValue());
+                root.applyCss();
+                root.layout();
+                var cell = stage.getButtonCell();
+                assertEquals("4", ((Label) cell.getGraphic()).getText());
+                assertEquals("4 · " + cell.getText(), cell.getAccessibleText());
+                for (String id : java.util.List.of("language", "preferences", "guide", "compile",
+                        "run", "step", "following", "previous", "hideFind")) {
+                    var control = (Control) nodes.get(id);
+                    assertNotNull(control.getAccessibleText(), id);
+                    assertFalse(control.getAccessibleText().isBlank(), id);
+                }
                 assertTrue(editor.getText().contains("score2 = score + 1"));
                 commands.get("find").fire();
                 ((TextField) nodes.get("query")).setText("score");
@@ -117,6 +180,15 @@ class WorkspaceUiTest {
                 assertFalse(rules.getText().contains("---"));
                 assertTrue(((Label) nodes.get("filename")).getText().endsWith(".mini"));
                 assertTrue(commands.get("step").isDisable());
+                commands.get("newSource").fire();
+                var sources = (TabPane) nodes.get("sourceTabs");
+                var blank = (SourceDocument) sources.getSelectionModel().getSelectedItem();
+                assertTrue(blank.document.isSplit());
+                assertEquals("---\n", blank.document.text());
+                assertFalse(blank.dirty());
+                commands.get("closeSource").fire();
+                assertSame(rules, root.lookup("#regexRules"));
+                assertEquals("score = 42\nscore2 = 0xFF\n", editor.getText());
             } finally {
                 window.close();
             }

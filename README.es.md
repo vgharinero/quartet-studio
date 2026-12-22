@@ -6,11 +6,11 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md#español)
 [![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
 
-[English](README.md) · **Español** · **0.1.1 · Versión preliminar para docencia**
+[English](README.md) · **Español** · **[0.2.0 · Versión preliminar para docencia](docs/releases/v0.2.0.md)**
 
 **Desarrolla tu compilador en tu IDE y descubre cómo funciona en Quartet Studio.** Prueba un programa escrito en el lenguaje que estás diseñando, identifica la regla que ha reconocido cada token o ejecuta paso a paso las instrucciones que genera tu compilador.
 
-[Descargar 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) · [Guía de uso](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
+[Última versión publicada](https://github.com/vgharinero/quartet-studio/releases/latest) · [Guía de uso](app/README.es.md) · [Preparar una práctica](docs/plugin-guide.es.md) · [Usar el SDK de Python](sdk/python/README.md#español) · [Compilar desde el código fuente](docs/build.es.md)
 
 ![Lava en pausa en x = x + 1. El cuarteto ASSIGN cambia x de 1 a 2. En la iteración anterior se imprimió 1.](docs/images/workspace-es.png)
 
@@ -47,7 +47,7 @@ Puedes empezar con una sola fase. Studio muestra los resultados que genera tu co
 
 El intérprete solo ejecuta [cuartetos compatibles](shared/quartet-format.es.md). **Importar resultados** permite consultar ficheros guardados sin lanzar el compilador. Con **Abrir .quartets** puedes ejecutar instrucciones sin Python. Ejecuta solo compiladores de confianza, ya que tienen los permisos de tu cuenta.
 
-**¿Y los ficheros `.mini`?** El [Laboratorio de regex](playgrounds/regex/) tiene editores independientes para las reglas y el texto de prueba. Guarda ambas secciones en una ficha separadas por `---`. Su script de Python convierte esos patrones en reglas de PLY. Este formato es exclusivo de ese ejercicio.
+**¿Y los ficheros `.mini`?** El [Laboratorio de regex](playgrounds/regex/) tiene editores independientes para las reglas y el texto de prueba. Selecciona una regla para resaltar sus coincidencias o un token para ver qué regla lo ha reconocido. Guarda ambas secciones en una ficha separadas por `---`. Su script de Python convierte esos patrones en reglas de PLY. Este formato es exclusivo de ese ejercicio.
 
 ## Contenido del repositorio
 

@@ -6,11 +6,11 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3273aa)](sdk/python/README.md)
 [![MIT](https://img.shields.io/badge/license-MIT-e87722)](LICENSE)
 
-**English** · [Español](README.es.md) · **0.1.1 teaching preview**
+**English** · [Español](README.es.md) · **[0.2.0 teaching preview](docs/releases/v0.2.0.md)**
 
 **Build a compiler in your IDE. See what it does in Quartet Studio.** Test a program in the language you’re designing, trace a highlighted token back to a lexer rule, or step through the instructions your compiler generated.
 
-[Download 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) · [Desktop guide](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
+[Latest public release](https://github.com/vgharinero/quartet-studio/releases/latest) · [Desktop guide](app/README.md) · [Set up a course](docs/plugin-guide.md) · [Use the Python SDK](sdk/python/README.md#english) · [Build from source](docs/build.md)
 
 ![Lava paused on x = x + 1. The ASSIGN quartet changes x from 1 to 2, and the previous iteration printed 1.](docs/images/workspace-en.png)
 
@@ -47,7 +47,7 @@ Start with one phase. Studio shows the results your compiler provides. Editing t
 
 Only compatible [quartets](shared/quartet-format.md) run in the interpreter. **Import results** opens saved reports without launching a compiler. **Open .quartets** runs standalone instructions without Python. Only run trusted compiler projects. They execute with your account’s permissions.
 
-**What about `.mini`?** The separate [Regex Playground](playgrounds/regex/) has separate editors for rules and test input. It saves both sections in one worksheet separated by `---`. Its Python script turns those patterns into PLY rules. This format belongs to that exercise alone.
+**What about `.mini`?** The separate [Regex Playground](playgrounds/regex/) has editors for rules and test input. Select a rule to highlight its matches, or select a token to see which rule matched it. It saves both sections in one worksheet separated by `---`. Its Python script turns those patterns into PLY rules. This format belongs to that exercise alone.
 
 ## Inside this repository
 

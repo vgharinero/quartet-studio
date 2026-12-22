@@ -1,14 +1,23 @@
 .root, .context-menu {
     -qs-paper: #191d24;
     -qs-shell: #20242c;
+    -qs-header: #262e3b;
+    -qs-footer: #222935;
+    -qs-document: #303d53;
+    -qs-header-edge: #394456;
     -qs-base: #262b35;
     -qs-canvas: #171b22;
     -qs-alternate: #1d222b;
     -qs-ink: #e1e8f4;
+    -qs-inline-code: rgba(193, 205, 222, 0.14);
     -qs-code: #e1e7f2;
     -qs-muted: #afbdd2;
+    -qs-switch-off: #62718a;
     -qs-line: #353c49;
     -qs-accent: #91b5ff;
+    -qs-primary: #335fba;
+    -qs-primary-hover: #3b6bca;
+    -qs-primary-pressed: #284f9e;
     -qs-focus: #8aaff6;
     -qs-hover: #2b3546;
     -qs-selected: #33486a;
@@ -35,11 +44,7 @@
     -qs-string: #9bd699;
 }
 
-.workspace .primary, .workspace .actions .primary { -fx-background-color: #335fba; -fx-border-color: #335fba; }
-.workspace .primary:hover, .workspace .actions .primary:hover { -fx-background-color: #3b6bca; }
-.workspace .table-row-cell:filled:selected, .workspace .tree-cell:filled:selected { -fx-background-color: -qs-selected; }
+.workspace .tree-cell:filled:selected { -fx-background-color: -qs-selected; }
 .workspace .tree-cell { -fx-text-fill: -qs-ink; }
-.workspace .scroll-bar { -fx-background-color: -qs-shell; }
-.workspace .scroll-bar .thumb { -fx-background-color: #465164; }
-.workspace .choice-box .arrow, .workspace .menu-button .arrow { -fx-background-color: -qs-muted; }
+.workspace .menu-button .arrow { -fx-background-color: -qs-muted; }
 .workspace .code-area .selection { -fx-fill: #414e70; }

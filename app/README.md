@@ -2,9 +2,11 @@
 
 [English](README.md) · [Español](README.es.md) · [Home](../README.md)
 
+This guide covers [Quartet Studio 0.2.0](../docs/releases/v0.2.0.md).
+
 ## Set up the examples
 
-[Download 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) or [build from source](../docs/build.md). The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
+[Download the latest public release](https://github.com/vgharinero/quartet-studio/releases/latest) or [build from source](../docs/build.md). The Linux x86-64 DEB, Windows x64 MSI and Apple Silicon DMG include Java. The preview installers are unsigned.
 
 **Already have quartets?** You can skip Python entirely. Select **Open .quartets…** and choose [loops.quartets](../core/src/main/resources/examples/loops.quartets). Press **Run** to print `5`. Edit the instructions and choose **Validate** to check them again.
 
@@ -50,15 +52,25 @@ Calc supports integer assignments and addition. Its saved project tests cover th
 
 Use **File → Open project** to switch projects or **File → Close project** to return to the launcher. **Save** asks for a destination the first time you save a bundled example.
 
+## Compare two programs
+
+With a project open, use **File → New source** or **Open source…**. You can select several files at once. Each tab keeps its edits, Calc stage, results and debugger state. **F7** analyzes only the active program. A dot beside the filename marks unsaved changes.
+
+Try compiling the Calc example at the semantics stage. In a new tab, enter `score2 = missing + 1` and press **F7**. Use **Ctrl+Tab** to return to the first tab and compare the result with the valid program.
+
+- **Ctrl+N**, **Ctrl+O** and **Ctrl+W** create, open and close files. **Ctrl+Shift+W** closes the project.
+- **Ctrl+F** finds literal text in the active editor. Use **Enter** and **Shift+Enter** to move between matches and **Esc** to return to the editor.
+- On macOS use **⌘** for file actions and Find. **Ctrl+Tab** and **Ctrl+Shift+Tab** switch tabs on all platforms.
+
 ## Prefix and Lava · From parsing to execution
 
-**Inspect a parser.** Choose **Prefix** and compile [the expression](../compilers/prefix/example.prefix) `+ 3 * 4 5`. Each operator comes before its operands, so this means `3 + (4 * 5)`. Select the `TIMES` row in **Tokens** to highlight just `*`. Compare the syntax tree with the reductions and their intermediate values, 20 and 23. Remove the last operand and compile again. The parser reports an error. This exercise generates no executable code.
+**Inspect a parser.** Choose **Prefix** and compile [the expression](../compilers/prefix/example.prefix) `+ 3 * 4 5`. Each operator comes before its operands, so this means `3 + (4 * 5)`. Select the `TIMES` row in **Tokens** to highlight just `*`. In **Syntax tree**, switch between **Diagram** and **Outline**. Select a node with a source position to locate it in the editor. In **Reductions**, find the step that computes `4 * 5` and the step that adds `3`. Why does `20` appear before `23`? Remove the last operand and compile again. The parser reports an error. This exercise generates no executable code.
 
 **Watch a branch.** Select **Lava** to open [the sample program](../compilers/lava/example.lava). Select **Compile**, then press **F10**. Follow the highlighted source line, quartet and changed variable. Predict the output before pressing **Run**. You should get `1, 2, 3, 3` on separate lines. Change `false` to `true` and recompile. Why does the last line change?
 
 **Run lexer** runs just the lexer in Prefix or Lava. Editing clears the previous results. Hover over a token to see the rule that matched it when supplied. **Project → Run tests** runs the project’s saved cases without changing the editor.
 
-**Debugging in 0.1.1** · Press **F1** for the exercise guide, **Shift+F7** to run the lexer when available and **F7** to compile.
+**Debugging** · Press **F1** for the exercise guide, **Shift+F7** to run the lexer when available and **F7** to compile.
 
 - In **Lava**, click line number 3 or place the caret there and press **F9**. Press **F5** to stop just before that line executes. Press **F5** again to reach the next iteration. **F6** pauses and **Shift+F5** restarts. Editing the source clears breakpoints.
 - **F8** executes one statement, or one line if the compiler provides only line numbers. **F10** executes one quartet. Amber marks execution and green marks changed variables. The step counter counts quartets.
@@ -67,6 +79,8 @@ Use **File → Open project** to switch projects or **File → Close project** t
 ## Optional exercise · Regex Playground
 
 Open **Regex Playground** from the start screen. Only this exercise uses [a `.mini` worksheet](../playgrounds/regex/example.mini). Write one `TOKEN = regex` per line in **Token rules**. Put the sample in **Test input**. The file stores a hidden `---` line between them, so line numbers match the saved worksheet. [The playground script](../playgrounds/regex/main.py) builds a PLY lexer from the patterns. Press **F7** to test them.
+
+After pressing **Test rules**, select the `WORD` rule to highlight all its matches. Select a token to locate both the matched text and its rule.
 
 The first rule splits `score2` into `score` and `2`. Change it to `WORD = [a-zA-Z][a-zA-Z0-9]*` and test again. Which rows changed?
 
@@ -84,14 +98,16 @@ Only compile projects you trust. They run with your account's permissions. Each 
 - [Quartet instruction format](../shared/quartet-format.md)
 - [Optional Python SDK](../sdk/python/README.md)
 
+If compilation fails, open **Compiler log**. When a Python traceback links to a project file, follow the link to inspect the line in the read-only project viewer. Fix the compiler in your IDE and press **F7** again. Under **Project → Run tests**, compare the expected and actual results of any failed case.
+
 ## Preferences
 
 Open **Edit → Settings** with Ctrl+, (⌘, on macOS). Preview System, Light or Dark, configure the editor and Python interpreter, or change the debugger speed and limits. Cancel restores the previous appearance. System follows the color scheme reported by JavaFX. The integrated title bar uses JavaFX 25’s preview HeaderBar. macOS uses the system menu. For native window decorations, enable **Use system title bar** and restart, or launch with `java -Dquartet.nativeFrame=true -jar app/target/quartet-studio.jar`.
 
-Ctrl+wheel (⌘+wheel on macOS) changes the editor font size. The gear at the bottom left opens settings. Studio remembers panel sizes and the last five projects.
+Ctrl+wheel (⌘+wheel on macOS) changes the editor font size. The gear at the bottom right opens settings. Studio remembers panel sizes and the last five projects.
 
 Switch between English and Spanish in the status bar without resetting execution. Choose **View → Reduce motion** to disable transitions. Compiler messages retain the language chosen by their author.
 
 ## Limits
 
-Version 0.1.1 is a teaching preview. The Lava example generates executable code for a scalar subset with branches and loops. Its record and function declarations are for semantic analysis only. The interpreter has a shared variable space across calls. By default, the debugger stops after 10,000 steps, and compiler processes have a 10-second time limit.
+Version 0.2.0 is a teaching preview. The Lava example generates executable code for a scalar subset with branches and loops. Its record and function declarations are for semantic analysis only. The interpreter has a shared variable space across calls. By default, the debugger stops after 10,000 steps, and compiler processes have a 10-second time limit.

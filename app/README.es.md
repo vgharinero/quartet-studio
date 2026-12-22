@@ -2,9 +2,11 @@
 
 [English](README.md) · [Español](README.es.md) · [Inicio](../README.es.md)
 
+Esta guía corresponde a [Quartet Studio 0.2.0](../docs/releases/v0.2.0.md).
+
 ## Prepara los ejemplos
 
-[Descarga la versión 0.1.1](https://github.com/vgharinero/quartet-studio/releases/tag/v0.1.1) o [compila desde el código fuente](../docs/build.es.md). El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
+[Descarga la última versión publicada](https://github.com/vgharinero/quartet-studio/releases/latest) o [compila desde el código fuente](../docs/build.es.md). El DEB para Linux x86-64, el MSI para Windows x64 y el DMG para Mac con Apple Silicon incluyen Java. Los instaladores de prueba están sin firmar.
 
 **¿Ya tienes cuartetos?** Puedes omitir los pasos de Python. Pulsa **Abrir .quartets…**, elige [loops.quartets](../core/src/main/resources/examples/loops.quartets) y pulsa **Ejecutar**. Verás un `5` en la salida. Modifica las instrucciones y pulsa **Validar** para comprobarlas de nuevo.
 
@@ -50,15 +52,25 @@ Calc admite asignaciones y sumas de enteros. Las pruebas guardadas del proyecto 
 
 Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerrar proyecto** para volver al inicio. La primera vez que guardes un ejemplo incluido, **Guardar** te pedirá una ubicación.
 
+## Compara dos programas
+
+Con un proyecto abierto, usa **Archivo → Nuevo fichero fuente** o **Abrir código fuente…**. Puedes elegir varios ficheros a la vez. Cada pestaña conserva sus cambios, la fase de Calc, los resultados y el estado del depurador. **F7** analiza solo el programa activo. Un punto junto al nombre indica cambios sin guardar.
+
+Prueba a compilar el ejemplo de Calc en la fase de semántica. En otra pestaña, escribe `score2 = missing + 1` y pulsa **F7**. Vuelve a la primera con **Ctrl+Tab** para comparar el resultado con el del programa válido.
+
+- **Ctrl+N**, **Ctrl+O** y **Ctrl+W** crean, abren y cierran ficheros. **Ctrl+Mayús+W** cierra el proyecto.
+- **Ctrl+F** busca texto literal en el editor activo. Usa **Intro** y **Mayús+Intro** para avanzar y retroceder, y **Esc** para volver al editor.
+- En macOS usa **⌘** para las acciones de fichero y la búsqueda. **Ctrl+Tab** y **Ctrl+Mayús+Tab** cambian de pestaña en todas las plataformas.
+
 ## Prefix y Lava · Del análisis sintáctico a la ejecución
 
-**Explora el análisis sintáctico.** Elige **Prefix** y compila [la expresión](../compilers/prefix/example.prefix) `+ 3 * 4 5`. Cada operador precede a sus operandos, por lo que equivale a `3 + (4 * 5)`. Selecciona la fila `TIMES` en **Tokens** para resaltar solo `*`. Compara el árbol sintáctico con las reducciones y sus valores intermedios, 20 y 23. Elimina el último operando y vuelve a compilar. El analizador detectará un error. En esta práctica no se genera código ejecutable.
+**Explora el análisis sintáctico.** Elige **Prefix** y compila [la expresión](../compilers/prefix/example.prefix) `+ 3 * 4 5`. Cada operador precede a sus operandos, por lo que equivale a `3 + (4 * 5)`. Selecciona la fila `TIMES` en **Tokens** para resaltar solo `*`. En **Árbol sintáctico**, alterna entre **Diagrama** y **Esquema**. Selecciona un nodo con posición para localizarlo en el código. En **Reducciones**, busca el paso que calcula `4 * 5` y el que suma `3` al resultado. ¿Por qué aparece `20` antes que `23`? Elimina el último operando y vuelve a compilar. El analizador detectará un error. En esta práctica no se genera código ejecutable.
 
 **Sigue un salto condicional.** Elige **Lava** para abrir [el programa de ejemplo](../compilers/lava/example.lava). Pulsa **Compilar** y después **F10**. Observa la línea de código, el cuarteto y la variable que cambia. Intenta predecir la salida antes de pulsar **Ejecutar**. Deberías ver `1, 2, 3, 3` en líneas separadas. Cambia `false` por `true` y vuelve a compilar. ¿Por qué cambia la última línea?
 
 **Análisis léxico** ejecuta solo el analizador léxico de Prefix o Lava. Al editar el texto se borran los resultados anteriores. Pasa el ratón sobre un token para ver la regla que lo reconoció, si está disponible. **Proyecto → Ejecutar pruebas** ejecuta los casos guardados en el proyecto sin modificar el editor.
 
-**Depuración en la versión 0.1.1** · Pulsa **F1** para consultar la guía, **Mayús+F7** para ejecutar el analizador léxico si está disponible y **F7** para compilar.
+**Depuración** · Pulsa **F1** para consultar la guía, **Mayús+F7** para ejecutar el analizador léxico si está disponible y **F7** para compilar.
 
 - En **Lava**, pulsa el número de la línea 3 o sitúa el cursor en ella y pulsa **F9**. **F5** ejecuta hasta justo antes de esa línea. Vuelve a pulsar **F5** para continuar hasta la siguiente iteración. **F6** pausa y **Mayús+F5** reinicia. Al editar el código se borran los puntos de interrupción.
 - **F8** ejecuta una sentencia. Si el compilador solo indica líneas, avanza una línea. **F10** ejecuta un cuarteto. El ámbar señala la ejecución y el verde, las variables modificadas. El contador mide cuartetos.
@@ -67,6 +79,8 @@ Usa **Archivo → Abrir proyecto** para cambiar de proyecto o **Archivo → Cerr
 ## Ejercicio opcional · Laboratorio de regex
 
 Abre **Laboratorio de regex** en la pantalla de inicio. Solo este ejercicio usa [una ficha `.mini`](../playgrounds/regex/example.mini). Escribe una regla `TOKEN = expresión regular` por línea en **Reglas léxicas** y prueba el ejemplo en **Texto de prueba**. El fichero guarda una línea oculta `---` entre ambos. La numeración coincide con la ficha guardada. [El script del laboratorio](../playgrounds/regex/main.py) construye el analizador léxico de PLY con esos patrones. Pulsa **F7** para probarlos.
+
+Tras pulsar **Probar reglas**, selecciona la regla `WORD` para resaltar todas sus coincidencias. Selecciona un token para localizar tanto el texto reconocido como su regla.
 
 La primera regla divide `score2` en `score` y `2`. Sustitúyela por `WORD = [a-zA-Z][a-zA-Z0-9]*` y vuelve a probar. ¿Qué filas han cambiado?
 
@@ -84,14 +98,16 @@ Compila únicamente proyectos de confianza. Se ejecutan con los permisos de tu c
 - [Formato de los cuartetos](../shared/quartet-format.es.md)
 - [Biblioteca opcional de Python](../sdk/python/README.md#español)
 
+Si el compilador falla, consulta **Consola del compilador**. Cuando una traza de Python contiene un enlace a un fichero del proyecto, púlsalo para ver la línea en el inspector de solo lectura. Corrige el compilador en tu IDE y vuelve a pulsar **F7**. En **Proyecto → Ejecutar pruebas**, compara el resultado esperado con el obtenido si falla un caso.
+
 ## Preferencias
 
 Abre **Edición → Preferencias** con Ctrl+, (⌘, en macOS). Puedes probar los temas Sistema, Claro y Oscuro, configurar el editor y Python o ajustar la velocidad y los límites del depurador. Cancelar recupera la apariencia anterior. Sistema sigue los colores que detecta JavaFX. La cabecera integrada usa la función preliminar HeaderBar de JavaFX 25. macOS usa el menú del sistema. Para recuperar la barra nativa, activa **Usar la barra de título del sistema** y reinicia o ejecuta `java -Dquartet.nativeFrame=true -jar app/target/quartet-studio.jar`.
 
-La rueda del ratón con Ctrl (⌘ en macOS) cambia el tamaño del texto. La rueda dentada de la esquina inferior izquierda abre las preferencias. Studio recuerda las proporciones de los paneles y los cinco últimos proyectos.
+La rueda del ratón con Ctrl (⌘ en macOS) cambia el tamaño del texto. La rueda dentada de la esquina inferior derecha abre las preferencias. Studio recuerda las proporciones de los paneles y los cinco últimos proyectos.
 
 Puedes cambiar de idioma en la barra de estado sin reiniciar la ejecución. Selecciona **Ver → Reducir movimiento** para desactivar las transiciones. Los mensajes de cada compilador conservan el idioma que haya elegido su autor.
 
 ## Límites
 
-La versión 0.1.1 es una primera versión para uso docente. El compilador de Lava genera código ejecutable para un subconjunto del lenguaje con tipos escalares, condicionales y bucles. Los registros y las funciones se limitan al análisis semántico. El intérprete comparte el espacio de variables entre llamadas. Por defecto, el depurador se detiene al alcanzar los 10 000 pasos y el compilador dispone de 10 segundos por ejecución.
+La versión 0.2.0 es una versión preliminar para uso docente. El compilador de Lava genera código ejecutable para un subconjunto del lenguaje con tipos escalares, condicionales y bucles. Los registros y las funciones se limitan al análisis semántico. El intérprete comparte el espacio de variables entre llamadas. Por defecto, el depurador se detiene al alcanzar los 10 000 pasos y el compilador dispone de 10 segundos por ejecución.

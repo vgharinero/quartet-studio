@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 · Compare programs and inspect compiler results
+
+- Open multiple source tabs in one project and keep analysis and debugger state separate for each input.
+- Trace regex rules to their matches, explore syntax trees as diagrams or outlines, and inspect reductions in compiler order.
+- Follow project traceback links, compare test failures and inspect memory changes while stepping through quartets.
+- Refresh the English and Spanish workspace, including Find, menus, settings, keyboard focus, light and dark themes, and reduced-motion feedback.
+- Keep protocol v1, Python SDK 0.1.1 and the existing worksheet format.
+
+[Release notes in English and Spanish](docs/releases/v0.2.0.md)
+
 ## 0.1.1 · Python SDK integration
 
 - Migrated Prefix and Lava to the SDK and bundled it with all four desktop examples.
